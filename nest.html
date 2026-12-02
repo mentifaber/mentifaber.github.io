@@ -277,6 +277,22 @@ textarea.input { resize: vertical; min-height: 76px; }
   .room-group > summary small { flex-basis:100%; margin:0; }
 }
 
+
+/* My gifts: make each commitment easy to scan and update on a phone. */
+#view-mine .panel { gap:18px; }
+#view-mine .row.gift-row { grid-template-columns:46px minmax(0,1fr) auto; gap:12px; padding:15px 0; }
+#view-mine .row.gift-row .row-title { font-size:15px; }
+#view-mine .row.gift-row .row-sub { line-height:1.5; }
+#view-mine .row.gift-row .row-actions { align-items:center; }
+#view-mine .row.gift-row .btn { white-space:nowrap; }
+#view-mine .statgrid .stat { min-width:0; }
+@media(max-width:560px) {
+  #view-mine .row.gift-row { grid-template-columns:42px minmax(0,1fr); align-items:start; }
+  #view-mine .row.gift-row .mini { width:42px; height:42px; }
+  #view-mine .row.gift-row .row-actions { grid-column:2; justify-content:flex-start; }
+  #view-mine .row.gift-row .row-actions .btn { flex:1 1 auto; }
+}
+
 /* ---------- dialogs ---------- */
 dialog { border: 0; padding: 0; border-radius: 18px; background: var(--surface); color: var(--ink); width: min(620px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); box-shadow: 0 24px 80px rgb(0 0 0 / .35); }
 dialog::backdrop { background: rgb(13 17 34 / .55); backdrop-filter: blur(3px); }
@@ -1185,7 +1201,7 @@ function renderMine() {
     for (const { item, id, c } of entries) {
       const isFund = item.kind === "fund";
       const links = (item.links || []).map(l => safeUrl(l.url)).filter(Boolean);
-      rows.append(h("div", { class: "row" }, thumb(item, "mini"),
+      rows.append(h("div", { class: "row gift-row" }, thumb(item, "mini"),
         h("div", { style: "min-width:0" }, h("div", { class: "row-title" }, item.name),
           h("div", { class: "row-sub" }, isFund ? `Chipped in ${money(c.amount)}` : `${c.qty} · ${c.status === "purchased" ? "bought" : "reserved"}` + (c.pick ? ` · ${c.pick}` : "") + (item.price ? ` · about ${money(item.price * c.qty)}` : "") + (item.size ? ` · size ${item.size}` : ""), c.note ? ` · “${c.note}”` : ""),
           links.length ? h("div", { class: "links", style: "margin-top:6px" }, links.slice(0, 2).map(u => h("a", { href: u, target: "_blank", rel: "noopener noreferrer" }, hostOf(u) + " ↗"))) : null),
