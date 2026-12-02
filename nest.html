@@ -865,12 +865,12 @@ function renderCats() {
   if (S.f.cat !== "all" && ![...S.items.values()].some(it => (CATS[it.cat] ? it.cat : "other") === S.f.cat)) S.f.cat = "all";
   if (!count) { el.hidden = true; return; }
   el.hidden = false;
-  el.append(
+  el.append(...[
     h("span", { class: "category-overview-label" }, S.f.cat === "all" ? `${plural(count, "item")} across your categories` : `Filtered to ${cat(S.f.cat).name}`),
     h("button", { class: "btn small ghost", type: "button", onclick: () => { $("#cards").querySelectorAll("details.category-section").forEach(d => { d.open = true; }); } }, "Expand all"),
     h("button", { class: "btn small ghost", type: "button", onclick: () => { $("#cards").querySelectorAll("details.category-section").forEach(d => { d.open = false; }); } }, "Collapse all"),
     S.f.cat !== "all" ? h("button", { class: "btn small ghost", type: "button", onclick: () => { S.f.cat = "all"; saveFilters(); renderRegistry(); } }, "Show all categories") : null
-  );
+  ].filter(Boolean));
 }
 function renderRegistryNotices() {
   const el = $("#registry-notices"); el.replaceChildren();
