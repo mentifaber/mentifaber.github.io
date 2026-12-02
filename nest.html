@@ -625,7 +625,7 @@ const S = {
   slow: false, profiles: {},
   view: "registry",
   f: { q: "", status: "all", prio: "all", price: "all", sort: "needed", cat: "all" },
-  spoiler: "all",
+  spoiler: "all", giftsPendingOnly: false,
   registered: false,
 };
 try { S.spoiler = localStorage.getItem("nest.spoiler") || "all"; } catch {}
@@ -1281,14 +1281,19 @@ function renderRoomStats() {
 function renderThanks() {
   const el = $("#room-thanks"); el.replaceChildren();
   const panel = h("div", { class: "panel" });
-  const g = allGifts();
+  const all = allGifts();
+  const pending = all.filter(x => !S.thanks.received?.[x.uid + "~" + x.itemId]);
+  const g = S.giftsPendingOnly ? pending : all;
   const head = h("div", { class: "panel-head" }, h("div", null, h("h2", null, "Gifts & thank-yous"), h("p", { class: "sub" }, "Who's giving what. Tick gifts off as they arrive and track thank-you notes.")));
-  if (S.downloads && g.length && S.spoiler !== "hidden") head.append(h("button", { class: "btn small", onclick: exportCsv }, "Download as CSV"));
+  if (all.length && S.spoiler !== "hidden") head.append(h("button", { class: "btn small", type: "button", "aria-pressed": String(S.giftsPendingOnly), onclick: () => { S.giftsPendingOnly = !S.giftsPendingOnly; renderThanks(); } }, S.giftsPendingOnly ? "Show all gifts" : "Only gifts still to arrive (" + pending.length + ")"));
+  if (S.downloads && all.length && S.spoiler !== "hidden") head.append(h("button", { class: "btn small", onclick: exportCsv }, "Download as CSV"));
   panel.append(head);
   if (S.spoiler === "hidden") {
     panel.append(h("div", { class: "empty", style: "margin:0" }, h("h2", null, "Surprise mode is on"), h("p", null, "Gifts are hidden on this device. Switch Surprise mode to “Show everything” when you're ready to write thank-you notes.")));
-  } else if (!g.length) {
+  } else if (!all.length) {
     panel.append(h("div", { class: "empty", style: "margin:0" }, h("h2", null, "No gifts yet"), h("p", null, "When someone reserves or buys something, it shows up here with their name and note.")));
+  } else if (!g.length) {
+    panel.append(h("div", { class: "empty", style: "margin:0" }, h("h2", null, "Everything has arrived"), h("p", null, "All gifts are marked as received. You can switch back to the full list whenever you need it."), h("button", { class: "btn small", type: "button", onclick: () => { S.giftsPendingOnly = false; renderThanks(); } }, "Show all gifts")));
   } else {
     const by = new Map();
     for (const x of g) { if (!by.has(x.uid)) by.set(x.uid, []); by.get(x.uid).push(x); }
