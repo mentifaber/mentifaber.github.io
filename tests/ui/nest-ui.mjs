@@ -162,6 +162,14 @@ await op.waitForFunction(() => [...document.querySelectorAll("#restore-day optio
 ok("the owner restores from the downloaded file: the lost item and its photo come back, and the state just before is listed to undo it");
 await gp.reload(); await gp.waitForFunction(() => document.querySelectorAll(".card").length === 4); assert.equal(await gp.locator("#nest-gate").count(), 0, "still in after a reload");
 ok("the owner sees the guest's gift and note in the Parents' room within seconds; the guest stays signed in");
+// Gift follow-up: focus on items that have not arrived, mark one received, then return to the full list.
+await op.locator("#room-thanks button:has-text('Only gifts still to arrive')").click();
+assert.equal(await op.locator("#room-thanks button[aria-pressed='true']").count(), 1);
+await op.locator("#room-thanks .giver ul input[type=checkbox]").first().check();
+await op.waitForSelector("#room-thanks :text('Everything has arrived')");
+await op.click("#room-thanks button:has-text('Show all gifts')");
+assert.match(await op.textContent("#room-thanks"), new RegExp(pickedName.replace(/[()]/g, ".")));
+ok("parents can filter gifts still to arrive, mark arrivals, and switch back to the full gift list");
 
 // Adrianna: her own co-parent link makes her a co-parent on her device; she adds and removes items herself
 await op.click("#tab-room"); await op.waitForSelector("#room-share .addr >> nth=1");
