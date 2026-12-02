@@ -65,6 +65,11 @@ await op.click("#tab-room"); await op.waitForSelector("#s-baby");
 assert.equal(await op.locator("#room-sec .room-jumps").count(), 1, "Parents room has shortcut navigation");
 assert.equal(await op.locator("#room-sec details.room-group").count(), 3, "Parents room sections are grouped");
 assert.equal(await op.locator("#room-thanks").isVisible(), true, "gift management stays immediately visible");
+await op.locator(".room-add").click(); await op.waitForSelector("#dlg[open] #e-name");
+assert.equal(await op.isVisible("#e-name"), true, "parents can add a registry item directly from their dashboard");
+await op.click("#dlg .x"); await op.click("#tab-room"); await op.waitForSelector("#s-baby");
+await op.locator(".room-add").nth(1).click(); await op.waitForSelector("#dlg[open] .starter");
+await op.click("#dlg .x"); await op.click("#tab-room"); await op.waitForSelector("#s-baby");
 await op.selectOption("#s-sex", "boy"); await op.fill("#s-baby", "Baby Faber"); await op.fill("#s-parents", "Anders & Adrianna"); await op.fill("#s-address", "A. Faber\n1 Rua Nova\nLisboa");
 await op.evaluate(() => { const d = new Date(Date.now() + 70 * 864e5); document.getElementById("s-due").value = d.toISOString().slice(0, 10); });
 await op.click("#room-settings button[type=submit]"); await op.waitForFunction(() => /Baby Faber/.test(document.querySelector(".babyname").textContent));
@@ -157,6 +162,14 @@ await op.waitForFunction(() => [...document.querySelectorAll("#restore-day optio
 ok("the owner restores from the downloaded file: the lost item and its photo come back, and the state just before is listed to undo it");
 await gp.reload(); await gp.waitForFunction(() => document.querySelectorAll(".card").length === 4); assert.equal(await gp.locator("#nest-gate").count(), 0, "still in after a reload");
 ok("the owner sees the guest's gift and note in the Parents' room within seconds; the guest stays signed in");
+// Gift follow-up: focus on items that have not arrived, mark one received, then return to the full list.
+await op.locator("#room-thanks button:has-text('Only gifts still to arrive')").click();
+assert.equal(await op.locator("#room-thanks button[aria-pressed='true']").count(), 1);
+await op.locator("#room-thanks .giver ul input[type=checkbox]").first().check();
+await op.waitForSelector("#room-thanks :text('Everything has arrived')");
+await op.click("#room-thanks .empty button:has-text('Show all gifts')");
+assert.match(await op.textContent("#room-thanks"), new RegExp(pickedName.replace(/[()]/g, ".")));
+ok("parents can filter gifts still to arrive, mark arrivals, and switch back to the full gift list");
 
 // Adrianna: her own co-parent link makes her a co-parent on her device; she adds and removes items herself
 await op.click("#tab-room"); await op.waitForSelector("#room-share .addr >> nth=1");
