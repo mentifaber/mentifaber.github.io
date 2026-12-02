@@ -153,6 +153,29 @@ textarea.input { resize: vertical; min-height: 76px; }
 .category-overview-label { color: var(--ink-soft); font-size: 13px; margin-right: auto; }
 .category-section { border: 1px solid var(--line); border-radius: 14px; background: var(--surface); margin: 12px 0; overflow: clip; }
 .category-heading { display: flex; align-items: center; gap: 12px; padding: 16px 18px; cursor: pointer; list-style: none; font-weight: 650; }
+.category-mark { display:grid; place-items:center; flex:0 0 34px; width:34px; height:34px; border-radius:11px; background:var(--category-tile); color:var(--category-ink); font:700 14px/1 var(--f-display); }
+.category-heading-name { letter-spacing:-.015em; }
+.photo-overview { display:grid; gap:12px; margin:12px 0 18px; padding:16px 18px; border:1px solid var(--line); border-radius:16px; background:linear-gradient(135deg,var(--surface),var(--surface-2)); }
+.photo-overview-top,.photo-overview-bottom { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.photo-overview-copy { display:grid; gap:3px; min-width:0; }
+.photo-overview-kicker { color:var(--ink-soft); font:600 10px/1.2 var(--f-mono); letter-spacing:.12em; }
+.photo-overview-copy strong { font:650 16px/1.25 var(--f-display); }
+.photo-overview-copy small,.photo-overview-bottom span { color:var(--ink-soft); font-size:12px; }
+.photo-overview-percent { font:700 22px/1 var(--f-display); font-variant-numeric:tabular-nums; color:var(--accent); }
+.photo-overview-track { height:7px; overflow:hidden; border-radius:99px; background:var(--ring-track); }
+.photo-overview-track i { display:block; height:100%; border-radius:inherit; background:linear-gradient(90deg,var(--accent),var(--sage)); transition:width .25s ease; }
+.photo-overview-bottom { flex-wrap:wrap; }
+.photo-overview-bottom .btn { flex:none; }
+.thumb { border-bottom:1px solid color-mix(in srgb,var(--line),transparent 35%); }
+.thumb img { padding:14px; transition:transform .22s ease; }
+.card:hover .thumb img { transform:scale(1.035); }
+@media (max-width: 560px) {
+  .photo-overview { padding:14px; }
+  .photo-overview-bottom { align-items:flex-start; }
+  .photo-overview-bottom span { flex:1 1 100%; }
+  .category-heading { padding:13px 14px; }
+  .category-mark { flex-basis:30px; width:30px; height:30px; border-radius:9px; }
+}
 .category-heading::-webkit-details-marker { display: none; }
 .category-heading::after { content: "+"; margin-left: auto; color: var(--ink-soft); font-size: 20px; font-weight: 400; }
 .category-section[open] > .category-heading::after { content: "−"; }
@@ -941,8 +964,28 @@ function renderRegistryNotices() {
     else if (bare.length) el.append(h("div", { class: "notice" }, `✦ ${plural(bare.length, "item")} without products yet.`,
       h("button", { class: "btn small primary", style: "margin-left:auto;flex:none", onclick: async (ev) => { ev.target.disabled = true; try { const r = await nestSite.findAll(); toast(r.queued ? `Finding products for ${plural(r.queued, "item")}. Carry on; they appear as they're found.` : "Nothing left to find."); } catch (e) { ev.target.disabled = false; toast("Couldn't start: " + (e.message || e) + ". Reload the page and try again.", { label: "Reload", fn: () => location.reload() }); } } }, "Find them all")));
   }
-  if (isParent() && window.nestSite && nestSite.photosLeft()) el.append(h("div", { class: "notice" }, h("span", { class: "spin", style: "width:18px;height:18px;border-width:2px;flex:none" }),
-    h("span", null, `Finding product photos: ${plural(nestSite.photosLeft(), "photo")} to go. They appear as they're found, for everyone.`)));
+  if (isParent() && S.loaded.items && window.nestSite) {
+    const physical = [...S.items.values()].filter((i) => i.kind !== "fund");
+    const pictured = physical.filter((i) => imgSrcs(i).length > 0).length;
+    const missing = Math.max(0, physical.length - pictured), left = nestSite.photosLeft();
+    const pct = physical.length ? Math.round(pictured / physical.length * 100) : 100;
+    const photoPanel = h("section", { class: "photo-overview", "aria-label": "Registry photo coverage" },
+      h("div", { class: "photo-overview-top" },
+        h("div", { class: "photo-overview-copy" },
+          h("span", { class: "photo-overview-kicker" }, "PHOTO LIBRARY"),
+          h("strong", null, physical.length ? `${pictured} of ${physical.length} items pictured` : "No physical items yet"),
+          h("small", null, left ? `Checking and finding photos · ${plural(left, "photo task")} remaining` : missing ? `${plural(missing, "item")} still need a representative photo` : "Every physical item has a photo source")
+        ),
+        h("span", { class: "photo-overview-percent", "aria-label": pct + " percent pictured" }, pct + "%")
+      ),
+      h("div", { class: "photo-overview-track", role: "progressbar", "aria-valuemin": "0", "aria-valuemax": "100", "aria-valuenow": String(pct) }, h("i", { style: `width:${pct}%` })),
+      h("div", { class: "photo-overview-bottom" },
+        h("span", null, "Product picks and item photos are stored in the registry."),
+        h("button", { class: "btn small" + (missing ? " primary" : ""), type: "button", disabled: !!left, onclick: async (ev) => { ev.target.disabled = true; try { const r = await nestSite.refreshPhotos(); toast(`Photo lookup started: ${plural(r.left || 0, "photo task")} to check.`); } catch (e) { ev.target.disabled = false; writeError(e); } } }, left ? "Finding photos…" : "Find photos for all items")
+      )
+    );
+    el.append(photoPanel);
+  }
   if (isParent() && S.spoiler !== "all") el.append(h("div", { class: "notice sage" },
     S.spoiler === "hidden" ? "Surprise mode: you can't see what's been claimed. Guests still can, so nothing gets doubled up." : "Surprise mode: you see what's covered, but not who's giving it.",
     h("button", { class: "btn small", style: "margin-left:auto", onclick: () => setSpoiler("all") }, "Show everything")));
@@ -979,7 +1022,8 @@ function renderRegistry() {
     const items = grouped.get(key);
     if (!items?.length) continue;
     const section = h("details", { class: "category-section", open: Boolean(S.f.q) || S.f.cat === key });
-    const heading = h("summary", { class: "category-heading" },
+    const heading = h("summary", { class: "category-heading", style: `--category-ink:${CATS[key].ink};--category-tile:${CATS[key].tile}` },
+      h("span", { class: "category-mark", "aria-hidden": "true" }, CATS[key].g),
       h("span", { class: "category-heading-name" }, CATS[key].name),
       h("span", { class: "category-count" }, plural(items.length, "item"))
     );
