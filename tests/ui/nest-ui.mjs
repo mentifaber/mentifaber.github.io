@@ -62,6 +62,9 @@ assert.match(await op.textContent("#who"), /Parent · owner[\s\S]*Anders/);
 ok("the owner names themself once, then sees an empty registry with the Parents' room");
 
 await op.click("#tab-room"); await op.waitForSelector("#s-baby");
+assert.equal(await op.locator("#room-sec .room-jumps").count(), 1, "Parents room has shortcut navigation");
+assert.equal(await op.locator("#room-sec details.room-group").count(), 3, "Parents room sections are grouped");
+assert.equal(await op.locator("#room-thanks").isVisible(), true, "gift management stays immediately visible");
 await op.selectOption("#s-sex", "boy"); await op.fill("#s-baby", "Baby Faber"); await op.fill("#s-parents", "Anders & Adrianna"); await op.fill("#s-address", "A. Faber\n1 Rua Nova\nLisboa");
 await op.evaluate(() => { const d = new Date(Date.now() + 70 * 864e5); document.getElementById("s-due").value = d.toISOString().slice(0, 10); });
 await op.click("#room-settings button[type=submit]"); await op.waitForFunction(() => /Baby Faber/.test(document.querySelector(".babyname").textContent));
@@ -135,6 +138,7 @@ await wide(gp); ok("the invite link lets a guest in by name; they see the list (
 
 // the owner sees it within a poll; the guest stays in
 await op.click("#tab-room"); await op.waitForFunction((n) => new RegExp("Aunt Maria[\\s\\S]*" + n + "[\\s\\S]*IKEA SNIGLAR[\\s\\S]*Bringing it to the shower").test(document.querySelector("#room-thanks").textContent), pickedName.replace(/[()]/g, "."), { timeout: 9000 });
+await op.locator("#room-backup").evaluate((el) => { el.closest("details").open = true; });
 assert.match(await op.textContent("#room-backup"), /saved automatically every night/);
 const dl = await Promise.all([op.waitForEvent("download"), op.click("#room-backup a:has-text('Download a backup')")]).then(([d]) => d);
 assert.match(dl.suggestedFilename(), /^nest-registry-backup-\d{4}-\d{2}-\d{2}\.json$/);
