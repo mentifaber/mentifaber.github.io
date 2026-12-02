@@ -68,6 +68,8 @@ assert.equal(await op.locator("#room-thanks").isVisible(), true, "gift managemen
 await op.locator(".room-add").click(); await op.waitForSelector("#dlg[open] #e-name");
 assert.equal(await op.isVisible("#e-name"), true, "parents can add a registry item directly from their dashboard");
 await op.click("#dlg .x"); await op.click("#tab-room"); await op.waitForSelector("#s-baby");
+await op.locator(".room-add").nth(1).click(); await op.waitForSelector("#dlg[open] .starter");
+await op.click("#dlg .x"); await op.click("#tab-room"); await op.waitForSelector("#s-baby");
 await op.selectOption("#s-sex", "boy"); await op.fill("#s-baby", "Baby Faber"); await op.fill("#s-parents", "Anders & Adrianna"); await op.fill("#s-address", "A. Faber\n1 Rua Nova\nLisboa");
 await op.evaluate(() => { const d = new Date(Date.now() + 70 * 864e5); document.getElementById("s-due").value = d.toISOString().slice(0, 10); });
 await op.click("#room-settings button[type=submit]"); await op.waitForFunction(() => /Baby Faber/.test(document.querySelector(".babyname").textContent));
