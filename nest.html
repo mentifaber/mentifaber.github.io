@@ -1237,7 +1237,7 @@ function renderRoom() {
     const jump = (target, label) => h("button", { class: "room-jump", type: "button", onclick: () => { const node = $("#" + target); if (node) { node.closest("details")?.setAttribute("open", ""); node.scrollIntoView({ behavior: "smooth", block: "start" }); } } }, label);
     sec.append(
       h("div", { class: "room-intro" }, h("div", null, h("span", { class: "label" }, "THE NEST · PARENTS' ROOM"), h("h2", null, "Your family dashboard"), h("p", { class: "sub" }, "A simpler place to keep the registry, gifts and guest details in order.")),
-        h("div", { class: "room-jumps", "aria-label": "Parents' room shortcuts" }, h("button", { class: "btn primary room-add", type: "button", onclick: () => { go("registry"); $("#btn-add")?.click(); } }, "+ Add to registry"), jump("room-thanks", "Gifts & thank-yous"), jump("room-settings", "Registry details"), jump("room-people", "People & sharing"), jump("room-backup", "Backups"))),
+        h("div", { class: "room-jumps", "aria-label": "Parents' room shortcuts" }, h("button", { class: "btn primary room-add", type: "button", onclick: () => { go("registry"); $("#btn-add")?.click(); } }, "+ Add to registry"), h("button", { class: "btn room-add", type: "button", onclick: () => { go("registry"); $("#btn-starter")?.click(); } }, "Quick-add checklist"), jump("room-thanks", "Gifts & thank-yous"), jump("room-settings", "Registry details"), jump("room-people", "People & sharing"), jump("room-backup", "Backups"))),
       h("div", { id: "room-stats" }),
       h("div", { class: "room-primary-grid" },
         h("div", { id: "room-thanks", class: "room-block" }),
