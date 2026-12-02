@@ -146,6 +146,19 @@ textarea.input { resize: vertical; min-height: 76px; }
 .chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
 .chip .n { font-family: var(--f-mono); font-size: 11px; opacity: .65; margin-left: 4px; }
 .toolbar select.input { width: auto; padding: 8px 10px; font-size: 13px; }
+.advanced-filters { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); padding: 9px 12px; }
+.advanced-filters > summary { cursor: pointer; color: var(--ink-soft); font-size: 13px; font-weight: 600; }
+.advanced-filter-controls { padding-top: 12px; }
+.category-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding-top: 4px; }
+.category-overview-label { color: var(--ink-soft); font-size: 13px; margin-right: auto; }
+.category-section { border: 1px solid var(--line); border-radius: 14px; background: var(--surface); margin: 12px 0; overflow: clip; }
+.category-heading { display: flex; align-items: center; gap: 12px; padding: 16px 18px; cursor: pointer; list-style: none; font-weight: 650; }
+.category-heading::-webkit-details-marker { display: none; }
+.category-heading::after { content: "+"; margin-left: auto; color: var(--ink-soft); font-size: 20px; font-weight: 400; }
+.category-section[open] > .category-heading::after { content: "−"; }
+.category-heading-name { font-size: 16px; }
+.category-count { color: var(--ink-soft); font-size: 12px; font-weight: 500; }
+.category-cards { padding: 4px 16px 18px; }
 .result-line { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; color: var(--ink-soft); font-size: 13px; padding-block: 8px 4px; }
 
 /* ---------- item cards ---------- */
@@ -366,42 +379,47 @@ details.more > summary { cursor: pointer; font-weight: 600; color: var(--accent)
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
           <input class="input" id="f-q" type="search" placeholder="Search the registry: stroller, swaddle, size 0-3M…" aria-label="Search the registry">
         </label>
-        <select class="input" id="f-status" aria-label="Show">
-          <option value="all">Everything</option>
-          <option value="open">Still needed</option>
-          <option value="covered">Already covered</option>
-          <option value="mine">Gifts I'm giving</option>
-        </select>
-        <select class="input" id="f-prio" aria-label="Priority">
-          <option value="all">Any priority</option>
-          <option value="must">Must-haves</option>
-          <option value="love">Would love</option>
-          <option value="dream">Dream gifts</option>
-          <option value="star">Most wanted ★</option>
-        </select>
-        <select class="input" id="f-price" aria-label="Price">
-          <option value="all">Any price</option>
-          <option value="0-25">Under $25</option>
-          <option value="25-75">$25 – $75</option>
-          <option value="75-150">$75 – $150</option>
-          <option value="150-">$150+</option>
-          <option value="fund">Group funds</option>
-        </select>
-        <select class="input" id="f-sort" aria-label="Sort">
-          <option value="needed">Sort: still needed first</option>
-          <option value="prio">Sort: priority</option>
-          <option value="low">Sort: price, low to high</option>
-          <option value="high">Sort: price, high to low</option>
-          <option value="new">Sort: newest</option>
-          <option value="az">Sort: A to Z</option>
-        </select>
         <span id="parent-tools" hidden style="display:contents">
           <button class="btn" id="btn-starter" type="button">Quick-add from checklist</button>
           <button class="btn primary" id="btn-shot" type="button">📷 Add from a screenshot</button>
           <button class="btn" id="btn-add" type="button">+ Add item</button>
         </span>
       </div>
-      <div class="chips" id="f-cats" role="group" aria-label="Category"></div>
+      <details class="advanced-filters">
+        <summary>Advanced filters &amp; sorting</summary>
+        <div class="toolbar-row advanced-filter-controls">
+          <select class="input" id="f-status" aria-label="Show">
+            <option value="all">Everything</option>
+            <option value="open">Still needed</option>
+            <option value="covered">Already covered</option>
+            <option value="mine">Gifts I'm giving</option>
+          </select>
+          <select class="input" id="f-prio" aria-label="Priority">
+            <option value="all">Any priority</option>
+            <option value="must">Must-haves</option>
+            <option value="love">Would love</option>
+            <option value="dream">Dream gifts</option>
+            <option value="star">Most wanted ★</option>
+          </select>
+          <select class="input" id="f-price" aria-label="Price">
+            <option value="all">Any price</option>
+            <option value="0-25">Under $25</option>
+            <option value="25-75">$25 – $75</option>
+            <option value="75-150">$75 – $150</option>
+            <option value="150-">$150+</option>
+            <option value="fund">Group funds</option>
+          </select>
+          <select class="input" id="f-sort" aria-label="Sort">
+            <option value="needed">Sort: still needed first</option>
+            <option value="prio">Sort: priority</option>
+            <option value="low">Sort: price, low to high</option>
+            <option value="high">Sort: price, high to low</option>
+            <option value="new">Sort: newest</option>
+            <option value="az">Sort: A to Z</option>
+          </select>
+        </div>
+      </details>
+      <div id="f-cats" class="category-controls" aria-label="Category controls"></div>
     </div>
     <div class="result-line" id="result-line"></div>
     <div id="cards"></div>
@@ -842,14 +860,17 @@ function filteredItems() {
   return list;
 }
 function renderCats() {
-  const counts = {};
-  for (const it of S.items.values()) { const k = CATS[it.cat] ? it.cat : "other"; counts[k] = (counts[k] || 0) + 1; }
   const el = $("#f-cats"); el.replaceChildren();
-  if (S.f.cat !== "all" && !counts[S.f.cat]) S.f.cat = "all";
-  const mk = (k, label, n) => h("button", { class: "chip", type: "button", "aria-pressed": String(S.f.cat === k), onclick: () => { S.f.cat = k; saveFilters(); renderRegistry(); } }, label, h("span", { class: "n" }, String(n)));
-  el.append(mk("all", "All", S.items.size));
-  for (const k of Object.keys(CATS)) if (counts[k]) el.append(mk(k, CATS[k].name, counts[k]));
-  el.hidden = S.items.size === 0;
+  const count = S.items.size;
+  if (S.f.cat !== "all" && ![...S.items.values()].some(it => (CATS[it.cat] ? it.cat : "other") === S.f.cat)) S.f.cat = "all";
+  if (!count) { el.hidden = true; return; }
+  el.hidden = false;
+  el.append(
+    h("span", { class: "category-overview-label" }, S.f.cat === "all" ? `${plural(count, "item")} across your categories` : `Filtered to ${cat(S.f.cat).name}`),
+    h("button", { class: "btn small ghost", type: "button", onclick: () => { $("#cards").querySelectorAll("details.category-section").forEach(d => { d.open = true; }); } }, "Expand all"),
+    h("button", { class: "btn small ghost", type: "button", onclick: () => { $("#cards").querySelectorAll("details.category-section").forEach(d => { d.open = false; }); } }, "Collapse all"),
+    S.f.cat !== "all" ? h("button", { class: "btn small ghost", type: "button", onclick: () => { S.f.cat = "all"; saveFilters(); renderRegistry(); } }, "Show all categories") : null
+  );
 }
 function renderRegistryNotices() {
   const el = $("#registry-notices"); el.replaceChildren();
@@ -898,9 +919,25 @@ function renderRegistry() {
     (S.f.q || S.f.cat !== "all" || S.f.status !== "all" || S.f.prio !== "all" || S.f.price !== "all")
       ? h("button", { class: "btn ghost small", onclick: () => { Object.assign(S.f, { q: "", cat: "all", status: "all", prio: "all", price: "all" }); $("#f-q").value = ""; for (const k of ["status", "prio", "price"]) $("#f-" + k).value = "all"; saveFilters(); renderRegistry(); } }, "Clear filters") : null].filter(Boolean));
   if (!list.length) { wrap.append(h("div", { class: "empty" }, h("h2", null, "Nothing matches"), h("p", null, "Try a different search or clear the filters."))); return; }
-  const grid = h("div", { class: "cards" });
-  for (const x of list) grid.append(card(x.it, x.c));
-  wrap.append(grid);
+  const grouped = new Map();
+  for (const x of list) {
+    const key = CATS[x.it.cat] ? x.it.cat : "other";
+    if (!grouped.has(key)) grouped.set(key, []);
+    grouped.get(key).push(x);
+  }
+  for (const key of Object.keys(CATS)) {
+    const items = grouped.get(key);
+    if (!items?.length) continue;
+    const section = h("details", { class: "category-section", open: Boolean(S.f.q) || S.f.cat === key });
+    const heading = h("summary", { class: "category-heading" },
+      h("span", { class: "category-heading-name" }, CATS[key].name),
+      h("span", { class: "category-count" }, plural(items.length, "item"))
+    );
+    const grid = h("div", { class: "cards category-cards" });
+    for (const x of items) grid.append(card(x.it, x.c));
+    section.append(heading, grid);
+    wrap.append(section);
+  }
 }
 
 function thumb(item, cls) {
