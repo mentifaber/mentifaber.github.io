@@ -973,14 +973,14 @@ function renderRegistryNotices() {
       h("div", { class: "photo-overview-top" },
         h("div", { class: "photo-overview-copy" },
           h("span", { class: "photo-overview-kicker" }, "PHOTO LIBRARY"),
-          h("strong", null, physical.length ? `${pictured} of ${physical.length} items pictured` : "No physical items yet"),
-          h("small", null, left ? `Checking and finding photos · ${plural(left, "photo task")} remaining` : missing ? `${plural(missing, "item")} still need a representative photo` : "Every physical item has a photo source")
+          h("strong", null, physical.length ? `${pictured} of ${physical.length} items have a photo source` : "No physical items yet"),
+          h("small", null, left ? `Checking and finding photos · ${plural(left, "photo task")} remaining` : missing ? `${plural(missing, "item")} still need a representative photo` : "Every physical item has a photo source recorded")
         ),
-        h("span", { class: "photo-overview-percent", "aria-label": pct + " percent pictured" }, pct + "%")
+        h("span", { class: "photo-overview-percent", "aria-label": pct + " percent with a photo source" }, pct + "%")
       ),
       h("div", { class: "photo-overview-track", role: "progressbar", "aria-valuemin": "0", "aria-valuemax": "100", "aria-valuenow": String(pct) }, h("i", { style: `width:${pct}%` })),
       h("div", { class: "photo-overview-bottom" },
-        h("span", null, "Product picks and item photos are stored in the registry."),
+        h("span", null, "Counts saved or linked photo sources; a source may still fail to load."),
         h("button", { class: "btn small" + (missing ? " primary" : ""), type: "button", disabled: !!left, onclick: async (ev) => { ev.target.disabled = true; try { const r = await nestSite.refreshPhotos(); toast(`Photo lookup started: ${plural(r.left || 0, "photo task")} to check.`); } catch (e) { ev.target.disabled = false; writeError(e); } } }, left ? "Finding photos…" : "Find photos for all items")
       )
     );
