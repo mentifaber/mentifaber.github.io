@@ -145,7 +145,7 @@ await wide(gp); ok("the invite link lets a guest in by name; they see the list (
 await op.click("#tab-room"); await op.waitForFunction((n) => new RegExp("Aunt Maria[\\s\\S]*" + n + "[\\s\\S]*IKEA SNIGLAR[\\s\\S]*Bringing it to the shower").test(document.querySelector("#room-thanks").textContent), pickedName.replace(/[()]/g, "."), { timeout: 9000 });
 await op.click("#tab-registry"); await op.waitForSelector(".photo-overview");
 assert.equal(await op.locator(".photo-overview").count(), 1, "parents get a visual photo coverage panel");
-assert.match(await op.textContent(".photo-overview"), /items pictured|No physical items yet/);
+assert.match(await op.textContent(".photo-overview"), /items have a photo source|No physical items yet/);
 assert.equal(await op.locator(".category-mark").count() > 0, true, "category headers have visual identity");
 await op.click("#tab-room");
 await op.locator("#room-backup").evaluate((el) => { el.closest("details").open = true; });
