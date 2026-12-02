@@ -132,11 +132,12 @@ export class Nest extends DurableObject {
     const sex = (this.doc("meta/settings") || {}).sex;
     return this.searchPhoto([it.brand, it.name, "baby"].filter(Boolean).join(" ") + (sex && ["clothes", "sleep", "nursery", "bath", "play"].includes(it.cat) ? " " + sex : ""));
   }
-  photosLeft() { // how many photos the mending still has to try this round
+  photosLeft() { // product picks plus a representative image for every physical item that still needs one
     const mark = this.mark(); let n = 0;
-    for (const r of this.q().exec("SELECT data FROM doc WHERE path >= 'items/' AND path < 'items0'").toArray()) { const it = JSON.parse(r.data);
-      for (const o of it.options || []) if (o.x !== mark) n++;
-      if (it.kind !== "fund" && !it.imageId && !(it.options || []).length && it.autoX !== mark) n++; }
+    for (const r of this.q().exec("SELECT data FROM doc WHERE path >= 'items/' AND path < 'items0'").toArray()) { const it = JSON.parse(r.data), opts = it.options || [];
+      for (const o of opts) if (o.x !== mark) n++;
+      const hasOptionPhoto = opts.some((o) => o.i || o.r);
+      if (it.kind !== "fund" && !it.imageId && !hasOptionPhoto && it.autoX !== mark) n++; }
     return n;
   }
   async repair() {
@@ -153,15 +154,35 @@ export class Nest extends DurableObject {
         if (jobs.length >= REPAIR_TICK) { more = true; continue; }
         jobs.push(this.pickPhoto(o).catch(() => null).then((ph) => plan.opts.set(key, ph && ph.made ? { drop: true } : ph ? { ...tidy, i: ph.id, r: ph.r || o.r || null, ...(ph.u && shopHost(ph.u) && !(o.u && shopHost(o.u)) ? { u: ph.u, s: ph.s || "" } : o.u && !shopHost(o.u) ? { u: null, s: "" } : {}), ...(ph.p && !(o.p > 0 && usd(o.c)) ? { p: ph.p, c: "USD" } : {}), x: mark } : { ...tidy, i: null, ...(o.u && !shopHost(o.u) ? { u: null, s: "" } : {}), x: mark })));
       }
-      const bare = it.kind !== "fund" && !(it.imageId && !plan.set.imageOld) && !(it.options || []).length;
-      if (it.imageAuto && (!bare || !(await this.hasPhoto(it.imageAuto)))) plan.set.imageAuto = null; // picks or their own photo now show instead
-      else if (bare && !it.imageAuto && it.autoX !== mark) {
-        if (jobs.length >= REPAIR_TICK) more = true;
-        else jobs.push(this.itemPhoto(it, id).catch(() => null).then((ph) => { plan.set.imageAuto = ph && ph.id ? ph.id : null; plan.set.autoX = mark; }));
-      }
       plans.push(plan);
     }
     await Promise.all(jobs);
+    // If a registry item has no usable image of its own and none of its product picks yielded a photo,
+    // find a representative photo of the item itself. This also covers sign-up / non-shoppable items;
+    // group funds intentionally keep their goal graphic instead of searching for a product photo.
+    for (const plan of plans) {
+      const cur = this.doc(plan.path); if (!cur || cur.kind === "fund") continue;
+      const id = plan.path.slice(6), itemImage = Object.prototype.hasOwnProperty.call(plan.set, "imageId") ? plan.set.imageId : cur.imageId;
+      const hasOwn = !!(itemImage && await this.hasPhoto(itemImage));
+      let hasPick = false;
+      for (const o of cur.options || []) {
+        const f = plan.opts.get(o.u || o.t), next = f ? { ...o, ...f } : o;
+        if (next.drop) continue;
+        if (next.i && await this.hasPhoto(next.i) && await this.storedShaped(next.i)) { hasPick = true; break; }
+        if (!next.i && next.r && shopHost(next.r)) { hasPick = true; break; }
+      }
+      if (hasOwn || hasPick) {
+        if (cur.imageAuto) plan.set.imageAuto = null;
+        continue;
+      }
+      const autoId = Object.prototype.hasOwnProperty.call(plan.set, "imageAuto") ? plan.set.imageAuto : cur.imageAuto;
+      if (autoId && await this.hasPhoto(autoId)) { plan.set.autoX = mark; continue; }
+      if (autoId) plan.set.imageAuto = null;
+      if (cur.autoX === mark) continue;
+      if (jobs.length >= REPAIR_TICK) { more = true; continue; }
+      jobs.push(this.itemPhoto(cur, id).catch(() => null).then((ph) => { plan.set.imageAuto = ph && ph.id ? ph.id : null; plan.set.autoX = mark; }));
+    }
+    await Promise.all(jobs.slice(Math.min(jobs.length, REPAIR_TICK)));
     for (const plan of plans) {
       if (!Object.keys(plan.set).length && !plan.opts.size) continue;
       const cur = this.doc(plan.path); if (!cur) continue; // written against the latest copy, so a parent's edit meanwhile isn't lost
