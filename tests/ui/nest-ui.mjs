@@ -96,6 +96,23 @@ await op.waitForSelector(".card h3:text-is('Old photo')", { state: "detached", t
 ok("a missing photo falls back to the shop's copy, then to a tidy tile; never a broken image");
 // picks as found on the live registry: a brand said twice, a price in euros, no photo yet; a sign-up's picks
 const putDoc = (path, data) => nest.fetch(new Request("https://mentifaber.org/api/nest/doc", { method: "POST", headers: { "content-type": "application/json", "x-nest-owner": "1" }, body: JSON.stringify({ path, data }) }));
+
+ // Photo repair must request a representative fallback for physical items even when they have product options,
+ // and for sign-up items; group funds keep their goal graphic and are deliberately excluded.
+ const fallbackCalls = [];
+ const realItemPhoto = nest.itemPhoto.bind(nest);
+ nest.itemPhoto = async (it, id) => { fallbackCalls.push({ name: it.name, id }); return null; };
+ await putDoc("items/photo-options-empty", { name: "Carrier with unpictured options", kind: "item", cat: "gear", options: [{ t: "Option without photo", i: null }] });
+ await putDoc("items/photo-signup", { name: "Freezer meals", kind: "item", cat: "mom", notes: "Sign up to cook one" });
+ await putDoc("items/photo-fund", { name: "Diaper fund", kind: "fund", cat: "other" });
+ await nest.repair();
+ assert.ok(fallbackCalls.some((x) => x.id === "photo-options-empty"), "physical items with options but no usable option photo get item fallback");
+ assert.ok(fallbackCalls.some((x) => x.id === "photo-signup"), "non-shoppable sign-up items get item fallback");
+ assert.equal(fallbackCalls.some((x) => x.id === "photo-fund"), false, "group funds do not get product-photo fallback");
+ nest.itemPhoto = realItemPhoto;
+ await putDoc("items/photo-options-empty", null); await putDoc("items/photo-signup", null); await putDoc("items/photo-fund", null);
+ ok("photo repair covers unpictured option items and sign-up items, while excluding group funds");
+
 await putDoc("items/nl1", { name: "Dimmable night light", kind: "item", cat: "nursery", price: 25, options: [{ t: "Hatch Hatch Rest Night Light", b: "Hatch", u: "https://shop.example/hatch", s: "target.com", p: 8.29, c: "EUR", i: null }] });
 await putDoc("items/fm1", { name: "Freezer meals", kind: "item", cat: "mom", notes: "Sign up to cook one. Note what you're making.", options: [{ t: "OXO Tot Baby Food Storage", b: "OXO", u: "https://shop.example/oxo", s: "oxo.com", i: null }] });
 const nl = op.locator(".card:has(h3:text-is('Dimmable night light'))"); await nl.locator(".opt").waitFor({ timeout: 9000 });
