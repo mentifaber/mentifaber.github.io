@@ -167,7 +167,7 @@ await op.locator("#room-thanks button:has-text('Only gifts still to arrive')").c
 assert.equal(await op.locator("#room-thanks button[aria-pressed='true']").count(), 1);
 await op.locator("#room-thanks .giver ul input[type=checkbox]").first().check();
 await op.waitForSelector("#room-thanks :text('Everything has arrived')");
-await op.click("#room-thanks button:has-text('Show all gifts')");
+await op.click("#room-thanks .empty button:has-text('Show all gifts')");
 assert.match(await op.textContent("#room-thanks"), new RegExp(pickedName.replace(/[()]/g, ".")));
 ok("parents can filter gifts still to arrive, mark arrivals, and switch back to the full gift list");
 
