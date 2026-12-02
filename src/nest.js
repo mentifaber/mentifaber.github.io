@@ -136,7 +136,7 @@ export class Nest extends DurableObject {
     const mark = this.mark(); let n = 0;
     for (const r of this.q().exec("SELECT data FROM doc WHERE path >= 'items/' AND path < 'items0'").toArray()) { const it = JSON.parse(r.data), opts = it.options || [];
       for (const o of opts) if (o.x !== mark) n++;
-      const hasOptionPhoto = opts.some((o) => o.i || o.r);
+      const hasOptionPhoto = opts.some((o) => o.i);
       if (it.kind !== "fund" && !it.imageId && !hasOptionPhoto && it.autoX !== mark) n++; }
     return n;
   }
@@ -160,6 +160,7 @@ export class Nest extends DurableObject {
     // If a registry item has no usable image of its own and none of its product picks yielded a photo,
     // find a representative photo of the item itself. This also covers sign-up / non-shoppable items;
     // group funds intentionally keep their goal graphic instead of searching for a product photo.
+    const fallbackStart = jobs.length;
     for (const plan of plans) {
       const cur = this.doc(plan.path); if (!cur || cur.kind === "fund") continue;
       const id = plan.path.slice(6), itemImage = Object.prototype.hasOwnProperty.call(plan.set, "imageId") ? plan.set.imageId : cur.imageId;
@@ -169,7 +170,6 @@ export class Nest extends DurableObject {
         const f = plan.opts.get(o.u || o.t), next = f ? { ...o, ...f } : o;
         if (next.drop) continue;
         if (next.i && await this.hasPhoto(next.i) && await this.storedShaped(next.i)) { hasPick = true; break; }
-        if (!next.i && next.r && shopHost(next.r)) { hasPick = true; break; }
       }
       if (hasOwn || hasPick) {
         if (cur.imageAuto) plan.set.imageAuto = null;
@@ -182,7 +182,7 @@ export class Nest extends DurableObject {
       if (jobs.length >= REPAIR_TICK) { more = true; continue; }
       jobs.push(this.itemPhoto(cur, id).catch(() => null).then((ph) => { plan.set.imageAuto = ph && ph.id ? ph.id : null; plan.set.autoX = mark; }));
     }
-    await Promise.all(jobs.slice(Math.min(jobs.length, REPAIR_TICK)));
+    await Promise.all(jobs.slice(fallbackStart));
     for (const plan of plans) {
       if (!Object.keys(plan.set).length && !plan.opts.size) continue;
       const cur = this.doc(plan.path); if (!cur) continue; // written against the latest copy, so a parent's edit meanwhile isn't lost
