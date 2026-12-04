@@ -1079,7 +1079,7 @@ function card(item, c) {
         h("div", { class: "bar" }, h("i", { style: `width:${clamp(c.bought / w, 0, 1) * 100}%` }), h("i", { class: "reserved", style: `width:${clamp(c.reserved / w, 0, 1 - clamp(c.bought / w, 0, 1)) * 100}%` }))));
     }
     if (spoil === "all" && isParent() && c.cs.length) {
-      body.append(h("div", { class: "claimers" }, c.cs.map(x => h("div", null, h("b", null, giverName(x.uid, x.from)), " · ",
+      body.append(h("div", { class: "claimers" }, c.cs.map(x => h("div", null, h("b", null, x.status === "purchased" && x.boughtBy ? x.boughtBy : giverName(x.uid, x.from)), " · ",
         item.kind === "fund" ? money(x.amount) : `${x.qty} ${x.status === "purchased" ? "bought" : "reserved"}`, x.pick ? " · " + x.pick : "", x.note ? " · “" + x.note + "”" : ""))));
     }
   } else if (item.kind !== "fund" && (item.qty || 1) > 1) {
@@ -1167,7 +1167,7 @@ function openClaim(itemId) {
       entry = { amount, status: "purchased", note, at: Date.now() };
     } else {
       const status = document.querySelector('input[name="c-status"]:checked')?.value || "reserved";
-      entry = { qty, status, note, at: mine?.at && mine.status === status && mine.qty === qty ? mine.at : Date.now() };
+      entry = { qty, status, note, ...(status === "purchased" ? { boughtBy: mine?.boughtBy || from || fromDefault } : {}), at: mine?.at && mine.status === status && mine.qty === qty ? mine.at : Date.now() };
       const pk = document.querySelector('input[name="c-pick"]:checked'); if (pk && pk.value) entry.pick = pk.value.slice(0, 160);
     }
     saveBtn.disabled = true;
@@ -1251,7 +1251,7 @@ function renderMine() {
           h("div", { class: "row-sub" }, isFund ? `Chipped in ${money(c.amount)}` : `${c.qty} · ${c.status === "purchased" ? "bought" : "reserved"}` + (c.pick ? ` · ${c.pick}` : "") + (item.price ? ` · about ${money(item.price * c.qty)}` : "") + (item.size ? ` · size ${item.size}` : ""), c.note ? ` · “${c.note}”` : ""),
           links.length ? h("div", { class: "links", style: "margin-top:6px" }, links.slice(0, 2).map(u => h("a", { href: u, target: "_blank", rel: "noopener noreferrer" }, hostOf(u) + " ↗"))) : null),
         h("div", { class: "row-actions" },
-          !isFund && c.status !== "purchased" ? h("button", { class: "btn small primary", onclick: async () => { try { await writeMine(d => { d.items[id] = { ...d.items[id], status: "purchased", at: Date.now() }; }); toast("Marked as bought"); } catch (e) { writeError(e); } } }, "Mark bought") : null,
+          !isFund && c.status !== "purchased" ? h("button", { class: "btn small primary", onclick: async () => { try { await writeMine(d => { d.items[id] = { ...d.items[id], status: "purchased", boughtBy: d.items[id]?.boughtBy || S.profiles[S.myId]?.name || S.me?.name || "Me", at: Date.now() }; }); toast("Marked as bought"); } catch (e) { writeError(e); } } }, "Mark bought") : null,
           h("button", { class: "btn small", onclick: () => openClaim(id) }, "Edit"))));
     }
     panel.append(rows);
@@ -1329,6 +1329,8 @@ function renderThanks() {
   const pending = all.filter(x => !S.thanks.received?.[x.uid + "~" + x.itemId]);
   const g = S.giftsPendingOnly ? pending : all;
   const head = h("div", { class: "panel-head" }, h("div", null, h("h2", null, "Gifts & thank-yous"), h("p", { class: "sub" }, "Who's giving what. Tick gifts off as they arrive and track thank-you notes.")));
+  const myBoughtCount = Object.values(S.claims.get(S.myId)?.items || {}).filter(c => c.status === "purchased").length;
+  if (isParent() && myBoughtCount) head.append(h("button", { class: "btn small", type: "button", onclick: () => setMyPurchasedBuyer("Monica") }, "Mark my purchased gifts as Monica"));
   if (all.length && S.spoiler !== "hidden") head.append(h("button", { class: "btn small", type: "button", "aria-pressed": String(S.giftsPendingOnly), onclick: () => { S.giftsPendingOnly = !S.giftsPendingOnly; renderThanks(); } }, S.giftsPendingOnly ? "Show all gifts" : "Only gifts still to arrive (" + pending.length + ")"));
   if (S.downloads && all.length && S.spoiler !== "hidden") head.append(h("button", { class: "btn small", onclick: exportCsv }, "Download as CSV"));
   panel.append(head);
@@ -1356,8 +1358,9 @@ function renderThanks() {
           const key = uid + "~" + x.itemId; const rec = !!S.thanks.received?.[key];
           return h("li", null,
             h("label", { class: "check" }, h("input", { type: "checkbox", checked: rec, onchange: (e) => setThanks("received", key, e.target.checked), "aria-label": "Received " + x.item.name }),
-              h("span", null, h("b", null, x.item.name), " ", h("span", { class: "row-sub" }, x.item.kind === "fund" ? money(x.amount) : `×${x.qty} · ${x.status === "purchased" ? "bought" : "reserved"}` + (x.pick ? ` · ${x.pick}` : "")))),
+              h("span", null, h("b", null, x.item.name), " ", h("span", { class: "row-sub" }, x.item.kind === "fund" ? money(x.amount) : `×${x.qty} · ${x.status === "purchased" ? "bought" : "reserved"}` + (x.pick ? ` · ${x.pick}` : "") + (x.status === "purchased" && x.boughtBy ? " · bought by " + x.boughtBy : "")))),
             h("span", { class: "row-sub" }, rec ? "· arrived" : ""),
+            isParent() && x.status === "purchased" ? h("label", { class: "field", style: "max-width:240px;margin:6px 0 0" }, h("span", null, "Bought by"), h("input", { class: "input", value: x.boughtBy || giverName(x.uid, x.from), maxlength: 80, "aria-label": "Who bought " + x.item.name, onchange: (e) => updateBoughtBy(x.uid, x.itemId, e.target.value) })) : null,
             x.note && !anon ? h("span", { class: "note" }, "“" + x.note + "”") : null);
         })));
       list.append(g2);
@@ -1365,6 +1368,39 @@ function renderThanks() {
     panel.append(list);
   }
   el.append(panel);
+}
+async function updateBoughtBy(uid, itemId, value) {
+  if (!isParent() || !S.db) return;
+  const name = String(value || "").trim().slice(0, 80);
+  try {
+    await queued("claims/" + uid, async () => {
+      const cur = S.claims.get(uid);
+      if (!cur?.items?.[itemId] || cur.items[itemId].status !== "purchased") return;
+      const doc = JSON.parse(JSON.stringify(cur));
+      doc.items[itemId].boughtBy = name;
+      doc.updatedAt = Date.now();
+      await S.db.doc("claims/" + uid).set(doc);
+    });
+    toast(name ? "Purchaser saved" : "Purchaser cleared");
+  } catch (e) { writeError(e); }
+}
+async function setMyPurchasedBuyer(name) {
+  if (!isParent() || !S.db || !S.myId) return;
+  try {
+    await queued("claims/" + S.myId, async () => {
+      const cur = S.claims.get(S.myId);
+      if (!cur?.items) return;
+      const doc = JSON.parse(JSON.stringify(cur));
+      let changed = 0;
+      for (const entry of Object.values(doc.items)) {
+        if (entry.status === "purchased") { entry.boughtBy = name; changed++; }
+      }
+      if (!changed) return;
+      doc.updatedAt = Date.now();
+      await S.db.doc("claims/" + S.myId).set(doc);
+    });
+    toast("Your purchased gifts are now marked as " + name);
+  } catch (e) { writeError(e); }
 }
 async function setThanks(kind, key, val) {
   if (!S.db) return;
@@ -1379,9 +1415,9 @@ async function setThanks(kind, key, val) {
   } catch (e) { writeError(e); }
 }
 async function exportCsv() {
-  const rows = [["Gift from", "Item", "Which one", "Qty / amount", "Status", "Received", "Thank-you sent", "Note", "Date"]];
+  const rows = [["Gift from", "Bought by", "Item", "Which one", "Qty / amount", "Status", "Received", "Thank-you sent", "Note", "Date"]];
   for (const x of allGifts().sort((a, b) => giverName(a.uid, a.from).localeCompare(giverName(b.uid, b.from)))) {
-    rows.push([giverName(x.uid, x.from), x.item.name, x.pick || "", x.item.kind === "fund" ? money(x.amount) : x.qty, x.item.kind === "fund" ? "contributed" : x.status, S.thanks.received?.[x.uid + "~" + x.itemId] ? "yes" : "", S.thanks.sent?.[x.uid] ? "yes" : "", x.note || "", x.at ? new Date(x.at).toISOString().slice(0, 10) : ""]);
+    rows.push([giverName(x.uid, x.from), x.boughtBy || (x.status === "purchased" ? giverName(x.uid, x.from) : ""), x.item.name, x.pick || "", x.item.kind === "fund" ? money(x.amount) : x.qty, x.item.kind === "fund" ? "contributed" : x.status, S.thanks.received?.[x.uid + "~" + x.itemId] ? "yes" : "", S.thanks.sent?.[x.uid] ? "yes" : "", x.note || "", x.at ? new Date(x.at).toISOString().slice(0, 10) : ""]);
   }
   const csv = rows.map(r => r.map(v => { const s = String(v ?? ""); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }).join(",")).join("\n");
   try { await S.downloads.save({ filename: "baby-registry-gifts.csv", data: csv }); }
@@ -1394,7 +1430,7 @@ function renderFeed() {
   const panel = h("div", { class: "panel" }, h("h2", null, "Latest activity"));
   if (!g.length) panel.append(h("p", { class: "sub" }, "Nothing yet."));
   else panel.append(h("div", { class: "feed" }, g.map(x => h("div", null, h("time", null, ago(x.at)),
-    h("span", null, h("b", null, S.spoiler === "anon" ? "Someone" : giverName(x.uid, x.from)), x.item.kind === "fund" ? ` chipped in ${money(x.amount)} to ` : x.status === "purchased" ? " bought " : " reserved ", x.item.name, x.item.kind !== "fund" && x.qty > 1 ? ` ×${x.qty}` : "")))));
+    h("span", null, h("b", null, S.spoiler === "anon" ? "Someone" : (x.status === "purchased" && x.boughtBy ? x.boughtBy : giverName(x.uid, x.from))), x.item.kind === "fund" ? ` chipped in ${money(x.amount)} to ` : x.status === "purchased" ? " bought " : " reserved ", x.item.name, x.item.kind !== "fund" && x.qty > 1 ? ` ×${x.qty}` : "")))));
   el.append(panel);
 }
 function renderPeople() {
