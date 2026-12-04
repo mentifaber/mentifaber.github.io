@@ -1329,6 +1329,8 @@ function renderThanks() {
   const pending = all.filter(x => !S.thanks.received?.[x.uid + "~" + x.itemId]);
   const g = S.giftsPendingOnly ? pending : all;
   const head = h("div", { class: "panel-head" }, h("div", null, h("h2", null, "Gifts & thank-yous"), h("p", { class: "sub" }, "Who's giving what. Tick gifts off as they arrive and track thank-you notes.")));
+  const myBoughtCount = Object.values(S.claims.get(S.myId)?.items || {}).filter(c => c.status === "purchased").length;
+  if (isParent() && myBoughtCount) head.append(h("button", { class: "btn small", type: "button", onclick: () => setMyPurchasedBuyer("Monica") }, "Mark my purchased gifts as Monica"));
   if (all.length && S.spoiler !== "hidden") head.append(h("button", { class: "btn small", type: "button", "aria-pressed": String(S.giftsPendingOnly), onclick: () => { S.giftsPendingOnly = !S.giftsPendingOnly; renderThanks(); } }, S.giftsPendingOnly ? "Show all gifts" : "Only gifts still to arrive (" + pending.length + ")"));
   if (S.downloads && all.length && S.spoiler !== "hidden") head.append(h("button", { class: "btn small", onclick: exportCsv }, "Download as CSV"));
   panel.append(head);
@@ -1380,6 +1382,24 @@ async function updateBoughtBy(uid, itemId, value) {
       await S.db.doc("claims/" + uid).set(doc);
     });
     toast(name ? "Purchaser saved" : "Purchaser cleared");
+  } catch (e) { writeError(e); }
+}
+async function setMyPurchasedBuyer(name) {
+  if (!isParent() || !S.db || !S.myId) return;
+  try {
+    await queued("claims/" + S.myId, async () => {
+      const cur = S.claims.get(S.myId);
+      if (!cur?.items) return;
+      const doc = JSON.parse(JSON.stringify(cur));
+      let changed = 0;
+      for (const entry of Object.values(doc.items)) {
+        if (entry.status === "purchased") { entry.boughtBy = name; changed++; }
+      }
+      if (!changed) return;
+      doc.updatedAt = Date.now();
+      await S.db.doc("claims/" + S.myId).set(doc);
+    });
+    toast("Your purchased gifts are now marked as " + name);
   } catch (e) { writeError(e); }
 }
 async function setThanks(kind, key, val) {
