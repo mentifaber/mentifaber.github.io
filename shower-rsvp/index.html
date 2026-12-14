@@ -262,7 +262,7 @@
   <section class="rsvp" aria-labelledby="rsvpTitle">
     <h2 id="rsvpTitle">RSVP</h2>
     <p class="by">Kindly respond by <strong>December 27th</strong><br>Text your RSVP to</p>
-    <a class="phone" href="sms:+17658236132">765-823-6132</a>
+    <a class="phone" href="sms:+18126030775">812-603-0775</a>
     <button class="btn btn-terra" id="rsvpOpen" type="button">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5z"/></svg>
       RSVP Now
@@ -332,7 +332,7 @@
       <button class="btn btn-ghost" id="rsvpCopy" type="button">Copy instead</button>
     </div>
     <p class="dialog-status" id="rsvpStatus" role="status" aria-live="polite"></p>
-    <p class="dialog-note">&ldquo;Text my RSVP&rdquo; opens your messaging app with the reply ready to send to <strong>765-823-6132</strong> &mdash; just press send.</p>
+    <p class="dialog-note">&ldquo;Text my RSVP&rdquo; opens your messaging app with the reply ready to send to <strong>812-603-0775</strong> &mdash; just press send.</p>
   </form>
 </dialog>
 
@@ -395,7 +395,7 @@
       'DTSTART:20270103T210000Z',
       'SUMMARY:Baby Shower — Baby Mordechai',
       'LOCATION:Edinburgh Parks & Recreation\\, 722 S Eisenhower Dr\\, Edinburgh\\, IN 46124',
-      'DESCRIPTION:A wild adventure is about to begin! Starts at 4PM. Facebook event: https://www.facebook.com/share/1J8PYFH3rG/ Registry: https://mentifaber.org/nest?k=b8076b649fd7bb17aaa24436 Kindly RSVP by December 27th — text 765-823-6132.',
+      'DESCRIPTION:A wild adventure is about to begin! Starts at 4PM. Facebook event: https://www.facebook.com/share/1J8PYFH3rG/ Registry: https://mentifaber.org/nest?k=b8076b649fd7bb17aaa24436 Kindly RSVP by December 27th — text 812-603-0775.',
       'END:VEVENT','END:VCALENDAR'
     ].join('\r\n');
     var blob = new Blob([ics], {type:'text/calendar'});
@@ -406,7 +406,7 @@
     setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
   });
 
-  // RSVP dialog — builds a text message to 765-823-6132
+  // RSVP dialog — builds a text message to 812-603-0775
   var dialog = document.getElementById('rsvpDialog');
   var form = document.getElementById('rsvpForm');
   var nameInput = document.getElementById('rsvpName');
@@ -473,9 +473,9 @@
   document.getElementById('rsvpText').addEventListener('click', function(){
     var msg = buildMessage();
     if (!msg) return;
-    status.textContent = 'Opening your messaging app… if nothing opens, use “Copy instead” and text it to 765-823-6132.';
+    status.textContent = 'Opening your messaging app… if nothing opens, use “Copy instead” and text it to 812-603-0775.';
     var a = document.createElement('a');
-    a.href = 'sms:+17658236132?&body=' + encodeURIComponent(msg);
+    a.href = 'sms:+18126030775?&body=' + encodeURIComponent(msg);
     document.body.appendChild(a); a.click(); a.remove();
   });
 
@@ -484,8 +484,8 @@
     if (!msg) return;
     function done(ok){
       status.textContent = ok
-        ? 'Copied! Paste it into a text to 765-823-6132 and press send.'
-        : 'Copy didn’t work here — please text your RSVP to 765-823-6132.';
+        ? 'Copied! Paste it into a text to 812-603-0775 and press send.'
+        : 'Copy didn’t work here — please text your RSVP to 812-603-0775.';
     }
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(msg).then(function(){ done(true); }, function(){ fallbackCopy(); });
