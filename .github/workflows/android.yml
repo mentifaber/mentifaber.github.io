@@ -18,7 +18,7 @@ on:
     paths: ["android/**", "!android/apps.json", ".github/workflows/android.yml"]
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   plan:
@@ -48,6 +48,8 @@ jobs:
           echo "apps=$APPS" >> "$GITHUB_OUTPUT"; echo "Building: $(jq -r 'map(.name) | join(", ")' <<<"$APPS")" >> "$GITHUB_STEP_SUMMARY"
 
   apk:
+    permissions:
+      contents: write
     needs: plan
     if: needs.plan.outputs.apps != '[]'
     runs-on: ubuntu-latest
