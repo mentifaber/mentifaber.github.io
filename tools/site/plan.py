@@ -109,6 +109,31 @@ def start():
             f'<ol class="picks">{"".join(pick(i, w) for i, w in START if i in A)}</ol></section>')
 
 
+DOORS = [("A mind", "Ask, talk out loud, or look a word up properly. Every answer says which model gave it.", [("", ["hive", "lexicon"])]),
+         ("Your people and your house", "", [("Your people: sealed in your browser before it\u2019s sent, so the server can\u2019t read it. Quiet Check-in keeps your name, time zone and check-in days, and a way to notify your family.", ["incase", "care", "checkin"]),
+                                              ("Your house: its records stay on your device. Recall Watch sends only a make and model to the CPSC to check.", ["record", "house", "passport", "recall"])]),
+         ("Look around", "Free films, radio and music from open archives, and the sky over you: satellites, the planets, the galaxies.", [("", ["mentiplayer", "orbit", "skylens", "cartograph"])])]
+
+def door():
+    """The front door (#366, game plan #365): one sentence, one thing to try right here, three doors; the whole workshop below."""
+    def dlink(i):
+        a = A[i]; op, ab = links(a)
+        return f'<li><a href="{esc(op or ab)}" style="--h:{a["hue"]}">{glyph(a)}<span>{esc(a["name"])}</span></a></li>'
+    group = lambda say, xs: (f'<p class="promise">{esc(say)}</p>' if say else "") + f'<ul>{"".join(dlink(i) for i in xs if i in A)}</ul>'
+    doors = "".join(f'<li class="d"><h3>{esc(t)}</h3>{f"<p>{esc(d)}</p>" if d else ""}{"".join(group(*g) for g in gs)}</li>' for t, d, gs in DOORS)
+    return (f'<section class="door" aria-labelledby="door-h"><header><span class="lbl">Detail A \u00b7 the front door</span>'
+            f'<h2 id="door-h">Ask a mind that answers to you</h2>'
+            f'<p>No account and nothing to install. Type a question and AutoFaber answers here, then says which model it used.</p></header>'
+            f'<form class="ask" data-ask novalidate><label class="sr" for="ask-q">Ask AutoFaber</label>'
+            f'<textarea id="ask-q" name="q" rows="2" maxlength="2000" placeholder="Ask anything: a recipe, a repair, a word you don\u2019t know\u2026" required></textarea>'
+            f'<button class="key pri" type="submit">Ask</button></form>'
+            f'<div class="ask-out" aria-live="polite" hidden><div class="ask-log"></div>'
+            f'<div class="ask-go"><a class="key" data-ask-more href="hive-app">Keep going in AutoFaber</a><button class="key" type="button" data-ask-clear>Start over</button></div></div>'
+            f'<p class="ask-note">The workshop doesn\u2019t save your words. Your question goes to the model named under the answer, on that provider\u2019s terms. We keep a daily count of messages per connection, so the free allowance can be shared, and for 30 days which model answered and how fast: never what anyone said. Minds make mistakes: check what matters.</p>'
+            f'<ol class="doors" aria-label="Three doors in">{doors}</ol>'
+            f'<nav class="paths" aria-label="More ways in"><a class="key" href="#signals">Every bench in the workshop \u2193</a><a class="key" href="store">Install the apps \u00b7 Foundry</a><a class="key" href="services">Hire the workshop</a></nav></section>')
+
+
 def sift(L):
     n = {"all": len(L), "install": sum(1 for a in L if installable(a))}
     for a in L: n[kind(a)] = n.get(kind(a), 0) + 1
@@ -142,13 +167,13 @@ def home():
     L = ORDER; live = sum(1 for a in L if a["status"] in ("live", "music", "android"))
     title = "Mentifaber · Anders Powell, builder of minds and the systems that hold them"
     desc = f"{len(L)} projects by Anders Powell: AI agents and swarms, private messengers, live atlases of the sky and the world, local-first tools and games."
-    say = f'<p class="tb-say"><span><b>Anders Powell, builder of minds and the systems that hold them.</b> {len(L)} things on the benches of one workshop, {live} of them running right now. Walk in and point at a bench: someone will take you there.</span></p>'
+    say = '<p class="tb-say"><span><b>Minds and tools built to belong to you.</b> No accounts, nothing sold, and honest about what they don\u2019t know. One workshop, by Anders Powell.</span></p>'
     acts = f'<button class="key" data-suite aria-label="Install the suite">{SUITE}<span>Suite</span></button><button class="key" data-install hidden aria-label="Install as an app">{DOWN}<span>Install</span></button>'
     X, Y = "ABCDEFGH", "12345"
     page_ = f"""{head(title, desc, og="https://mentifaber.org/assets/brand/og.jpg")}
 <body class="wk home">
 {titleblock(say, 1, "—", acts)}
-{start()}
+{door()}
 {sift(L)}
 <div class="drawing">
   {refs("x", X)}{refs("y", Y)}{refs("x b", X)}{refs("y r", Y)}
@@ -182,6 +207,7 @@ def home():
 <script src="assets/ui/shell.js?v={ver("assets/ui/shell.js")}" defer></script>
 <script src="assets/ui/plan.js?v={ver("assets/ui/plan.js")}" defer></script>
 <script src="assets/ui/widgets.js?v={ver("assets/ui/widgets.js")}" defer></script>
+<script src="assets/ui/door.js?v={ver("assets/ui/door.js")}" defer></script>
 </body>
 </html>
 """
