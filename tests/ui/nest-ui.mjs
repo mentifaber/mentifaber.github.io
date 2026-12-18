@@ -34,7 +34,8 @@ const HIVE = { idFromName: () => "h", get: () => ({ fetch: async (rq) => { const
     { brand: "Nursery Works", model: "Novella", tier: "premium", why: "Statement piece", url: "https://nurseryworks.net/novella", store: "nurseryworks.net", image: put(), price: null, approx: 1200 }] }); } }) };
 let alarmAt = null, alarmT = 0;
 const storage = { sql, transactionSync: (fn) => { db.exec("BEGIN"); try { const r = fn(); db.exec("COMMIT"); return r; } catch (e) { db.exec("ROLLBACK"); throw e; } }, getAlarm: async () => alarmAt, setAlarm: async (t) => { alarmAt = t; clearTimeout(alarmT); alarmT = setTimeout(async () => { alarmAt = null; await nest.alarm(); }, Math.max(0, Math.min(t - Date.now(), 400))); } };
-const nest = new Nest({ storage }, { HIVE, AI });
+const STORE = { idFromName: () => "main", get: () => ({ hit: async () => true }) };
+const nest = new Nest({ storage }, { HIVE, AI, STORE });
 
 const b = await chromium.launch({ args: ["--no-proxy-server"] });
 const opts = { viewport: DEV === "mobile" ? { width: 390, height: 844 } : { width: 1360, height: 900 }, isMobile: DEV === "mobile", hasTouch: DEV === "mobile", serviceWorkers: "block" };

@@ -64,7 +64,8 @@ const HIVE = { idFromName: () => "hive", get: () => ({ fetch: async (rq) => { co
   const ids = [1, 2].map(() => "b" + String(++seq).padStart(20, "0")); ids.forEach((i) => r2.set("nest/" + i, 1));
   return Response.json({ products: ids.map((i, k) => ({ brand: "Brand" + k, model: b.name + " " + k, url: "https://shop.example/" + i, image: "https://img.example/" + i + ".png", i, store: "shop.example", tier: "mid" })) }); } }) };
 const MODELS = { async put() {}, async get() {}, async delete(k) { deleted.push(k); r2.delete(k); } };
-const nest = new Nest({ storage: { sql, getAlarm: async () => alarmAt, setAlarm: async (t) => { alarmAt = t; } } }, { HIVE, MODELS });
+const STORE = { idFromName: () => "main", get: () => ({ hit: async () => true }) };
+const nest = new Nest({ storage: { sql, getAlarm: async () => alarmAt, setAlarm: async (t) => { alarmAt = t; } } }, { HIVE, MODELS, STORE });
 await nest.alarm(); alarmAt = null; // the first tick mends photos lost with R2 (nothing to mend here)
 const call = async (path, body, h = {}) => { const res = await nest.fetch(new Request("https://mentifaber.org/api/nest" + path, { method: body ? "POST" : "GET", headers: { "content-type": "application/json", ...h }, body: body ? JSON.stringify(body) : undefined })); return { status: res.status, j: await res.json() }; };
 const runAlarms = async () => { let k = 0; while (alarmAt != null && k++ < 20) { alarmAt = null; await nest.alarm(); } };
