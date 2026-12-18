@@ -38,6 +38,7 @@
         a.appendChild(el("p", "err", why)); return;
       }
       msgs.push({ role: "assistant", text: j.text }); render(j.text, a);
+      try { fetch("/api/count", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ app: "frontdoor", action: "chat" }), keepalive: true }).catch(() => {}); } catch (e) {} /* a daily total only (src/count.js) */
       a.appendChild(el("p", "by", "Answered by " + modelName(j.model) + ". AutoFaber picks a model for each question, and says which one it picked."));
     } catch (e) {
       wait.remove(); msgs.pop(); a.appendChild(el("p", "err", "Couldn't reach AutoFaber. Check your connection and try again."));
