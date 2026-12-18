@@ -25,9 +25,9 @@ const deps = {
   }),
   sendPush: async (sub, vapid, urgency) => { pushes.push({ sub: sub.id, urgency }); return 201; },
 };
-const post = (device = "one") => mood(new Request("https://mentifaber.org/api/mood/listit", {
+const post = (device = "one", kind = "talk") => mood(new Request("https://mentifaber.org/api/mood/listit", {
   method: "POST", headers: { "content-type": "application/json", "x-test-device": device },
-  body: JSON.stringify({ kind: "talk", feel: ["happy"] }),
+  body: JSON.stringify({ kind, feel: ["happy"], note: kind === "urgent" ? "Need help" : "" }),
 }), {}, "listit", deps);
 
 for (let i = 0; i < 10; i++) assert.equal((await post(i % 2 ? "phone" : "desktop")).status, 200);
@@ -53,3 +53,17 @@ assert.equal(buckets.size, before, "GET does not consume a post bucket");
 authenticated = false;
 assert.equal((await post()).status, 401, "unauthenticated mood posts are rejected before throttling");
 console.log("  ✓ GET and unauthenticated requests do not consume the mood-post limit");
+
+
+// Urgent posts have an independent, tighter allowance and survive an exhausted chat bucket.
+currentUser = "anders";
+for (let i = 0; i < 5; i++) assert.equal((await post("urgent-device-" + i, "urgent")).status, 200);
+assert.equal(buckets.get("mood-urgent:listit:anders").n, 5);
+const urgentOver = await post("urgent-six", "urgent");
+assert.equal(urgentOver.status, 429, "the sixth urgent post is throttled");
+assert.equal(urgentOver.headers.get("retry-after"), "600");
+assert.equal((await urgentOver.json()).error, "Too many tries — wait a few minutes");
+assert.equal(buckets.get("mood:listit:anders").n, 10, "urgent does not consume the shared chat bucket");
+assert.equal(writes.length, 16, "the urgent throttle does not write another mood");
+assert.equal(pushes.length, 16, "the urgent throttle does not send another push");
+console.log("  ✓ urgent has its own five-post bucket and remains available after the shared chat bucket is exhausted");
