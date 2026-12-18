@@ -24,6 +24,7 @@ import { care, kitty, incase } from "./care.js"; // Care Circle: a family's shar
 import { board } from "./board.js"; // Street Board: a neighbourhood noticeboard that keeps working in an outage
 import { checkin, sweep as checkinSweep } from "./checkin.js"; // Quiet Check-in: a daily "I'm OK", and the family told if it doesn't come // Sealed Letters: letters that open later, only with the friends chosen // the Workshop Portal: one link per client, one board for the workshop
 import { store as storeRoutes } from "./store.js"; // the Mentifaber Store: its catalog and APK links
+import { mood as pilotfishMood } from "./mood.js";
 import ASSETLINKS from "../.well-known/assetlinks.json"; // vouches for the Android apps (android/), so AutoFaber opens full screen and store links open the Store
 // mentifaber.org Worker: serves the static site (the ASSETS binding) and adds
 //   - server-checked logins for the sealed pages: the encrypted page body is
@@ -109,6 +110,11 @@ export class Store extends DurableObject {
     r.n++;
     await this.ctx.storage.put(k, r);
     return r.n <= limit;
+  }
+  // Read a fixed-window bucket without consuming an attempt.
+  async check(key, limit, windowMs) {
+    const r = await this.ctx.storage.get("r:" + key);
+    return !r || r.until < Date.now() || r.n < limit;
   }
   async getSave(app) { return (await this.ctx.storage.get("save:" + app)) || null; }
   async putSave(app, data) {
@@ -420,41 +426,6 @@ async function listImg(req, env, app, id) {
   return json({ error: "method" }, 405);
 }
 
-// Moods: either person picks how they feel (+ a note); the other person's
-// subscribed devices get a payloadless push and the service worker fetches
-// the latest mood to show it.
-const FEELS = new Set(["happy", "sad", "hungry", "angry", "tired", "loving", "anxious", "sick", "bored", "hug", "stressed", "excited", "lonely", "silly", "nauseous", "achy", "emotional", "cozy"]);
-const NEEDS = new Set(["water", "snack", "meal", "cold", "tea", "craving", "vitamins", "rub", "cuddle", "quiet", "nap", "bath", "chores", "callme", "comehome", "pickup", "temp", "company"]);
-const REPLIES = new Set(["omw", "gotit", "soon", "love", "callsoon", "done"]);
-const KINDS = new Set(["talk", "urgent", "reply", "kick"]);
-async function mood(req, env, app) {
-  if (!LISTS.has(app)) return json({ error: "not found" }, 404);
-  const me = await sessionRec(req, env, app);
-  if (!me) return json({ error: "signed out" }, 401);
-  const s = store(env);
-  if (req.method === "GET") return json({ moods: await s.getMoods(app), me: me.user });
-  if (req.method === "POST") {
-    let body;
-    try { body = JSON.parse(await req.text()); } catch { return json({ error: "bad json" }, 400); }
-    const kind = KINDS.has(body && body.kind) ? body.kind : "talk";
-    const pickSet = (arr, set) => (Array.isArray(arr) ? arr : []).filter((m) => set.has(m)).slice(0, 8);
-    const feel = pickSet(body.feel || body.moods, FEELS), need = pickSet(body.need, NEEDS);
-    const reply = REPLIES.has(body.reply) ? body.reply : "", re = Number.isFinite(body.re) ? body.re : 0;
-    const note = String(body.note || "").trim().slice(0, 1000);
-    if (kind === "talk" && !feel.length && !need.length && !note) return json({ error: "empty" }, 400);
-    if (kind === "reply" && !reply && !note) return json({ error: "empty" }, 400);
-    const list = await s.addMood(app, { kind, feel, need, reply, re, note, by: me.user, at: Date.now() });
-    const v = await s.vapid();
-    let sent = 0;
-    for (const sub of await s.lsubs()) {
-      if (sub.user === me.user) continue;
-      const st = await sendPush(sub, v, kind === "urgent" ? "high" : "normal").catch(() => 0);
-      if (st === 404 || st === 410) await s.dropLSub(sub.id); else if (st >= 200 && st < 300) sent++;
-    }
-    return json({ moods: list, sent });
-  }
-  return json({ error: "method" }, 405);
-}
 async function listPush(req, env, app, action) {
   if (!LISTS.has(app)) return json({ error: "not found" }, 404);
   const me = await sessionRec(req, env, app);
@@ -667,7 +638,7 @@ const worker = {
       if (route === "push" && app) return push(req, env, app);
       if (route === "list" && app) return list(req, env, app);
       if (route === "listimg" && app) return listImg(req, env, app, sub);
-      if (route === "mood" && app) return mood(req, env, app);
+      if (route === "mood" && app) return pilotfishMood(req, env, app, { LISTS, sessionRec, store, json, sendPush });
       if (route === "lpush" && app) return listPush(req, env, app, sub);
       return json({ error: "not found" }, 404);
     }

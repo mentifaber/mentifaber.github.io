@@ -379,8 +379,10 @@ function pageTalk() {
   if (hist.length) h += '<div class="sec"><span>Today in the water</span></div><div class="group">' + hist.map((m) => '<div class="hist"><b>' + esc(NAMES[m.by]) + "</b> · " + sigText(m).replace("<br>", " · ") + (m.note ? '<div class="note">' + esc(m.note) + "</div>" : "") + '<div class="note" style="font-size:12px">' + ago(m.at) + "</div></div>").join("") + "</div>";
   return h;
 }
+const LIMITED = "That's a lot of messages at once. Wait a few minutes and try again.";
 async function signal(body, okMsg) {
   const r = await fetch("/api/mood/listit", { method: "POST", credentials: "same-origin", body: JSON.stringify(body) });
+  if (r.status === 429) throw Object.assign(new Error(), { limited: true }); // the server caps mood posts at 10 per 10 minutes
   if (!r.ok) throw new Error();
   const j = await r.json(); moods = j.moods;
   toast(j.sent ? okMsg : "Saved 🦈 (" + NAMES[other()] + " hasn't turned on notifications yet)");
@@ -394,17 +396,17 @@ async function sendTalk() {
     if (pickN.has("craving")) { const what = draft.trim() || "Craving (ask her what!)"; change((d) => d.items.push({ id: uid(), name: "🍓 " + what, qty: "", note: "", store: null, date: "", time: "", how: "", who: other(), img: "", by: me, at: Date.now() })); }
     await signal({ kind: "talk", feel: [...pickF], need: [...pickN], note: draft }, "Sent to " + NAMES[other()] + " 🦈");
     pickF.clear(); pickN.clear(); draft = "";
-  } catch (e) { toast("Couldn't send. Try again?"); }
+  } catch (e) { toast(e.limited ? LIMITED : "Couldn't send. Try again?"); }
   render();
 }
 async function sendUrgent() {
   if (!confirm("Send " + NAMES[other()] + " an urgent alert?\n\nFor a medical emergency, call 911 first.")) return;
   draft = $("m-note").value;
-  try { await signal({ kind: "urgent", note: draft }, "🚨 Alert sent to " + NAMES[other()]); draft = ""; } catch (e) { toast("Couldn't send. Call instead!"); }
+  try { await signal({ kind: "urgent", note: draft }, "🚨 Alert sent to " + NAMES[other()]); draft = ""; } catch (e) { toast(e.limited ? LIMITED + " Call instead if it's urgent!" : "Couldn't send. Call instead!"); }
   render();
 }
 async function sendReply(key, re) {
-  try { await signal({ kind: "reply", reply: key, re: Number(re) }, "Sent: " + LBL[key]); } catch (e) { toast("Couldn't send"); }
+  try { await signal({ kind: "reply", reply: key, re: Number(re) }, "Sent: " + LBL[key]); } catch (e) { toast(e.limited ? LIMITED : "Couldn't send"); }
   render();
 }
 
@@ -548,7 +550,7 @@ function babyClick(e) {
   if (id === "b-ksend") {
     const k = { n: kickRun.n, mins: Math.max(1, Math.round((Date.now() - kickRun.start) / 6e4)), at: Date.now(), by: me }; kickRun = null;
     change((d) => { d.baby.kicks = [k, ...(d.baby.kicks || [])].slice(0, 60); });
-    signal({ kind: "kick", note: k.n + " kicks in " + k.mins + " min 👣" }, "Told " + NAMES[other()] + " 👶").catch(() => {});
+    signal({ kind: "kick", note: k.n + " kicks in " + k.mins + " min 👣" }, "Told " + NAMES[other()] + " 👶").catch((e) => { if (e.limited) toast(LIMITED); });
     return true;
   }
   if (id === "b-addap") { apptSheet(null); return true; }
