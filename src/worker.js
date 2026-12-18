@@ -10,6 +10,7 @@ export { Nest } from "./nest.js"; // The Nest Registry (nest.html)
 import { vigil } from "./vigil.js";
 import { b64url, sendPush, PUSH_HOSTS } from "./push.js";
 import { listen } from "./listen.js";
+import { withSecurityHeaders } from "./security-headers.js";
 import { media } from "./media.js";
 import { seal } from "./seal.js"; // the workshop's seal: Device Passports and Witness records
 import { portal, uptimeSweep } from "./portal.js";
@@ -525,12 +526,12 @@ const worker = {
     // public reads that are the same for every visitor come from this data centre's cache for a few seconds, so a busy
     // home page or an open Swarm tab doesn't wake a Durable Object each time (the free plan counts every request)
     const ttl = SHARED_READS[url.pathname], key = ttl && req.method === "GET" && !url.search && !/(?:^|;\s*)mf_vigil=/.test(req.headers.get("cookie") || "") && typeof caches !== "undefined" && caches.default ? new Request(url.origin + "/__shared" + url.pathname) : null;
-    if (key) { const hit = await caches.default.match(key).catch(() => null); if (hit) return hit; }
+    if (key) { const hit = await caches.default.match(key).catch(() => null); if (hit) return withSecurityHeaders(hit); }
     const t0 = Date.now(); let res; try { res = await worker.serve(req, env, ctx); }
-    catch (e) { diag(req, url, 0, Date.now() - t0, e); return backup(spare || req, env, e); }
+    catch (e) { diag(req, url, 0, Date.now() - t0, e); return withSecurityHeaders(await backup(spare || req, env, e)); }
     diag(req, url, res.status, Date.now() - t0);
     if (key && res.status === 200) { const copy = new Response(res.clone().body, res); copy.headers.set("cache-control", "public, max-age=" + ttl); ctx.waitUntil(caches.default.put(key, copy).catch(() => {})); }
-    return res;
+    return withSecurityHeaders(res);
   },
   async serve(req, env, ctx) {
     const url = new URL(req.url);

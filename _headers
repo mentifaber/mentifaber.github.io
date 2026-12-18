@@ -1,3 +1,7 @@
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+
 # Static-asset headers (Workers Static Assets reads this file).
 # CryptoVault promises no network and no third-party code, and its page's CSP enforces that. "no-transform" asks
 # Cloudflare not to inject its analytics beacon or bot-check script into those pages, so the CSP has nothing to block.
