@@ -7,6 +7,9 @@ on:
   push:
     paths: ["src/media.js", "tools/media-probe.mjs", ".github/workflows/media-probe.yml"]
 
+permissions:
+  contents: read
+
 jobs:
   probe:
     runs-on: ubuntu-latest
