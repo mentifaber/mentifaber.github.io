@@ -14,10 +14,11 @@ for (const [name, response] of [
   ["API JSON", new Response('{"ok":true}', { headers: { "content-type": "application/json" } })],
   ["sealed page", new Response("<html>locked</html>", { headers: { "content-type": "text/html", "cache-control": "no-store" } })],
 ]) {
+  const originalBody = await response.clone().text();
   const out = withSecurityHeaders(response);
   expected(out);
   assert.equal(out.status, 200);
-  assert.equal(await out.text(), await response.clone().text());
+  assert.equal(await out.text(), originalBody);
   ok(name + " carries both baseline headers");
 }
 
