@@ -42,7 +42,7 @@ try {
 
   await A.click(".person [data-act=share]"); await A.waitForSelector(".person .qr svg"); const link = await A.textContent(".person .link"); assert.match(link, /\/incase#v=[0-9a-f]{16}\.[A-Za-z0-9_-]{43}$/);
   assert.match(await A.getAttribute(".person .qr svg", "aria-label"), /QR code for Gran's card/);
-  const box = [...mem.entries()].find(([k]) => k.startsWith("incase:"))[1]; assert.ok(!/Gran|Penicillin|Metformin|555/.test(JSON.stringify(box)), "the server holds only ciphertext");
+  const box = [...mem.entries()].find(([k]) => k.startsWith("incase:"))[1]; assert.ok(!/Penicillin|Metformin|rash and swelling|555 0100/.test(JSON.stringify(box)), "the server holds only ciphertext"); // words and spaced numbers: random base64 can contain "Gran" or "555", never these
   const B = await phone(); await B.goto(link.replace(/^https?:\/\/[^/]+/, "http://localhost:8099").replace("/incase#", "/incase.html#")); await B.waitForSelector("#view:not([hidden]) .sec");
   assert.equal(await B.textContent("#v-name"), "Gran"); assert.match(await B.textContent("#v-card"), /AllergiesPenicillin: rash and swelling/); assert.equal(await B.getAttribute('#v-card a[href^="tel:"]', "href"), "tel:5550100222");
   assert.equal(await B.isHidden("#home"), true); assert.equal(await B.$$eval("#view button, #view input", (x) => x.length), 0, "nothing to edit"); assert.deepEqual(await axe(B), []);

@@ -40,5 +40,6 @@ def from_icon(app, icon):
 
 
 if __name__ == "__main__":
-    for p in autofaber() + from_icon("mentiplayer", "mentiplayer") + from_icon("store", "store") + from_icon("eightysixty", "roku"):
+    # AutoFaber's and Mentifaber's marks are drawn as vectors now (tools/site/brand_studio.py, then brand_raster.cjs); autofaber() is kept for reference only
+    for p in from_icon("mentiplayer", "mentiplayer") + from_icon("store", "store") + from_icon("eightysixty", "roku"):
         print("made", os.path.relpath(p, ROOT), os.path.getsize(p) // 1024, "KB")

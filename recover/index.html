@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Recover sealed pages · Mentifaber</title>
+<style>
+:root{color-scheme:dark}body{margin:0;background:#0b0906;color:#f3e6c8;font:16px/1.5 system-ui,-apple-system,sans-serif;padding:24px 16px}
+main{max-width:560px;margin:0 auto}h1{font-size:22px;margin:0 0 6px}p{color:#cbb98f}
+ul{list-style:none;padding:0;margin:18px 0}li{display:flex;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid #3a2e1a;border-radius:10px;margin:6px 0;background:#141008}
+.ok{color:#8fe3a1}.no{color:#e8a08a}.wait{color:#cbb98f}
+button{font:inherit;font-weight:700;padding:12px 18px;border-radius:10px;border:0;background:#e8b440;color:#1a1206;cursor:pointer;width:100%}
+button:disabled{opacity:.5}
+</style></head>
+<body><main>
+<h1>Recover your sealed pages</h1>
+<p>This reads the unlock keys this browser saved when you logged in, decrypts each sealed page <b>on this device only</b>, and gives you one file with all of them. Nothing readable is sent anywhere. Send that file to Claude to re-seal the pages under new passwords.</p>
+<ul id="list"></ul>
+<button id="go" disabled>Working…</button>
+<p id="note"></p>
+</main>
+<script>
+// The locked content is public (it's in the repository); only the key on this device opens it.
+const APPS = [["vigil", "vigil-app.html"], ["flutterbloom", "flutterbloom.html"], ["muse", "muse-live.html"], ["weaver", "weaver-live.html"],
+  ["graveyard", "graveyard-app.html"], ["angels", "angels.html"], ["sideways", "sideways-app.html"], ["rootcause", "rootcause-app.html"]];
+const SRC = "https://raw.githubusercontent.com/mentifaber/mentifaber.github.io/main/";
+const unb64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+const list = document.getElementById("list"), btn = document.getElementById("go"), out = {};
+const row = (app) => { const li = document.createElement("li"); li.innerHTML = `<span>${app}</span><span class="wait">checking…</span>`; list.append(li); return li.lastChild; };
+async function one([app, file]) {
+  const st = row(app);
+  try {
+    let saved = null; try { saved = localStorage.getItem(app + "-key"); } catch (e) {}
+    if (!saved) { st.className = "no"; st.textContent = "not saved on this device"; return; }
+    const html = await (await fetch(SRC + file, { cache: "no-store" })).text();
+    const m = html.match(/<script type="application\/octet-stream" id="mf-blob">([^<]*)<\/script>/);
+    if (!m || !m[1].trim()) { st.className = "no"; st.textContent = "no sealed content found"; return; }
+    const raw = unb64(m[1].replace(/\s+/g, "")), iv = raw.subarray(16, 28), ct = raw.subarray(28);
+    const key = await crypto.subtle.importKey("raw", unb64(saved), { name: "AES-GCM" }, false, ["decrypt"]);
+    const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, ct);
+    out[app] = await new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
+    st.className = "ok"; st.textContent = "recovered ✓";
+  } catch (e) { st.className = "no"; st.textContent = "key no longer opens it"; }
+}
+(async () => {
+  for (const a of APPS) await one(a);
+  const n = Object.keys(out).length;
+  btn.disabled = !n; btn.textContent = n ? `Download ${n} recovered page${n > 1 ? "s" : ""}` : "Nothing to recover on this device";
+  document.getElementById("note").textContent = n ? "The file holds the readable pages: keep it private, and delete it once Claude confirms." : "Try this page on another device or browser where you've logged in.";
+})();
+btn.onclick = () => {
+  const blob = new Blob([JSON.stringify({ recovered: new Date().toISOString(), pages: out })], { type: "application/json" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "mentifaber-sealed-pages.json"; a.click();
+};
+</script>
+</body></html>
