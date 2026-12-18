@@ -31,7 +31,7 @@ assert.ok(Math.abs(ink.scale - 1) < 0.01 && Math.abs(ink.dx) < 1 && Math.abs(ink
 
 // the front door (#366): one sentence, a question answered right here, and three doors to live benches
 const doors = await p.$$eval(".doors .d", (xs) => xs.map((x) => ({ h: x.querySelector("h3").textContent, links: [...x.querySelectorAll("ul a")].map((a) => a.getAttribute("href")) })));
-assert.deepEqual(doors.map((d) => d.h), ["A mind", "Your house and your people", "Look around"]);
+assert.deepEqual(doors.map((d) => d.h), ["A mind", "Your people and your house", "Look around"]);
 const liveHref = await p.$$eval(".floor .bench", (xs) => xs.filter((x) => x.dataset.k === "live").map((x) => x.getAttribute("href").replace(/#.*$/, "")));
 for (const d of doors) for (const h of d.links) assert.ok(liveHref.includes(h.replace(/#.*$/, "")), d.h + ": " + h + " isn't a live bench");
 assert.equal(await p.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, "no sideways scroll");
@@ -41,7 +41,7 @@ await p.route("**/api/hive/chat", (r) => { sent = JSON.parse(r.request().postDat
 await p.fill("#ask-q", "Does the front door work?"); await p.keyboard.press("Enter"); await p.waitForSelector(".ask-log .by");
 assert.equal(sent.model, "auto|best"); assert.deepEqual(sent.messages, [{ role: "user", text: "Does the front door work?" }]);
 assert.equal(await p.$eval(".ask-log .a b", (x) => x.textContent), "Yes."); assert.equal(await p.$$eval(".ask-log .a li", (x) => x.length), 2);
-assert.match(await p.textContent(".ask-log .by"), /^Answered by gpt-oss-120b on a free key/);
+assert.equal(await p.textContent(".ask-log .by"), "Answered by gpt-oss-120b. AutoFaber picks a model for each question, and says which one it picked.");
 assert.equal(await p.getAttribute("[data-ask-more]", "href"), "hive-app?ask=Does%20the%20front%20door%20work%3F");
 await p.click("[data-ask-clear]"); assert.equal(await p.isHidden(".ask-out"), true); await p.unroute("**/api/hive/chat");
 ok("a question is answered on the home page, says which model answered, and hands off to the full AutoFaber");
@@ -50,7 +50,7 @@ ok("a question is answered on the home page, says which model answered, and hand
 const counts = await p.$$eval(".sift [data-show]", (xs) => Object.fromEntries(xs.map((x) => [x.dataset.show, +x.querySelector("b").textContent])));
 const plan = await p.$$eval(".floor .bench", (xs) => ({ all: xs.length, live: xs.filter((x) => x.dataset.k === "live").length, private: xs.filter((x) => x.dataset.k === "private").length, install: xs.filter((x) => "inst" in x.dataset).length }));
 for (const k of Object.keys(plan)) assert.equal(counts[k], plan[k], k);
-assert.match(await p.textContent(".tb-say"), /^Minds and tools that belong to you\./);
+assert.match(await p.textContent(".tb-say"), /^Minds and tools built to belong to you\./);
 ok("the chips count what the plan holds: " + JSON.stringify(counts) + "; the title block says what the workshop is, not how big it is");
 
 // show: private only

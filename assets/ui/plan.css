@@ -565,6 +565,7 @@ html.docked .dock.tuck { transform: translate(-50%, calc(-100% + 8px)); opacity:
 .doors { list-style: none; margin: 20px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .doors .d { padding: 14px 14px 12px; border: 1px solid var(--line-2); background: rgba(246, 220, 148, .025); }
 .doors h3 { margin: 0 0 6px; font: 400 19px/1.15 var(--display); letter-spacing: .05em; color: var(--ink); }
+.doors .promise { margin: 12px 0 8px; font-size: 12.5px; line-height: 1.45; color: var(--ink-2); } .doors .promise:first-of-type { margin-top: 0; }
 .doors .d > p { margin: 0 0 10px; font-size: 13px; line-height: 1.45; color: var(--ink-2); }
 .doors ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
 .doors ul a { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 10px; border: 1px solid var(--line); color: var(--ink); text-decoration: none; font-size: 12.5px; }
