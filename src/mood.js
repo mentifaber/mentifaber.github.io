@@ -21,7 +21,9 @@ export async function mood(req, env, app, deps) {
     const note = String(body.note || "").trim().slice(0, 1000);
     if (kind === "talk" && !feel.length && !need.length && !note) return json({ error: "empty" }, 400);
     if (kind === "reply" && !reply && !note) return json({ error: "empty" }, 400);
-    if (!(await s.hit("mood:" + app + ":" + me.user, 10, 10 * 60 * 1000))) {
+    const rateKey = kind === "urgent" ? "mood-urgent:" + app + ":" + me.user : "mood:" + app + ":" + me.user;
+    const limit = kind === "urgent" ? 5 : 10;
+    if (!(await s.hit(rateKey, limit, 10 * 60 * 1000))) {
       return json({ error: "Too many tries — wait a few minutes" }, 429, { "retry-after": "600" });
     }
     const list = await s.addMood(app, { kind, feel, need, reply, re, note, by: me.user, at: Date.now() });
