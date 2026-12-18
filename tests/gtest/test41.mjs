@@ -109,6 +109,9 @@ for (let i = 0; i < 10; i++) {
   const x = await req("/join", { body, ip: limitedIp, xff: "192.0.2." + (i + 1) });
   assert.equal(x.status, 403, "the first ten wrong/missing-key attempts reach invite validation");
 }
+const eleventhBad = await req("/join", { body: { key: "0".repeat(24), name: "Bad Guest 11" }, ip: limitedIp });
+assert.equal(eleventhBad.status, 429, "the eleventh bad-key attempt is blocked");
+assert.equal(eleventhBad.j.error, "Too many people joined from this network — wait a few minutes, or switch to mobile data.");
 const blocked = await req("/join", { body: { key: k2, name: "Valid but blocked" }, ip: limitedIp, xff: "203.0.113.222" });
 assert.equal(blocked.status, 429, "the failed-join block is checked before validating a now-valid key");
 assert.equal(blocked.j.error, "Too many people joined from this network — wait a few minutes, or switch to mobile data.");
