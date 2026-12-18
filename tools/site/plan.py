@@ -128,7 +128,7 @@ def door():
             f'<textarea id="ask-q" name="q" rows="2" maxlength="2000" placeholder="Ask anything: a recipe, a repair, a word you don\u2019t know\u2026" required></textarea>'
             f'<button class="key pri" type="submit">Ask</button></form>'
             f'<div class="ask-out" aria-live="polite" hidden><div class="ask-log"></div>'
-            f'<div class="ask-go"><a class="key" data-ask-more href="hive-app">Keep going in AutoFaber</a><button class="key" type="button" data-ask-clear>Start over</button></div></div>'
+            f'<div class="ask-go" hidden><a class="key" data-ask-more href="hive-app">Open the full AutoFaber</a><button class="key" type="button" data-ask-clear>Start over</button><small class="ask-hint">The full app starts a new chat with your first question; this conversation stays here.</small></div></div>'
             f'<p class="ask-note">The workshop doesn\u2019t save your words. Your question goes to the model named under the answer, on that provider\u2019s terms. We keep a daily count of messages per connection, cleared each day, so the free allowance can be shared, and for 30 days which model answered and how fast: never what anyone said. Minds make mistakes: check what matters.</p>'
             f'<ol class="doors" aria-label="Three doors in">{doors}</ol>'
             f'<nav class="paths" aria-label="More ways in"><a class="key" href="#signals">Every bench in the workshop \u2193</a><a class="key" href="store">Install the apps \u00b7 Foundry</a><a class="key" href="services">Hire the workshop</a></nav></section>')
