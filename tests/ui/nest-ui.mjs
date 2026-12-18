@@ -48,6 +48,8 @@ async function context(owner) {
   await ctx.addInitScript(() => { window.NEST_POLL_MS = 1500; }); // the page checks every 30 s on the site; quicker here
   const p = await ctx.newPage(); p.errs = []; p.on("pageerror", (e) => p.errs.push(e.message)); p.on("dialog", (d) => d.accept()); return { ctx, p };
 }
+// the Parents' room folds into groups (Registry setup, People & sharing, Backups & photos): open one the way a person does
+const openGroup = async (p, key) => { const g = p.locator(`details.room-group[data-key="${key}"]`); if (!(await g.evaluate((d) => d.open))) await g.locator("summary").click(); await g.evaluate((d) => d.scrollIntoView()); };
 const shot = async (p, name) => { if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + "/nest-" + DEV + "-" + name + ".png", fullPage: name === "registry" }); }; // SHOTS=<dir> to look at it
 const ok = (m) => console.log("ok", DEV, m), URL0 = "http://localhost:8099/nest.html";
 const wide = async (p) => { const w = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); assert.ok(w <= 1, "sideways scroll " + w); };
@@ -65,7 +67,7 @@ await op.click("#tab-room"); await op.waitForSelector("#s-baby");
 assert.equal(await op.locator("#room-sec .room-jumps").count(), 1, "Parents room has shortcut navigation");
 assert.equal(await op.locator("#room-sec details.room-group").count(), 3, "Parents room sections are grouped");
 assert.equal(await op.locator("#room-thanks").isVisible(), true, "gift management stays immediately visible");
-await op.locator(".room-add").click(); await op.waitForSelector("#dlg[open] #e-name");
+await op.locator(".room-add").first().click(); await op.waitForSelector("#dlg[open] #e-name");
 assert.equal(await op.isVisible("#e-name"), true, "parents can add a registry item directly from their dashboard");
 await op.click("#dlg .x"); await op.click("#tab-room"); await op.waitForSelector("#s-baby");
 await op.locator(".room-add").nth(1).click(); await op.waitForSelector("#dlg[open] .starter");
@@ -85,8 +87,10 @@ await op.setInputFiles("#e-file", { name: "seat.png", mimeType: "image/png", buf
 await op.waitForFunction(() => /Check the name/.test(document.querySelector("#dlg .qs-status").textContent));
 assert.equal(await op.inputValue("#e-name"), "Convertible car seat", "what she typed isn't overwritten by the photo reading"); assert.equal(await op.inputValue("#e-price"), "289");
 await op.click("#dlg .dlg-foot .btn.primary"); await op.waitForFunction(() => document.querySelectorAll(".card").length === 4, null, { timeout: 10000 });
-const img = await op.waitForSelector(".card img[src^='/api/nest/blob/b']"); await op.waitForFunction((el) => el.complete && el.naturalWidth > 0, img);
+const img = await op.waitForSelector(".card:has(h3:text-is('Convertible car seat')) img[src^='/api/nest/blob/b']"); // its own photo, not one found in the background for a checklist item await op.waitForFunction((el) => el.complete && el.naturalWidth > 0, img);
 await wide(op); ok("quick-add from the checklist and an item with a photo: the photo is stored and shows on its card");
+// the registry folds into categories; open them all once (the page remembers that across live updates)
+await op.click("button:text-is('Expand all')");
 // a photo that's gone (R2 switched off): the shop's copy if it loads, else a tidy tile; never a broken image
 await nest.fetch(new Request("https://mentifaber.org/api/nest/doc", { method: "POST", headers: { "content-type": "application/json", "x-nest-owner": "1" }, body: JSON.stringify({ path: "items/gone1", data: { name: "Old photo", kind: "item", cat: "bath", imageId: "b" + "7".repeat(20), options: [{ t: "Tub", i: "b" + "8".repeat(20), r: "https://elsewhere.example/tub.png" }] } }) }));
 await op.waitForSelector(".card:has(h3:text-is('Old photo')) .thumb .glyph", { timeout: 9000 }); assert.equal(await op.locator(".card:has(h3:text-is('Old photo')) .thumb img").count(), 0);
@@ -150,7 +154,7 @@ await gp.goto(URL0 + "?k=" + "0".repeat(24) + "#registry"); await gp.fill("#nest
 await gp.waitForFunction(() => /isn't valid/.test(document.querySelector("#nest-gate").textContent)); ok("without the invite link the registry is private; a wrong link doesn't let anyone in");
 
 await gp.goto(URL0 + "?k=" + key); await gp.fill("#nest-gate input", "Aunt Maria"); await gp.click("#nest-gate button"); await gp.waitForSelector("#nest-gate", { state: "detached" });
-await gp.waitForFunction(() => document.querySelectorAll(".card").length === 4); assert.doesNotMatch(gp.url(), /k=/, "the key leaves the address bar");
+await gp.waitForFunction(() => document.querySelectorAll(".card").length === 4); assert.doesNotMatch(gp.url(), /k=/, "the key leaves the address bar"); await gp.click("button:text-is('Expand all')");
 assert.match(await gp.textContent(".babyname"), /Baby Faber/); assert.match(await gp.textContent(".its-a"), /It's a boy/, "guests see it's a boy"); assert.equal(await gp.isVisible("#tab-room"), false); assert.equal(await gp.isVisible("#btn-add"), false);
 await gp.click(`.card:has(h3:text-is("${pickedName}")) .btn.primary`); await gp.waitForSelector("#dlg[open] #c-from");
 assert.match(await gp.textContent("#dlg"), /Which one\?[\s\S]*Babyletto Hudson 3-in-1[\s\S]*IKEA SNIGLAR[\s\S]*Something similar/); await gp.click("#dlg .choice label:has-text('IKEA SNIGLAR') input"); await shot(gp, "choose");
@@ -165,7 +169,7 @@ assert.equal(await op.locator(".photo-overview").count(), 1, "parents get a visu
 assert.match(await op.textContent(".photo-overview"), /items have a photo source|No physical items yet/);
 assert.equal(await op.locator(".category-mark").count() > 0, true, "category headers have visual identity");
 await op.click("#tab-room");
-await op.locator("#room-backup").evaluate((el) => { el.closest("details").open = true; });
+await openGroup(op, "backup"); await op.locator("#room-backup a:has-text('Download a backup')").waitFor({ state: "visible" });
 assert.match(await op.textContent("#room-backup"), /saved automatically every night/);
 const dl = await Promise.all([op.waitForEvent("download"), op.click("#room-backup a:has-text('Download a backup')")]).then(([d]) => d);
 assert.match(dl.suggestedFilename(), /^nest-registry-backup-\d{4}-\d{2}-\d{2}\.json$/);
@@ -177,6 +181,7 @@ ok("the owner downloads a backup: one file with the list, picks, gifts and choic
 // the owner restores from that file after losing an item and its photo: both come back, through the Restore panel
 const lostItem = Object.keys(bk.docs).find((k) => k.startsWith("items/") && bk.docs[k].imageId), lostPhoto = bk.docs[lostItem].imageId;
 db.prepare("DELETE FROM doc WHERE path=?").run(lostItem); db.prepare("DELETE FROM photo WHERE id=?").run(lostPhoto); await op.reload(); await op.click("#tab-room");
+await openGroup(op, "backup"); // a fresh page: Backups & photos starts folded
 await op.waitForSelector("#restore select option", { state: "attached" }); await op.setInputFiles("#restore-file", await dl.path()); await op.evaluate(() => renderBackup()); // the room redraws (new data arrived) between choosing the file and pressing Restore: the file stays chosen
 await op.click("#restore-file-go");
 await op.waitForSelector(".toast:has-text('Restored')"); assert.ok(db.prepare("SELECT 1 FROM doc WHERE path=?").get(lostItem), "the item is back"); assert.ok(db.prepare("SELECT 1 FROM photo WHERE id=?").get(lostPhoto), "and its photo, from the file");
@@ -194,11 +199,11 @@ assert.match(await op.textContent("#room-thanks"), new RegExp(pickedName.replace
 ok("parents can filter gifts still to arrive, mark arrivals, and switch back to the full gift list");
 
 // Adrianna: her own co-parent link makes her a co-parent on her device; she adds and removes items herself
-await op.click("#tab-room"); await op.waitForSelector("#room-share .addr >> nth=1");
+await op.click("#tab-room"); await openGroup(op, "people"); await op.waitForSelector("#room-share .addr >> nth=1");
 const plink = await op.locator("#room-share .addr").nth(1).textContent(); assert.match(plink, /\/nest\?k=[a-f0-9]{24}$/); assert.notEqual(plink, link, "her link isn't the guests' link");
 const AD = await context(false), ap = AD.p;
 await ap.goto(URL0 + "?k=" + plink.split("k=")[1]); await ap.fill("#nest-gate input", "Adrianna"); await ap.click("#nest-gate button"); await ap.waitForSelector("#nest-gate", { state: "detached" });
-await ap.waitForFunction(() => document.querySelectorAll(".card").length === 4); assert.equal(await ap.isVisible("#tab-room"), true, "she has the Parents' room"); assert.equal(await ap.isVisible("#btn-add"), true);
+await ap.waitForFunction(() => document.querySelectorAll(".card").length === 4); assert.equal(await ap.isVisible("#tab-room"), true, "she has the Parents' room"); assert.equal(await ap.isVisible("#btn-add"), true); await ap.click("button:text-is('Expand all')");
 assert.match(await ap.textContent("#who"), /Parent[\s\S]*Adrianna/);
 await ap.click("#btn-add"); await ap.fill("#e-name", "Baby monitor"); await ap.click("#dlg .dlg-foot .btn.primary"); await ap.waitForSelector(".card h3:text-is('Baby monitor')");
 // the easy way: one tap, pick a screenshot, and it fills itself in
@@ -214,12 +219,12 @@ await ap.waitForFunction(() => document.querySelector("#e-name").value === "Owle
 assert.equal(await ap.inputValue("#e-price"), "129"); await ap.waitForSelector("#dlg .qs-preview img");
 await ap.click("#dlg .dlg-foot .btn.primary"); await ap.waitForSelector(".card:has(h3:text-is('Owlet Dream Duo baby monitor')) .links a[href='https://shop.example/p/owlet']");
 ok("Adrianna adds from a screenshot in one tap (it reads the name, price and category) or by pasting a shop's link");
-await op.click("#tab-registry"); await op.waitForSelector(".card h3:text-is('Baby monitor')", { timeout: 9000 }); // the owner sees her new item
+await op.click("#tab-registry"); await op.click("button:text-is('Expand all')"); await op.waitForSelector(".card h3:text-is('Baby monitor')", { timeout: 9000 }); // the owner sees her new item (the page was reloaded for the restore, so its categories start folded again)
 await ap.click(".card:has(h3:text-is('Baby monitor')) .btn:has-text('Edit')"); await ap.click("#dlg .btn.danger:has-text('Delete')"); await ap.click("#dlg .confirm-bar .btn.danger");
 await ap.waitForSelector(".card h3:text-is('Baby monitor')", { state: "detached" }); await op.waitForSelector(".card h3:text-is('Baby monitor')", { state: "detached", timeout: 9000 });
-await ap.click("#tab-room"); await ap.waitForSelector("#room-share .addr"); assert.equal(await ap.locator("#room-share .addr").count(), 1, "the co-parent link is the owner's to give");
+await ap.click("#tab-room"); await openGroup(ap, "people"); await ap.waitForSelector("#room-share .addr"); assert.equal(await ap.locator("#room-share .addr").count(), 1, "the co-parent link is the owner's to give");
 await wide(ap); ok("Adrianna opens her co-parent link, gets the Parents' room, and adds and removes items herself; the owner sees it");
-await op.click("#tab-room"); await op.click("#room-backup .btn:has-text('Refresh all photos')"); await op.waitForSelector(".toast:has-text('Checking every photo again')");
+await op.click("#tab-room"); await openGroup(op, "backup"); await op.click("#room-backup .btn:has-text('Refresh all photos')"); await op.waitForSelector(".toast:has-text('Checking every photo again')");
 await op.click("#tab-registry"); await op.waitForFunction(() => !/Finding product photos/.test(document.querySelector("#registry-notices").textContent), null, { timeout: 15000 });
 ok("the parents can refresh every photo; progress shows while it works, and goes when it's done");
 // the registry's storage can't answer (the site's backup line says so, 503): a guest who has been before still opens it,

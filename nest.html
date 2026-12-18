@@ -940,8 +940,8 @@ function renderCats() {
   el.hidden = false;
   el.append(...[
     h("span", { class: "category-overview-label" }, S.f.cat === "all" ? `${plural(count, "item")} across your categories` : `Filtered to ${cat(S.f.cat).name}`),
-    h("button", { class: "btn small ghost", type: "button", onclick: () => { $("#cards").querySelectorAll("details.category-section").forEach(d => { d.open = true; }); } }, "Expand all"),
-    h("button", { class: "btn small ghost", type: "button", onclick: () => { $("#cards").querySelectorAll("details.category-section").forEach(d => { d.open = false; }); } }, "Collapse all"),
+    h("button", { class: "btn small ghost", type: "button", onclick: () => { $("#cards").querySelectorAll("details.category-section").forEach(d => { d.open = true; }); S.openCats = new Set(Object.keys(CATS)); } }, "Expand all"),
+    h("button", { class: "btn small ghost", type: "button", onclick: () => { $("#cards").querySelectorAll("details.category-section").forEach(d => { d.open = false; }); S.openCats = new Set(); } }, "Collapse all"),
     S.f.cat !== "all" ? h("button", { class: "btn small ghost", type: "button", onclick: () => { S.f.cat = "all"; saveFilters(); renderRegistry(); } }, "Show all categories") : null
   ].filter(Boolean));
 }
@@ -992,6 +992,7 @@ function renderRegistryNotices() {
 }
 function renderRegistry() {
   renderRegistryNotices(); renderCats();
+  { const oc = S.openCats || (S.openCats = new Set()); document.querySelectorAll("#cards details.category-section[data-key]").forEach(d => { if (d.open) oc.add(d.dataset.key); else oc.delete(d.dataset.key); }); }
   const wrap = $("#cards"); wrap.replaceChildren();
   const line = $("#result-line"); line.replaceChildren();
   if (!S.loaded.items) {
@@ -1021,7 +1022,9 @@ function renderRegistry() {
   for (const key of Object.keys(CATS)) {
     const items = grouped.get(key);
     if (!items?.length) continue;
-    const section = h("details", { class: "category-section", open: Boolean(S.f.q) || S.f.cat === key });
+    const openCats = S.openCats || (S.openCats = new Set()); // kept across re-renders: every live update redraws the registry
+    const section = h("details", { class: "category-section", "data-key": key, open: Boolean(S.f.q) || S.f.cat === key || openCats.has(key) });
+    section.addEventListener("toggle", () => { if (section.open) openCats.add(key); else openCats.delete(key); });
     const heading = h("summary", { class: "category-heading", style: `--category-ink:${CATS[key].ink};--category-tile:${CATS[key].tile}` },
       h("span", { class: "category-mark", "aria-hidden": "true" }, CATS[key].g),
       h("span", { class: "category-heading-name" }, CATS[key].name),
@@ -1275,9 +1278,12 @@ function renderRoom() {
   const el = $("#view-room");
   let sec = $("#room-sec");
   if (!sec || roomFormFresh) {
+    if (sec) { const ro = S.roomOpen || (S.roomOpen = new Set(["setup"])); sec.querySelectorAll("details.room-group[data-key]").forEach(d => { if (d.open) ro.add(d.dataset.key); else ro.delete(d.dataset.key); }); }
     el.replaceChildren();
     sec = h("div", { class: "section room-layout", id: "room-sec" });
     el.append(sec);
+    const roomOpen = S.roomOpen || (S.roomOpen = new Set(["setup"])); // which groups are open, kept when the room is rebuilt (a settings change rebuilds it)
+    const group = (key, ...kids) => { const d = h("details", { class: "room-group", "data-key": key, open: roomOpen.has(key) }, ...kids); d.addEventListener("toggle", () => { if (d.open) roomOpen.add(key); else roomOpen.delete(key); }); return d; };
     const jump = (target, label) => h("button", { class: "room-jump", type: "button", onclick: () => { const node = $("#" + target); if (node) { node.closest("details")?.setAttribute("open", ""); node.scrollIntoView({ behavior: "smooth", block: "start" }); } } }, label);
     sec.append(
       h("div", { class: "room-intro" }, h("div", null, h("span", { class: "label" }, "THE NEST · PARENTS' ROOM"), h("h2", null, "Your family dashboard"), h("p", { class: "sub" }, "A simpler place to keep the registry, gifts and guest details in order.")),
@@ -1286,9 +1292,9 @@ function renderRoom() {
       h("div", { class: "room-primary-grid" },
         h("div", { id: "room-thanks", class: "room-block" }),
         h("div", { class: "room-side" }, h("div", { id: "room-surprise" }), h("div", { id: "room-feed" }))),
-      h("details", { class: "room-group", open: true }, h("summary", null, h("span", null, "Registry setup"), h("small", null, "Baby details, dates, delivery and fund information")), h("div", { class: "room-group-body" }, h("div", { id: "room-settings" }))),
-      h("details", { class: "room-group" }, h("summary", null, h("span", null, "People & sharing"), h("small", null, "Guests, co-parent access and private invite links")), h("div", { class: "room-group-body room-two" }, h("div", { id: "room-people" }), h("div", { id: "room-share" }))),
-      h("details", { class: "room-group" }, h("summary", null, h("span", null, "Backups & photos"), h("small", null, "Download, restore and refresh registry photos")), h("div", { class: "room-group-body" }, h("div", { id: "room-backup" })))
+      group("setup", h("summary", null, h("span", null, "Registry setup"), h("small", null, "Baby details, dates, delivery and fund information")), h("div", { class: "room-group-body" }, h("div", { id: "room-settings" }))),
+      group("people", h("summary", null, h("span", null, "People & sharing"), h("small", null, "Guests, co-parent access and private invite links")), h("div", { class: "room-group-body room-two" }, h("div", { id: "room-people" }), h("div", { id: "room-share" }))),
+      group("backup", h("summary", null, h("span", null, "Backups & photos"), h("small", null, "Download, restore and refresh registry photos")), h("div", { class: "room-group-body" }, h("div", { id: "room-backup" })))
     );
     renderSettingsForm();
     roomFormFresh = false;
@@ -1661,7 +1667,7 @@ function openItemEditor(id, opt) {
     save.disabled = true;
     const ok = await saveItem(id, data);
     save.disabled = false;
-    if (ok) { closeDlg(); toast(id ? "Saved" : "Added to the registry"); }
+    if (ok) { const ck = CATS[data.cat] ? data.cat : "other"; (S.openCats || (S.openCats = new Set())).add(ck); document.querySelector(`#cards details.category-section[data-key="${ck}"]`)?.setAttribute("open", ""); render(); closeDlg(); toast(id ? "Saved" : "Added to the registry"); }
   });
   const foot = h("div", { class: "dlg-foot" });
   if (id) foot.append(h("button", { class: "btn danger left", type: "button", onclick: () => {
