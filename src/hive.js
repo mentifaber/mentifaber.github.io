@@ -963,8 +963,15 @@ export class Hive extends DurableObject {
     throw new Error("unknown tool");
   }
   meter(req, kind, max) { // the public's daily allowance per visitor; the owner has none
+    const q = this.sql(), day = new Date().toISOString().slice(0, 10);
+    // limits contains per-connection keys. Sweep once per object/day on the first meter call, not only when a public
+    // project starts: a quiet day must not leave yesterday's IP-keyed counters sitting in SQLite indefinitely.
+    if (this._limitsDay !== day) {
+      q.exec("DELETE FROM limits WHERE k NOT LIKE ?", "%" + day + "%");
+      this._limitsDay = day;
+    }
     if (isGuestReq(req)) return true; // a voice-link guest, on whom src/hive-voice.js has already put its own limits
-    const q = this.sql(), day = new Date().toISOString().slice(0, 10), k = kind + ":" + day + ":" + (req.headers.get("cf-connecting-ip") || "x").slice(0, 45);
+    const k = kind + ":" + day + ":" + (req.headers.get("cf-connecting-ip") || "x").slice(0, 45);
     const n = (q.exec("SELECT n FROM limits WHERE k=?", k).toArray()[0] || { n: 0 }).n; if (n >= max) return false;
     q.exec("INSERT INTO limits(k,n) VALUES(?,1) ON CONFLICT(k) DO UPDATE SET n=n+1", k); return true;
   }

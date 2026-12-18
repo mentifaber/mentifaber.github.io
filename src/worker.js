@@ -25,6 +25,7 @@ import { board } from "./board.js"; // Street Board: a neighbourhood noticeboard
 import { checkin, sweep as checkinSweep } from "./checkin.js"; // Quiet Check-in: a daily "I'm OK", and the family told if it doesn't come // Sealed Letters: letters that open later, only with the friends chosen // the Workshop Portal: one link per client, one board for the workshop
 import { store as storeRoutes } from "./store.js"; // the Mentifaber Store: its catalog and APK links
 import { mood as pilotfishMood } from "./mood.js";
+import { usageCount } from "./count.js";
 import ASSETLINKS from "../.well-known/assetlinks.json"; // vouches for the Android apps (android/), so AutoFaber opens full screen and store links open the Store
 // mentifaber.org Worker: serves the static site (the ASSETS binding) and adds
 //   - server-checked logins for the sealed pages: the encrypted page body is
@@ -115,6 +116,23 @@ export class Store extends DurableObject {
   async check(key, limit, windowMs) {
     const r = await this.ctx.storage.get("r:" + key);
     return !r || r.until < Date.now() || r.n < limit;
+  }
+  // Daily usage aggregates only: no event rows, visitor IDs or network metadata.
+  async addCounts(batch) {
+    for (const item of batch) {
+      const k = "usage:" + item.day + ":" + item.app + ":" + item.action;
+      const n = (await this.ctx.storage.get(k)) || 0;
+      await this.ctx.storage.put(k, n + item.count);
+    }
+  }
+  async getCounts(days) {
+    const today = new Date().toISOString().slice(0, 10);
+    const from = new Date(Date.now() - (days - 1) * 86400000).toISOString().slice(0, 10);
+    const rows = await this.ctx.storage.list({ prefix: "usage:" });
+    return [...rows].flatMap(([k, count]) => {
+      const m = /^usage:(\d{4}-\d{2}-\d{2}):([a-z]+):([a-z-]+)$/.exec(k);
+      return m && m[1] >= from && m[1] <= today ? [{ day: m[1], app: m[2], action: m[3], count }] : [];
+    }).sort((a, b) => a.day.localeCompare(b.day) || a.app.localeCompare(b.app) || a.action.localeCompare(b.action));
   }
   async getSave(app) { return (await this.ctx.storage.get("save:" + app)) || null; }
   async putSave(app, data) {
@@ -551,6 +569,7 @@ const worker = {
     if (path === "/.well-known/assetlinks.json") return new Response(JSON.stringify(ASSETLINKS), { headers: { "content-type": "application/json", "cache-control": "public, max-age=3600", "access-control-allow-origin": "*" } });
     if (path.startsWith("/api/")) {
       const [, , route, app, sub] = path.split("/");
+      if (route === "count") return usageCount(req, env, ctx, { session, store, json });
       if (route === "media") return media(req, env, ctx, json, async () => !!(await session(req, env, "vigil"))); // MentiPlayer's gateway to open media sources (src/media.js)
       if (route === "vigil") return vigil(req, env, ctx, !!(await session(req, env, "vigil")), json); // Vigil's relay for feeds a browser can't read directly (src/vigil.js)
       if (route === "tether" || route === "tether-ws") return env.LOBBY.get(env.LOBBY.idFromName("tether")).fetch(req);
