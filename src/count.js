@@ -39,8 +39,6 @@ function queue(app, action, day, ctx, deps, env) {
   };
   const work = new Promise((resolve) => setTimeout(resolve, 1000)).then(flush).catch(() => {
     // Counting is deliberately best-effort: a failed flush never affects the app action.
-    pending.clear();
-    flushScheduled = false;
   });
   if (ctx && typeof ctx.waitUntil === "function") ctx.waitUntil(work);
   else return work;
