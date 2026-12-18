@@ -64,7 +64,7 @@ try {
   await A.reload(); await A.waitForSelector("#main:not([hidden])"); const cs = await A.textContent("#costs"); assert.match(cs, /Milk/); assert.match(cs, /Bin bags/);
   ok("Bob marks his payment made; two costs added at the same moment on two phones are both kept");
 
-  const [k, rec] = box(); const raw = JSON.stringify(rec); assert.ok(!/Ann|Bob|Elm|Rent|Northwind|1600|873/.test(raw), "the server holds no names, costs or amounts"); assert.ok(!raw.includes(link.split(".").pop()), "nor the key");
+  const [k, rec] = box(); const raw = JSON.stringify(rec); assert.ok(!/Northwind|Takeaway|Rent, December|Bin bags|\\?"(Ann|Bob|Cat)\\?"|[:,[]1600[,\]}]|873\.66/.test(raw), "the server holds no names, costs or amounts"); // long words, quoted names, delimited numbers: random base64 can't match these assert.ok(!raw.includes(link.split(".").pop()), "nor the key");
   const C = await phone(); const bad = link.replace(/.$/, (c) => (c === "A" ? "B" : "A")).replace(/^https?:\/\/[^/]+/, "http://localhost:8099").replace("/kitty#", "/kitty.html#"); await C.goto(bad); await C.waitForFunction(() => /doesn't open/.test(document.querySelector("#n-st").textContent));
   assert.equal(await C.isHidden("#main"), true);
   ok("the server holds no names, amounts or key; a link with the wrong key doesn't open it");

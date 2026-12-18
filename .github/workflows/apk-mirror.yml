@@ -21,6 +21,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Copy each release to R2
+        id: mirror
         env:
           GH_TOKEN: ${{ github.token }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -32,14 +33,19 @@ jobs:
             if ! gh release download "$TAG" -D dl -p "$FILE.apk" -p "$FILE.json" 2>/dev/null || [ ! -s "dl/$FILE.apk" ] || [ ! -s "dl/$FILE.json" ]; then
               echo "- $TAG/$FILE: no published build, skipped" >> "$GITHUB_STEP_SUMMARY"; skip=$((skip+1)); continue; fi
             if [ "$(jq -r .signed "dl/$FILE.json")" != release ]; then echo "- $TAG/$FILE: test-key build, skipped" >> "$GITHUB_STEP_SUMMARY"; skip=$((skip+1)); continue; fi
-            if npx -y wrangler@4 r2 object put "mentifaber-models/apk/$TAG/$FILE.apk" --file "dl/$FILE.apk" --content-type application/vnd.android.package-archive --remote \
+            if npx -y wrangler@4 r2 object put "mentifaber-models/apk/$TAG/$FILE.apk" --file "dl/$FILE.apk" --content-type application/vnd.android.package-archive --remote 2>&1 | tee put.log && [ "${PIPESTATUS[0]}" = 0 ] \
               && npx -y wrangler@4 r2 object put "mentifaber-models/apk/$TAG/$FILE.json" --file "dl/$FILE.json" --content-type application/json --remote; then
               echo "- $TAG/$FILE: mirrored ($(stat -c %s "dl/$FILE.apk") bytes)" >> "$GITHUB_STEP_SUMMARY"; ok=$((ok+1))
+            elif grep -q '"code":10042' put.log; then
+              # R2 is switched off on the Cloudflare account (code 10042): nothing can be mirrored, which is not a fault
+              echo "R2 is off on the Cloudflare account, so the mirror is skipped. The store keeps serving APKs from GitHub releases." | tee -a "$GITHUB_STEP_SUMMARY"
+              echo "::notice::R2 is off on the Cloudflare account; mirror skipped"; echo "r2=off" >> "$GITHUB_OUTPUT"; exit 0
             else echo "- $TAG/$FILE: **upload failed**" >> "$GITHUB_STEP_SUMMARY"; fail=$((fail+1)); fi
           done < <(jq -r '.apps[] | select(.release and .file and .status != "soon") | .release + " " + .file' android/apps.json)
           echo "Mirrored $ok, skipped $skip, failed $fail" | tee -a "$GITHUB_STEP_SUMMARY"
           [ "$fail" = 0 ]
       - name: Check that the live store serves from R2
+        if: steps.mirror.outputs.r2 != 'off'
         # the catalog must point every installable app at mentifaber.org, and one real download must match its checksum
         run: |
           get() { for k in 1 2 3 4; do curl -fsSL -A "Mentifaber store check" "$1" -o "$2" && return 0; sleep $((k * 10)); done; return 1; }
