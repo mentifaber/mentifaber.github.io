@@ -129,7 +129,7 @@ export class Store extends DurableObject {
     const from = new Date(Date.now() - (days - 1) * 86400000).toISOString().slice(0, 10);
     const rows = await this.ctx.storage.list({ prefix: "usage:" });
     return [...rows].flatMap(([k, count]) => {
-      const m = /^usage:(\\d{4}-\\d{2}-\\d{2}):([a-z]+):([a-z-]+)$/.exec(k);
+      const m = /^usage:(\d{4}-\d{2}-\d{2}):([a-z]+):([a-z-]+)$/.exec(k);
       return m && m[1] >= from && m[1] <= today ? [{ day: m[1], app: m[2], action: m[3], count }] : [];
     }).sort((a, b) => a.day.localeCompare(b.day) || a.app.localeCompare(b.app) || a.action.localeCompare(b.action));
   }
