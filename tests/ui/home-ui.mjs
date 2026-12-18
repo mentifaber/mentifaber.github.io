@@ -36,15 +36,19 @@ const liveHref = await p.$$eval(".floor .bench", (xs) => xs.filter((x) => x.data
 for (const d of doors) for (const h of d.links) assert.ok(liveHref.includes(h.replace(/#.*$/, "")), d.h + ": " + h + " isn't a live bench");
 assert.equal(await p.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, "no sideways scroll");
 ok("three doors, " + doors.reduce((n, d) => n + d.links.length, 0) + " live benches behind them");
-let sent = null;
+let sent = null, counted = null;
+await p.route("**/api/count", (r) => { counted = JSON.parse(r.request().postData()); r.fulfill({ status: 202, contentType: "application/json", body: "{\"ok\":true}" }); });
 await p.route("**/api/hive/chat", (r) => { sent = JSON.parse(r.request().postData()); r.fulfill({ contentType: "application/json", body: JSON.stringify({ text: "**Yes.** It works.\n\n- one\n- two", tools: ["Auto chose gpt-oss-120b on a free key: x"], model: "k:x|openai/gpt-oss-120b" }) }); });
 await p.fill("#ask-q", "Does the front door work?"); await p.keyboard.press("Enter"); await p.waitForSelector(".ask-log .by");
+assert.equal(await p.isVisible("[data-ask-more]"), true, "the hand-off shows once there is an answer");
 assert.equal(sent.model, "auto|best"); assert.deepEqual(sent.messages, [{ role: "user", text: "Does the front door work?" }]);
 assert.equal(await p.$eval(".ask-log .a b", (x) => x.textContent), "Yes."); assert.equal(await p.$$eval(".ask-log .a li", (x) => x.length), 2);
+for (let k = 0; k < 20 && !counted; k++) await p.waitForTimeout(50);
+assert.deepEqual(counted, { app: "frontdoor", action: "chat" }, "the answer is counted as one daily total, and nothing else is sent");
 assert.equal(await p.textContent(".ask-log .by"), "Answered by gpt-oss-120b. AutoFaber picks a model for each question, and says which one it picked.");
 assert.equal(await p.getAttribute("[data-ask-more]", "href"), "hive-app?ask=Does%20the%20front%20door%20work%3F");
-await p.click("[data-ask-clear]"); assert.equal(await p.isHidden(".ask-out"), true); await p.unroute("**/api/hive/chat");
-ok("a question is answered on the home page, says which model answered, and hands off to the full AutoFaber");
+await p.click("[data-ask-clear]"); assert.equal(await p.isHidden(".ask-out"), true); await p.unroute("**/api/hive/chat"); await p.unroute("**/api/count");
+ok("a question is answered on the home page, says which model answered, is counted only as a daily total, and hands off to the full AutoFaber");
 
 // the chips' counts are the plan's
 const counts = await p.$$eval(".sift [data-show]", (xs) => Object.fromEntries(xs.map((x) => [x.dataset.show, +x.querySelector("b").textContent])));

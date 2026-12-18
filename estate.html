@@ -148,6 +148,7 @@ textarea.in { min-height: 80px; resize: vertical; }
       const box = await SL.seal({ body: text(), from: D.from, written: Date.now(), estate: { entries: D.entries.map(({ id, ...e }) => e), msg: D.msg } }, key);
       const r = await fetch("/api/letters", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...box, k, n, lock, ...(S ? { S: SL.hex(S) } : {}) }) });
       const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error ? j.error.charAt(0).toUpperCase() + j.error.slice(1) + "." : "The site didn't answer. Try again.");
+      try { fetch("/api/count", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ app: "letters", action: "sealed" }), keepalive: true }).catch(() => {}); } catch (e) {} /* a daily total only (src/count.js) */
       const shares = SL.split(K, n, k).map((s) => location.origin + "/letters#" + SL.shareText(j.id, s)), writer = location.origin + "/letters#writer." + j.id + "." + j.token;
       $("#build").hidden = true; $("#done").hidden = false;
       $("#done").innerHTML = '<div class="sealed"><h2 style="margin-top:0">Sealed</h2><p>' + D.entries.length + " account" + (D.entries.length === 1 ? "" : "s") + " and devices. " + (k === 1 ? "Any one" : "Any " + k) + " of these " + n + " people can open it" +

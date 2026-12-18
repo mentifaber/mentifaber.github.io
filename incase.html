@@ -121,12 +121,14 @@ ul.plain { list-style: none; margin: 4px 0 0; padding: 0; } ul.plain li { paddin
   const publicCard = (p) => ({ name: p.name, born: p.born, blood: p.blood, allergies: p.allergies, conditions: p.conditions, meds: p.meds, contacts: p.contacts, doctor: p.doctor, langs: p.langs, notes: p.notes, updated: p.updated });
   const linkOf = (p) => location.origin + "/incase#v=" + p.pub.id + "." + p.pub.key;
   async function publish(p) {
+    const fresh = !p.pub;
     if (!p.pub) p.pub = { id: hexOf(crypto.getRandomValues(new Uint8Array(8))), key: b64u(crypto.getRandomValues(new Uint8Array(32))), v: 0 };
     const K = await keyOf(p.pub.key), iv = crypto.getRandomValues(new Uint8Array(12)), ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, K, new TextEncoder().encode(JSON.stringify(publicCard(p))));
     const send = async (v) => { const r = await fetch("/api/incase/" + p.pub.id, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ t: await tokenOf(p.pub.key), v, ct: b64u(ct), iv: b64u(iv) }) }); return { s: r.status, j: await r.json().catch(() => ({})) }; };
     let r = await send(p.pub.v); if (r.s === 409) r = await send(r.j.v); // this phone is the card's only writer: just catch up with what it last sent
     if (r.s !== 200) throw new Error(r.j.error || "couldn't share it");
     p.pub.v = r.j.v; p.pub.sent = p.updated; save();
+    if (fresh) { try { fetch("/api/count", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ app: "incase", action: "card-made" }), keepalive: true }).catch(() => {}); } catch (e) {} /* a daily total only (src/count.js) */ }
   }
   async function unshare(p) { const r = await fetch("/api/incase/" + p.pub.id + "/delete", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ t: await tokenOf(p.pub.key) }) }); if (!r.ok && r.status !== 404) throw new Error((await r.json().catch(() => ({}))).error || "couldn't stop sharing it"); delete p.pub; save(); }
 

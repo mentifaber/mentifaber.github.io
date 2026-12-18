@@ -143,7 +143,7 @@ details.edit { margin-top: 10px; } details.edit summary { cursor: pointer; color
     if (ci && !ciLink(ci)) { st.className = "status bad"; st.textContent = "That isn't a Quiet Check-in family link: it looks like …/checkin#fam.…"; return; }
     const cid = hexOf(crypto.getRandomValues(new Uint8Array(8))), k = b64u(crypto.getRandomValues(new Uint8Array(32))); await useKey(cid, k);
     const d = blank(person, by); d.checkin = ciLink(ci); st.className = "status"; st.textContent = "Starting it…";
-    try { const { s, j } = await api(id, { v: 0, ...(await seal(d)) }); if (s !== 200) throw new Error(j.error || "couldn't start it"); D = d; ver = j.v; me = by; remember(person); history.replaceState(null, "", "#c=" + id + "." + key); show(); }
+    try { const { s, j } = await api(id, { v: 0, ...(await seal(d)) }); if (s !== 200) throw new Error(j.error || "couldn't start it"); D = d; ver = j.v; me = by; remember(person); history.replaceState(null, "", "#c=" + id + "." + key); show(); try { fetch("/api/count", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ app: "care", action: "circle-made" }), keepalive: true }).catch(() => {}); } catch (e) {} /* a daily total only (src/count.js) */ }
     catch (x) { st.className = "status bad"; st.textContent = x.message.charAt(0).toUpperCase() + x.message.slice(1) + "."; id = null; }
   };
   async function fromHash() {

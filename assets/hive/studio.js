@@ -497,6 +497,7 @@ async function run(image, opts) {
   delete m.pending; delete m.status;
   delete m.streaming;
   if (j.error) m.error = j.error; else if (image) { m.image = j.image; m.text = u.text; m.model = "flux-1-schnell"; } else Object.assign(m, { text: j.text + (j.cut && !body.voice ? (j.cut === "loop" ? "\n\n_(stopped: the model started repeating itself. Ask again, or pick another model)_" : j.cut === "time" ? "\n\n_(stopped: the reply reached the two-minute limit. Say “continue” for the rest)_" : "\n\n_(cut off at the model's length limit: say “continue” for the rest)_") : ""), cut: j.cut || undefined, sources: j.sources, tools: j.tools, drafts: j.drafts, model: j.model || opts.model || $("model").value, turn: j.turn || m.turn, followups: j.followups && j.followups.length ? j.followups : undefined });
+  if (!owner && !j.error && !image && j.text) try { fetch("/api/count", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ app: "autofaber", action: "answer" }), keepalive: true }).catch(() => {}); } catch (e) {} /* a visitor got a real answer: a daily total only (src/count.js) */
   m.ms = Date.now() - t0; lastMs = m.ms; lastTtft = m.ttft || 0; { const sp = window.HiveMetrics ? HiveMetrics.speedOf((m.text || "").length, m.ttft, m.tLast, m.chunks) : { cps: 0, burst: false }; lastCps = sp.cps; lastBurst = sp.burst; } tele();
   if (opts.vers && opts.vers.length) { m.vers = [...opts.vers, snap(m)]; m.vi = m.vers.length - 1; }
   if (chat.msgs[i] === m) { drawMsg(m, i); scrollEnd(); } delete u._images; save();
