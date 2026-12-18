@@ -110,6 +110,11 @@ export class Store extends DurableObject {
     await this.ctx.storage.put(k, r);
     return r.n <= limit;
   }
+  // Read a fixed-window bucket without consuming an attempt.
+  async check(key, limit, windowMs) {
+    const r = await this.ctx.storage.get("r:" + key);
+    return !r || r.until < Date.now() || r.n < limit;
+  }
   async getSave(app) { return (await this.ctx.storage.get("save:" + app)) || null; }
   async putSave(app, data) {
     const rec = { data, savedAt: Date.now() };
