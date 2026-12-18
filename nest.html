@@ -732,7 +732,7 @@ function writeError(e) {
     S.readOnly = true; scheduleRender();
     toast("You can't change that. Only the parents edit the list; you can mark your own gifts.");
   } else if (e?.code === "quota_exceeded") toast("The registry is full. Remove a few old items, then try again.");
-  else if (e?.code === "resource_exhausted") toast("That was a lot at once. Wait a few seconds and try again.");
+  else if (e?.code === "resource_exhausted") toast("That was a lot at once. Wait a minute and try again.");
   else toast(e?.message && !/fetch|network|load failed/i.test(e.message) ? "That didn't work: " + e.message + ". Reload the page and try again." : "Couldn't save that. Check your connection and try again.");
 }
 
