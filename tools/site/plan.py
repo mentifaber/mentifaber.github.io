@@ -110,7 +110,7 @@ def start():
 
 
 DOORS = [("A mind", "Ask, talk out loud, or look a word up properly. Every answer says which model gave it.", [("", ["hive", "lexicon"])]),
-         ("Your people and your house", "", [("Your people: sealed in your browser before it\u2019s sent, so the server can\u2019t read it. Quiet Check-in keeps only your check-in times.", ["incase", "care", "checkin"]),
+         ("Your people and your house", "", [("Your people: sealed in your browser before it\u2019s sent, so the server can\u2019t read it. Quiet Check-in keeps your name, time zone and check-in days, and a way to notify your family.", ["incase", "care", "checkin"]),
                                               ("Your house: its records stay on your device. Recall Watch sends only a make and model to the CPSC to check.", ["record", "house", "passport", "recall"])]),
          ("Look around", "Free films, radio and music from open archives, and the sky over you: satellites, the planets, the galaxies.", [("", ["mentiplayer", "orbit", "skylens", "cartograph"])])]
 
