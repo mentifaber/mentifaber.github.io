@@ -22,7 +22,7 @@ const shop = { "https://img.example/a.png": [png, "image/png"], "https://img.exa
 globalThis.fetch = async (u) => { const f = shop[String(u)]; return f ? new Response(f[0], { headers: { "content-type": f[1] } }) : new Response("nope", { status: 404 }); };
 let alarmAt = null, hiveReply = null;
 const HIVE = { idFromName: () => "h", get: () => ({ fetch: async () => hiveReply() }) };
-const STORE = { idFromName: () => "main", get: () => ({ hit: async () => true }) };
+const STORE = { idFromName: () => "main", get: () => ({ hit: async () => true, check: async () => true }) };
 const nest = new Nest({ storage: { sql, getAlarm: async () => alarmAt, setAlarm: async (t) => { alarmAt = t; } } }, { HIVE, STORE });
 const call = async (path, body, h = {}, raw) => { const r = await nest.fetch(new Request("https://mentifaber.org/api/nest" + path, { method: body ? "POST" : "GET", headers: { "content-type": raw ? raw.type : "application/json", ...h }, body: raw ? raw.body : body ? JSON.stringify(body) : undefined })); return { status: r.status, r, j: /json/.test(r.headers.get("content-type") || "") ? await r.clone().json() : null }; };
 const O = { "x-nest-owner": "1" };
