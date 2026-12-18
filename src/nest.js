@@ -87,6 +87,11 @@ export class Nest extends DurableObject {
     if (!ns) throw new Error("Store Durable Object is unavailable");
     return ns.get(ns.idFromName("main")).hit(key, limit, windowMs);
   }
+  async check(key, limit, windowMs) {
+    const ns = this.env.STORE;
+    if (!ns) throw new Error("Store Durable Object is unavailable");
+    return ns.get(ns.idFromName("main")).check(key, limit, windowMs);
+  }
   bump() { const v = (+this.kv("v") || 0) + 1; this.kv("v", v); return v; }
   doc(path) { const r = this.q().exec("SELECT data FROM doc WHERE path=?", path).toArray()[0]; return r ? JSON.parse(r.data) : null; }
   invite() { let k = this.kv("invite"); if (!k) { k = rnd(12); this.kv("invite", k); } return k; }
@@ -401,17 +406,21 @@ export class Nest extends DurableObject {
     if (path === "/rows") { if (req.headers.get("x-nest-owner") !== "1") return J({ error: "owner only" }, 401); this.q(); return J(await dayReport(this._rows, this.ctx.storage)); } // which statements spent the free plan's rows-read allowance (shapes and counts only)
     const body = post && !/^\/blob/.test(path) ? await req.json().catch(() => ({})) : {};
     if (path === "/join" && post) {
-      if (req.headers.get("x-nest-owner") !== "1") {
-        const ip = req.headers.get("cf-connecting-ip") || "unknown";
-        if (!(await this.hit("nest:join:" + ip, 10, 15 * 60 * 1000))) {
-          return J({ error: "Too many tries — wait a few minutes" }, 429, { "retry-after": "900" });
-        }
-      }
+      const owner = req.headers.get("x-nest-owner") === "1";
+      const ip = req.headers.get("cf-connecting-ip") || "unknown";
       const name = cleanName(body.name); if (!name) return J({ error: "say your name, so the parents know who's giving what" }, 400);
-      if (req.headers.get("x-nest-owner") === "1") { this.q().exec("INSERT INTO person(id,name,sec,at) VALUES('owner',?,'',?) ON CONFLICT(id) DO UPDATE SET name=excluded.name", name, Date.now()); this.invite(); this.bump(); return J({ ok: true, id: "owner" }); }
+      if (owner) { this.q().exec("INSERT INTO person(id,name,sec,at) VALUES('owner',?,'',?) ON CONFLICT(id) DO UPDATE SET name=excluded.name", name, Date.now()); this.invite(); this.bump(); return J({ ok: true, id: "owner" }); }
+      const windowMs = 15 * 60 * 1000;
+      const tooMany = () => J({ error: "Too many people joined from this network — wait a few minutes, or switch to mobile data." }, 429, { "retry-after": "900" });
+      // Check the failure bucket without consuming an attempt, before looking at the supplied invite key.
+      if (!(await this.check("nest:joinfail:" + ip, 10, windowMs))) return tooMany();
       const key = this.kv("invite"), pkey = this.kv("pinvite"), asParent = !!pkey && same(body.key, pkey);
-      if (!asParent && (!key || !same(body.key, key))) return J({ error: "that invite link isn't valid any more: ask the parents for the current one" }, 403);
+      if (!asParent && (!key || !same(body.key, key))) {
+        if (!(await this.hit("nest:joinfail:" + ip, 10, windowMs))) return tooMany();
+        return J({ error: "that invite link isn't valid any more: ask the parents for the current one" }, 403);
+      }
       if ((this.q().exec("SELECT COUNT(*) AS n FROM person").toArray()[0] || {}).n >= MAX_PEOPLE) return J({ error: "the registry is full of guests already" }, 429);
+      if (!(await this.hit("nest:join:" + ip, 60, windowMs))) return tooMany();
       const id = "g" + rnd(8), tok = rnd(24);
       this.q().exec("INSERT INTO person(id,name,sec,at) VALUES(?,?,?,?)", id, name, await sha(tok), Date.now()); if (asParent) this.makeParent(id); this.bump();
       return J({ ok: true, id }, 200, { "set-cookie": "nest=" + id + "." + tok + "; Path=/api/nest; Max-Age=31536000; HttpOnly; Secure; SameSite=Lax" });
