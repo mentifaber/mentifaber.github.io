@@ -16,7 +16,7 @@ const db = new DatabaseSync(":memory:"), sql = { exec(q, ...a) { const st = db.p
 const transactionSync = (fn) => { db.exec("BEGIN"); try { const r = fn(); db.exec("COMMIT"); return r; } catch (e) { db.exec("ROLLBACK"); throw e; } };
 globalThis.fetch = async () => new Response("offline", { status: 404 });
 const png = (b) => Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGA" + b + "mMIQAAAABJRU5ErkJggg==", "base64");
-const STORE = { idFromName: () => "main", get: () => ({ hit: async () => true }) };
+const STORE = { idFromName: () => "main", get: () => ({ hit: async () => true, check: async () => true }) };
 const nest = new Nest({ storage: { sql, transactionSync, getAlarm: async () => null, setAlarm: async () => {} } }, { HIVE: { idFromName: () => "h", get: () => ({ fetch: async () => Response.json({}) }) }, STORE });
 const call = async (path, body, h = {}, raw) => { const r = await nest.fetch(new Request("https://mentifaber.org/api/nest" + path, { method: body ? "POST" : "GET", headers: { "content-type": raw ? raw.type : "application/json", ...h }, body: raw ? raw.body : body ? JSON.stringify(body) : undefined })); return { status: r.status, r, j: /json/.test(r.headers.get("content-type") || "") ? await r.clone().json() : null }; };
 const O = { "x-nest-owner": "1" };
