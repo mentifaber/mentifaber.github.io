@@ -539,3 +539,42 @@ html.docked .dock.tuck { transform: translate(-50%, calc(-100% + 8px)); opacity:
 /* three ways in, under "Start with one of these" */
 .start .paths { display: flex; flex-wrap: wrap; gap: 8px; flex-basis: 100%; margin-top: 4px; }
 .start .paths .key { min-height: 32px; padding: 0 12px; font-size: 10.5px; }
+
+/* The front door (#366): ask AutoFaber here, then three doors; the whole workshop is the plan below */
+.door { margin: 14px 14px 0; padding: 20px 22px 20px; border: 1px solid var(--line-2); background: rgba(13, 11, 8, .78); }
+.door > header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; margin-bottom: 14px; }
+.door h2 { margin: 0; font: 400 clamp(22px, 2.4vw, 30px)/1.1 var(--display); letter-spacing: .05em; color: var(--gold-hi); }
+.door > header p { margin: 0; flex-basis: 100%; font-size: 14px; line-height: 1.5; color: var(--ink-2); }
+.ask { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: stretch; max-width: 860px; }
+.ask textarea { box-sizing: border-box; width: 100%; min-height: 52px; resize: vertical; padding: 13px 14px; border: 1px solid var(--line-2); background: var(--floor-2, #0d0b08); color: var(--ink); font: 16px/1.45 var(--font); border-radius: 0; }
+.ask textarea::placeholder { color: var(--dim); }
+.ask textarea:focus { outline: none; border-color: var(--gold); }
+.ask .key { min-height: 52px; min-width: 96px; font-size: 12px; }
+.ask-out { max-width: 860px; margin-top: 14px; }
+.ask-log .turn + .turn { margin-top: 16px; padding-top: 14px; border-top: 1px dashed var(--line-2); }
+.ask-log .q { margin: 0 0 8px; color: var(--gold-hi); font-weight: 600; font-size: 15px; }
+.ask-log .a { font-size: 15px; line-height: 1.6; color: var(--ink); }
+.ask-log .a p, .ask-log .a ul { margin: 0 0 8px; } .ask-log .a ul { padding-left: 20px; }
+.ask-log .a b { color: var(--gold-hi); font-weight: 600; }
+.ask-log .by { margin-top: 10px; font-size: 12px; color: var(--dim); }
+.ask-log .wait { color: var(--dim); font-style: italic; }
+.ask-log .err { color: #f0a58c; }
+.ask-go { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.ask-go .key { min-height: 32px; padding: 0 12px; font-size: 10.5px; }
+.ask-note { max-width: 860px; margin: 10px 0 0; font-size: 12px; line-height: 1.5; color: var(--dim); }
+.doors { list-style: none; margin: 20px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.doors .d { padding: 14px 14px 12px; border: 1px solid var(--line-2); background: rgba(246, 220, 148, .025); }
+.doors h3 { margin: 0 0 6px; font: 400 19px/1.15 var(--display); letter-spacing: .05em; color: var(--ink); }
+.doors .d > p { margin: 0 0 10px; font-size: 13px; line-height: 1.45; color: var(--ink-2); }
+.doors ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.doors ul a { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 10px; border: 1px solid var(--line); color: var(--ink); text-decoration: none; font-size: 12.5px; }
+.doors ul a:hover, .doors ul a:focus-visible { border-color: var(--gold); color: var(--gold-hi); }
+.doors ul .g { width: 16px; height: 16px; color: hsl(var(--h) 70% 70%); }
+.door .paths { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.door .paths .key { min-height: 32px; padding: 0 12px; font-size: 10.5px; }
+@media (max-width: 860px) {
+  .door { margin: 10px 10px 0; padding: 16px 14px; }
+  .ask { grid-template-columns: minmax(0, 1fr); }
+  .ask .key { min-height: 44px; }
+  .doors { grid-template-columns: minmax(0, 1fr); }
+}

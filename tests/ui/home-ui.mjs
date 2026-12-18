@@ -1,4 +1,4 @@
-// The home page in Chromium: a first visit finds five benches to start with, each opening the running thing; the Show chips
+// The home page in Chromium: a first visit can ask AutoFaber right there and finds three doors to live benches; the Show chips
 // sort the plan (what's left out goes dim and out of reach of the keyboard), the counts on the chips match the plan, and
 // Find and the arrow keys are on the page, not only in the footer.
 import { createRequire } from "node:module"; import assert from "node:assert/strict";
@@ -29,18 +29,29 @@ ok("the Install button has a name even when it's only an icon");
 const ink = await p.evaluate(() => { const s = document.querySelector(".ink"), F = document.querySelector(".floor").getBoundingClientRect(), m = s.getScreenCTM(); return { drafting: /drafting/.test(s.getAttribute("class")), scale: m.a, dx: m.e - F.left, dy: m.f - F.top }; });
 assert.ok(Math.abs(ink.scale - 1) < 0.01 && Math.abs(ink.dx) < 1 && Math.abs(ink.dy) < 1, JSON.stringify(ink)); ok("the walls sit on the rooms" + (ink.drafting ? ", even while they're drafted in" : ""));
 
-// start here
-const picks = await p.$$eval(".picks .pick", (xs) => xs.map((x) => ({ n: x.querySelector("h3").textContent, open: x.querySelector(".key.pri").getAttribute("href"), tag: x.querySelector(".tag").textContent })));
-assert.equal(picks.length, 5); assert.ok(picks.every((x) => x.tag === "live" && /#app$/.test(x.open)), JSON.stringify(picks));
+// the front door (#366): one sentence, a question answered right here, and three doors to live benches
+const doors = await p.$$eval(".doors .d", (xs) => xs.map((x) => ({ h: x.querySelector("h3").textContent, links: [...x.querySelectorAll("ul a")].map((a) => a.getAttribute("href")) })));
+assert.deepEqual(doors.map((d) => d.h), ["A mind", "Your house and your people", "Look around"]);
+const liveHref = await p.$$eval(".floor .bench", (xs) => xs.filter((x) => x.dataset.k === "live").map((x) => x.getAttribute("href").replace(/#.*$/, "")));
+for (const d of doors) for (const h of d.links) assert.ok(liveHref.includes(h.replace(/#.*$/, "")), d.h + ": " + h + " isn't a live bench");
 assert.equal(await p.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, "no sideways scroll");
-ok("Start here: " + picks.map((x) => x.n).join(", ") + ", each opens the running thing");
+ok("three doors, " + doors.reduce((n, d) => n + d.links.length, 0) + " live benches behind them");
+let sent = null;
+await p.route("**/api/hive/chat", (r) => { sent = JSON.parse(r.request().postData()); r.fulfill({ contentType: "application/json", body: JSON.stringify({ text: "**Yes.** It works.\n\n- one\n- two", tools: ["Auto chose gpt-oss-120b on a free key: x"], model: "k:x|openai/gpt-oss-120b" }) }); });
+await p.fill("#ask-q", "Does the front door work?"); await p.keyboard.press("Enter"); await p.waitForSelector(".ask-log .by");
+assert.equal(sent.model, "auto|best"); assert.deepEqual(sent.messages, [{ role: "user", text: "Does the front door work?" }]);
+assert.equal(await p.$eval(".ask-log .a b", (x) => x.textContent), "Yes."); assert.equal(await p.$$eval(".ask-log .a li", (x) => x.length), 2);
+assert.match(await p.textContent(".ask-log .by"), /^Answered by gpt-oss-120b on a free key/);
+assert.equal(await p.getAttribute("[data-ask-more]", "href"), "hive-app?ask=Does%20the%20front%20door%20work%3F");
+await p.click("[data-ask-clear]"); assert.equal(await p.isHidden(".ask-out"), true); await p.unroute("**/api/hive/chat");
+ok("a question is answered on the home page, says which model answered, and hands off to the full AutoFaber");
 
 // the chips' counts are the plan's
 const counts = await p.$$eval(".sift [data-show]", (xs) => Object.fromEntries(xs.map((x) => [x.dataset.show, +x.querySelector("b").textContent])));
 const plan = await p.$$eval(".floor .bench", (xs) => ({ all: xs.length, live: xs.filter((x) => x.dataset.k === "live").length, private: xs.filter((x) => x.dataset.k === "private").length, install: xs.filter((x) => "inst" in x.dataset).length }));
 for (const k of Object.keys(plan)) assert.equal(counts[k], plan[k], k);
-const say = await p.textContent(".tb-say"); assert.ok(say.includes(plan.all + " things") && say.includes(plan.live + " of them running"), say);
-ok("the chips count what the plan holds, and the title block agrees: " + JSON.stringify(counts));
+assert.match(await p.textContent(".tb-say"), /^Minds and tools that belong to you\./);
+ok("the chips count what the plan holds: " + JSON.stringify(counts) + "; the title block says what the workshop is, not how big it is");
 
 // show: private only
 await p.click('[data-show="private"]');
