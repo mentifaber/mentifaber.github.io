@@ -2,6 +2,7 @@
 // invite key and a name and holds a cookie (only its hash is kept); the parents edit the list, each guest only their own
 // gifts; co-parents can't change who the parents are; locks stop two people taking the last one; photos are the parents'.
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 const REPO = process.argv[2] || new URL("../..", import.meta.url).pathname.replace(/\/$/, ""), OUT = new URL("./src/", import.meta.url).pathname; mkdirSync(OUT, { recursive: true });
@@ -14,9 +15,20 @@ class Cursor { constructor(r) { this.r = r; } toArray() { return this.r; } }
 const db = new DatabaseSync(":memory:");
 const sql = { exec(q, ...a) { const st = db.prepare(q); if (/^\s*select/i.test(q)) return new Cursor(st.all(...a).map((r) => ({ ...r }))); st.run(...a); return new Cursor([]); } };
 const r2 = new Map(), MODELS = { async put(k, v, o) { r2.set(k, { buf: Buffer.from(v), meta: o.httpMetadata }); }, async get(k) { const o = r2.get(k); return o && { body: o.buf, httpMetadata: o.meta }; } };
-const nest = new Nest({ storage: { sql } }, { MODELS });
-const req = async (path, { body, owner, cookie, raw, type } = {}) => {
-  const h = { "content-type": type || "application/json" }; if (owner) h["x-nest-owner"] = "1"; if (cookie) h.cookie = cookie;
+const rate = new Map(), rateKeys = [], checkKeys = [];
+const storeStub = {
+  async check(key, limit) { checkKeys.push(key); const r = rate.get(key); return !r || r.until < Date.now() || r.n < limit; },
+  async hit(key, limit, windowMs) {
+    rateKeys.push(key);
+    const now = Date.now(); let r = rate.get(key);
+    if (!r || r.until < now) r = { n: 0, until: now + windowMs };
+    r.n++; rate.set(key, r); return r.n <= limit;
+  }
+};
+const STORE = { idFromName: () => "main", get: () => storeStub };
+const nest = new Nest({ storage: { sql } }, { MODELS, STORE });
+const req = async (path, { body, owner, cookie, raw, type, ip = "203.0.113.1", xff } = {}) => {
+  const h = { "content-type": type || "application/json", "cf-connecting-ip": ip }; if (xff) h["x-forwarded-for"] = xff; if (owner) h["x-nest-owner"] = "1"; if (cookie) h.cookie = cookie;
   const r = await nest.fetch(new Request("https://mentifaber.org/api/nest" + path, { method: body !== undefined || raw ? "POST" : "GET", headers: h, body: raw || (body !== undefined ? JSON.stringify(body) : undefined) }));
   const text = await r.clone().text(); let j = null; try { j = JSON.parse(text); } catch (e) {}
   return { status: r.status, j, r, setCookie: r.headers.get("set-cookie") };
@@ -89,4 +101,59 @@ assert.equal((await req("/state", { cookie: maria })).status, 200, "everyone alr
 assert.equal((await req("/join", { body: { key: k2, name: "Larry" } })).status, 200);
 assert.equal((await req("/doc", { ...O, body: { path: "items/i2", data: null } })).status, 200); assert.ok(!("items/i2" in (await req("/state", O)).j.docs));
 ok("a new invite link stops the old one letting new people in; those already in stay; the owner can delete");
+
+// Failed guest joins and successful guest joins use separate Cloudflare source-IP buckets.
+const limitedIp = "198.51.100.77";
+for (let i = 0; i < 10; i++) {
+  const body = { name: "Bad Guest " + i, ...(i % 2 ? {} : { key: "0".repeat(24) }) };
+  const x = await req("/join", { body, ip: limitedIp, xff: "192.0.2." + (i + 1) });
+  assert.equal(x.status, 403, "the first ten wrong/missing-key attempts reach invite validation");
+}
+const eleventhBad = await req("/join", { body: { key: "0".repeat(24), name: "Bad Guest 11" }, ip: limitedIp });
+assert.equal(eleventhBad.status, 429, "the eleventh bad-key attempt is blocked");
+assert.equal(eleventhBad.j.error, "Too many people joined from this network — wait a few minutes, or switch to mobile data.");
+const blocked = await req("/join", { body: { key: k2, name: "Valid but blocked" }, ip: limitedIp, xff: "203.0.113.222" });
+assert.equal(blocked.status, 429, "the failed-join block is checked before validating a now-valid key");
+assert.equal(blocked.j.error, "Too many people joined from this network — wait a few minutes, or switch to mobile data.");
+assert.equal(blocked.r.headers.get("retry-after"), "900");
+assert.equal(checkKeys.includes("nest:joinfail:" + limitedIp), true, "the failure bucket is checked before invite-key validation");
+assert.equal(rateKeys.includes("nest:joinfail:" + limitedIp), true);
+assert.equal(rateKeys.includes("nest:joinfail:203.0.113.222"), false, "X-Forwarded-For is ignored");
+assert.equal(rateKeys.includes("nest:join:" + limitedIp), false, "failed joins never consume the successful-join bucket");
+assert.equal((await req("/join", { body: { key: k2, name: "Other IP" }, ip: "198.51.100.78" })).status, 200, "a different IP can join");
+assert.equal((await req("/join", { ...O, body: { name: "Owner after throttle" }, ip: limitedIp })).status, 200, "the owner path is exempt");
+ok("failed joins are capped at ten per Cloudflare source IP, checked before invite validation; owner joins are exempt");
+
+const venueIp = "198.51.100.80";
+for (let i = 0; i < 20; i++) {
+  const joined = await req("/join", { body: { key: k2, name: "Venue Guest " + i }, ip: venueIp });
+  assert.equal(joined.status, 200, "twenty valid guests sharing one network can all join");
+}
+assert.equal(rateKeys.includes("nest:join:" + venueIp), true, "successful joins use their own bucket");
+for (let i = 20; i < 60; i++) {
+  assert.equal((await req("/join", { body: { key: k2, name: "Venue Guest " + i }, ip: venueIp })).status, 200);
+}
+assert.equal((await req("/join", { body: { key: k2, name: "Venue Guest 61" }, ip: venueIp })).status, 429, "the successful-join bucket caps at sixty");
+ok("sixty successful joins per IP per fifteen minutes; the twenty-guest venue case succeeds");
+
+// A validated guest session gets thirty lock calls per minute. A 429 does not alter its held lease.
+const lockGuest = await req("/join", { body: { key: k2, name: "Lock Guest" }, ip: "198.51.100.79" });
+assert.equal(lockGuest.status, 200);
+const lockCookie = lockGuest.setCookie.split(";")[0];
+const lockId = lockGuest.j.id;
+assert.equal((await req("/lock", { cookie: "nest=" + lockId + "." + "f".repeat(48), body: { path: "locks/i2" }, ip: "198.51.100.79" })).status, 401, "an invalid session is rejected before it can consume a bucket");
+for (let i = 0; i < 30; i++) {
+  const x = await req("/lock", { cookie: lockCookie, body: { path: "locks/i2", ttlMs: 6000 }, ip: "198.51.100.79" });
+  assert.equal(x.status, 200); assert.equal(x.j.acquired, true);
+}
+const held = db.prepare("SELECT holder, until FROM lock WHERE path='locks/i2'").get();
+const throttledRenewal = await req("/lock", { cookie: lockCookie, body: { path: "locks/i2", ttlMs: 6000 }, ip: "198.51.100.79" });
+assert.equal(throttledRenewal.status, 429); assert.equal(throttledRenewal.r.headers.get("retry-after"), "60");
+assert.deepEqual(db.prepare("SELECT holder, until FROM lock WHERE path='locks/i2'").get(), held, "429 leaves the held lock and its expiry untouched");
+assert.equal((await req("/lock", { cookie: maria, body: { path: "locks/i2" } })).j.acquired, false, "another guest still sees the original holder");
+const rawLockToken = lockCookie.match(/\.([a-f0-9]{48})$/)[1];
+const hashedLockToken = createHash("sha256").update(rawLockToken).digest("hex");
+assert.ok(rateKeys.includes("nest:lock:" + hashedLockToken), "the bucket uses a hash of the validated session token");
+assert.ok(!rateKeys.includes("nest:lock:" + rawLockToken), "the raw bearer token is never a bucket key");
+ok("lock calls are capped per validated hashed guest session; a throttled renewal preserves the held lease");
 console.log("nest registry: all checks passed");
