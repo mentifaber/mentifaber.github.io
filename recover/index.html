@@ -3,6 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Recover sealed pages · Mentifaber</title>
+<!-- retires 2027-01-31 (see the script) -->
 <style>
 :root{color-scheme:dark}body{margin:0;background:#0b0906;color:#f3e6c8;font:16px/1.5 system-ui,-apple-system,sans-serif;padding:24px 16px}
 main{max-width:560px;margin:0 auto}h1{font-size:22px;margin:0 0 6px}p{color:#cbb98f}
@@ -19,6 +20,12 @@ button:disabled{opacity:.5}
 <p id="note"></p>
 </main>
 <script>
+// A one-off page for the sealed-page password reset (#369): retired on 2027-01-31, and deleted in the PR that ships the
+// re-sealed pages, whichever comes first. After the date it reads nothing and offers nothing.
+if (Date.now() >= Date.UTC(2027, 0, 31)) {
+  document.querySelector("main").innerHTML = "<h1>This page is retired</h1><p>The sealed-page recovery has closed. Nothing on this device was read.</p>";
+  throw new Error("retired");
+}
 // The locked content is public (it's in the repository); only the key on this device opens it.
 const APPS = [["vigil", "vigil-app.html"], ["flutterbloom", "flutterbloom.html"], ["muse", "muse-live.html"], ["weaver", "weaver-live.html"],
   ["graveyard", "graveyard-app.html"], ["angels", "angels.html"], ["sideways", "sideways-app.html"], ["rootcause", "rootcause-app.html"]];
