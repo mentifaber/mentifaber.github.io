@@ -56,6 +56,7 @@ console.log("  ✓ GET and unauthenticated requests do not consume the mood-post
 
 
 // Urgent posts have an independent, tighter allowance and survive an exhausted chat bucket.
+authenticated = true;
 currentUser = "anders";
 for (let i = 0; i < 5; i++) assert.equal((await post("urgent-device-" + i, "urgent")).status, 200);
 assert.equal(buckets.get("mood-urgent:listit:anders").n, 5);
