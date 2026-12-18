@@ -15,13 +15,16 @@ class Cursor { constructor(r) { this.r = r; } toArray() { return this.r; } }
 const db = new DatabaseSync(":memory:");
 const sql = { exec(q, ...a) { const st = db.prepare(q); if (/^\s*select/i.test(q)) return new Cursor(st.all(...a).map((r) => ({ ...r }))); st.run(...a); return new Cursor([]); } };
 const r2 = new Map(), MODELS = { async put(k, v, o) { r2.set(k, { buf: Buffer.from(v), meta: o.httpMetadata }); }, async get(k) { const o = r2.get(k); return o && { body: o.buf, httpMetadata: o.meta }; } };
-const rate = new Map(), rateKeys = [];
-const storeStub = { async hit(key, limit, windowMs) {
-  rateKeys.push(key);
-  const now = Date.now(); let r = rate.get(key);
-  if (!r || r.until < now) r = { n: 0, until: now + windowMs };
-  r.n++; rate.set(key, r); return r.n <= limit;
-} };
+const rate = new Map(), rateKeys = [], checkKeys = [];
+const storeStub = {
+  async check(key, limit) { checkKeys.push(key); const r = rate.get(key); return !r || r.until < Date.now() || r.n < limit; },
+  async hit(key, limit, windowMs) {
+    rateKeys.push(key);
+    const now = Date.now(); let r = rate.get(key);
+    if (!r || r.until < now) r = { n: 0, until: now + windowMs };
+    r.n++; rate.set(key, r); return r.n <= limit;
+  }
+};
 const STORE = { idFromName: () => "main", get: () => storeStub };
 const nest = new Nest({ storage: { sql } }, { MODELS, STORE });
 const req = async (path, { body, owner, cookie, raw, type, ip = "203.0.113.1", xff } = {}) => {
@@ -99,19 +102,36 @@ assert.equal((await req("/join", { body: { key: k2, name: "Larry" } })).status, 
 assert.equal((await req("/doc", { ...O, body: { path: "items/i2", data: null } })).status, 200); assert.ok(!("items/i2" in (await req("/state", O)).j.docs));
 ok("a new invite link stops the old one letting new people in; those already in stay; the owner can delete");
 
-// Guest /join is limited by Cloudflare's source IP, not X-Forwarded-For; owners are exempt.
+// Failed guest joins and successful guest joins use separate Cloudflare source-IP buckets.
 const limitedIp = "198.51.100.77";
 for (let i = 0; i < 10; i++) {
-  const x = await req("/join", { body: { key: "0".repeat(24), name: "Guest " + i }, ip: limitedIp, xff: "192.0.2." + (i + 1) });
-  assert.equal(x.status, 403, "the first ten guest attempts reach invite validation");
+  const body = { name: "Bad Guest " + i, ...(i % 2 ? {} : { key: "0".repeat(24) }) };
+  const x = await req("/join", { body, ip: limitedIp, xff: "192.0.2." + (i + 1) });
+  assert.equal(x.status, 403, "the first ten wrong/missing-key attempts reach invite validation");
 }
-assert.equal((await req("/join", { body: { key: "0".repeat(24), name: "Guest 11" }, ip: limitedIp, xff: "203.0.113.222" })).status, 429);
-assert.equal((await req("/join", { body: { key: "0".repeat(24), name: "Other IP" }, ip: "198.51.100.78" })).status, 403, "a different source IP has its own bucket");
-assert.equal(rateKeys.includes("nest:join:" + limitedIp), true);
-assert.equal(rateKeys.includes("nest:join:203.0.113.222"), false, "X-Forwarded-For is ignored");
+const blocked = await req("/join", { body: { key: k2, name: "Valid but blocked" }, ip: limitedIp, xff: "203.0.113.222" });
+assert.equal(blocked.status, 429, "the failed-join block is checked before validating a now-valid key");
+assert.equal(blocked.j.error, "Too many people joined from this network — wait a few minutes, or switch to mobile data.");
+assert.equal(blocked.r.headers.get("retry-after"), "900");
+assert.equal(checkKeys.includes("nest:joinfail:" + limitedIp), true, "the failure bucket is checked before invite-key validation");
+assert.equal(rateKeys.includes("nest:joinfail:" + limitedIp), true);
+assert.equal(rateKeys.includes("nest:joinfail:203.0.113.222"), false, "X-Forwarded-For is ignored");
+assert.equal(rateKeys.includes("nest:join:" + limitedIp), false, "failed joins never consume the successful-join bucket");
+assert.equal((await req("/join", { body: { key: k2, name: "Other IP" }, ip: "198.51.100.78" })).status, 200, "a different IP can join");
 assert.equal((await req("/join", { ...O, body: { name: "Owner after throttle" }, ip: limitedIp })).status, 200, "the owner path is exempt");
-assert.equal((await req("/join", { body: { key: k2, name: "Still throttled" }, ip: limitedIp })).status, 429, "owner requests do not reset the guest bucket");
-ok("guest joins are capped at ten per Cloudflare source IP per fifteen minutes; owner joins are exempt");
+ok("failed joins are capped at ten per Cloudflare source IP, checked before invite validation; owner joins are exempt");
+
+const venueIp = "198.51.100.80";
+for (let i = 0; i < 20; i++) {
+  const joined = await req("/join", { body: { key: k2, name: "Venue Guest " + i }, ip: venueIp });
+  assert.equal(joined.status, 200, "twenty valid guests sharing one network can all join");
+}
+assert.equal(rateKeys.includes("nest:join:" + venueIp), true, "successful joins use their own bucket");
+for (let i = 20; i < 60; i++) {
+  assert.equal((await req("/join", { body: { key: k2, name: "Venue Guest " + i }, ip: venueIp })).status, 200);
+}
+assert.equal((await req("/join", { body: { key: k2, name: "Venue Guest 61" }, ip: venueIp })).status, 429, "the successful-join bucket caps at sixty");
+ok("sixty successful joins per IP per fifteen minutes; the twenty-guest venue case succeeds");
 
 // A validated guest session gets thirty lock calls per minute. A 429 does not alter its held lease.
 const lockGuest = await req("/join", { body: { key: k2, name: "Lock Guest" }, ip: "198.51.100.79" });
