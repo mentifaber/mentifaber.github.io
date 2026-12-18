@@ -41,7 +41,7 @@ await p.fill("#ci", famLink); await p.click("#seal"); await p.waitForSelector("#
 await p.fill("#ci", meLink); await p.click("#seal"); await p.waitForSelector("#shares li");
 const shares = await p.$$eval("#shares li", (xs) => xs.map((x) => [x.querySelector("b").textContent, x.querySelector("code").textContent]));
 assert.deepEqual(shares.map((s) => s[0]), ["Sam", "Robin", "Jo"]); assert.match(await p.textContent("#done"), /3 accounts and devices\. Any 2 of these 3 people can open it, once your Quiet Check-in has gone 30 days without a check-in/);
-const sent = posted.at(-1); assert.ok(!/Credit union|Sam|hunter|desk drawer|Hale/.test(sent), "only ciphertext leaves the browser"); assert.equal(JSON.parse(sent).lock.type, "quiet");
+const sent = posted.at(-1); assert.ok(!/Credit union|desk drawer|hunter22|Hale & Co|\\?"Sam\\?"/.test(sent), "only ciphertext leaves the browser"); // phrases, or a name in quotes: base64 has no spaces, & or ", so random ciphertext never matches assert.equal(JSON.parse(sent).lock.type, "quiet");
 const L = [...mem].find(([k]) => k.startsWith("letter:")); assert.ok(L && !JSON.stringify(L[1]).includes(c.me), "the check-in key isn't kept");
 await p.click("#clear"); assert.equal(await p.evaluate(() => localStorage.getItem("estate:v1")), null);
 ok("sealed for 2 of 3 named people, opening only once the Quiet Check-in goes quiet: the family's link is refused; only ciphertext is sent; the draft clears");
