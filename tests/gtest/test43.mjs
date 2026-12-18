@@ -16,7 +16,8 @@ const r2 = new Map(), MODELS = { async put(k, v, o) { r2.set(k, { buf: Buffer.fr
   async list({ prefix }) { return { objects: [...r2.keys()].filter((k) => k.startsWith(prefix)).map((key) => ({ key })) }; }, async delete(k) { r2.delete(k); } };
 let alarmAt = null, hiveReply = null;
 const HIVE = { idFromName: () => "h", get: () => ({ fetch: async () => hiveReply() }) };
-const nest = new Nest({ storage: { sql, getAlarm: async () => alarmAt, setAlarm: async (t) => { alarmAt = t; } } }, { MODELS, HIVE });
+const STORE = { idFromName: () => "main", get: () => ({ hit: async () => true, check: async () => true }) };
+const nest = new Nest({ storage: { sql, getAlarm: async () => alarmAt, setAlarm: async (t) => { alarmAt = t; } } }, { MODELS, HIVE, STORE });
 await nest.alarm(); alarmAt = null; // the first tick mends photos lost with R2 (nothing to mend here)
 const call = async (path, body, h = {}) => { const r = await nest.fetch(new Request("https://mentifaber.org/api/nest" + path, { method: body ? "POST" : "GET", headers: { "content-type": "application/json", ...h }, body: body ? JSON.stringify(body) : undefined })); return { status: r.status, r, j: /json/.test(r.headers.get("content-type") || "") ? await r.clone().json() : null }; };
 const O = { "x-nest-owner": "1" };
