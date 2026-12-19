@@ -12,5 +12,5 @@ const result = await call("/chat", {
 }, false, { "cf-connecting-ip": "203.0.113.43" });
 assert.equal(result.status, 200);
 assert.ok(calls.length > before, "the visitor model was called");
-assert.ok(calls.at(-1).sys.includes("Use only the words given here for what Mentifaber is. Do not add labels like open-source, community-focused, platform, mind-lab, or wellness, and do not make claims about price or payment. If you describe the workshop, keep its central promise: minds and tools built to belong to the people who use them."), "visitor prompt includes Idris's exact no-labels rule");
+assert.ok(calls.at(-1).sys.includes("Use only the words given here for what Mentifaber is. Do not add labels like open-source, community-focused, platform, mind-lab, or wellness, and do not make claims about price or payment. If you describe the workshop, keep its central promise: minds and tools built to belong to the people who use them. Do not call Mentifaber or its creations \"open\" (open archives, or open to anyone, are fine when factual), and \"wellbeing\" counts as a wellness label."), "visitor prompt includes Idris's exact no-labels rule");
 console.log("  ✓ visitor doorman prompt includes the exact no-labels rule");
