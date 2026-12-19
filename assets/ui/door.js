@@ -22,14 +22,14 @@
     }
   }
   const modelName = (m) => String(m || "").split("|").pop().split("/").pop() || "a free model";
-  function setMore() { more.href = "hive-app" + (first ? "?ask=" + encodeURIComponent(first) : ""); }
+  function setMore() { more.href = "hive-app" + (first ? "?from=door&ask=" + encodeURIComponent(first) : ""); }
   async function ask(q) {
     busy = true; btn.disabled = true; btn.textContent = "Thinking…"; out.hidden = false; go.hidden = !msgs.length; // the buttons wait for a first answer
     const turn = log.appendChild(el("div", "turn")); turn.appendChild(el("p", "q", q));
     const a = turn.appendChild(el("div", "a")), wait = a.appendChild(el("p", "wait", "AutoFaber is choosing a model and thinking…"));
     msgs.push({ role: "user", text: q });
     try {
-      const r = await fetch("/api/hive/chat", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ model: "auto|best", messages: msgs.slice(-8) }) });
+      const r = await fetch("/api/hive/chat", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ model: "auto|best", door: true, messages: msgs.slice(-8) }) });
       const j = await r.json().catch(() => ({}));
       wait.remove();
       if (!r.ok || !j.text) {
