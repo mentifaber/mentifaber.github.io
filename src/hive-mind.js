@@ -55,8 +55,10 @@ export const siteText = (list) => !list.length ? "" : "THE OWNER'S SITE, mentifa
 export const asksAboutWork = (t) => /\b(projects?|audit|my (site|website|work|portfolio|apps?)|mentifaber\.org|what (i|I) (do|build|built|make|made)|analy[sz]e me|status of|roadmap|what's (live|stuck|unfinished))\b/i.test(String(t || ""));
 
 export function mindTables(q) {
-  q.exec("CREATE TABLE IF NOT EXISTS act(id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER, kind TEXT, text TEXT, meta TEXT)");
-  q.exec("CREATE TABLE IF NOT EXISTS mem(id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER, text TEXT, src TEXT)");
+  q.exec("CREATE TABLE IF NOT EXISTS act(id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER, kind TEXT, text TEXT, meta TEXT, cid TEXT)");
+  try { q.exec("ALTER TABLE act ADD COLUMN cid TEXT"); } catch (e) {}
+  q.exec("CREATE TABLE IF NOT EXISTS mem(id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER, text TEXT, src TEXT, cid TEXT)");
+  try { q.exec("ALTER TABLE mem ADD COLUMN cid TEXT"); } catch (e) {}
   for (const c of ["kind TEXT", "pin INTEGER DEFAULT 0", "ok INTEGER DEFAULT 1", "vec BLOB", "upd INTEGER"]) try { q.exec("ALTER TABLE mem ADD COLUMN " + c); } catch (e) {}
   q.exec("CREATE TABLE IF NOT EXISTS thread(id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER, text TEXT, status TEXT DEFAULT 'open', ok INTEGER DEFAULT 1, src TEXT, upd INTEGER, ask TEXT)");
 }
@@ -125,17 +127,17 @@ export const Mind = {
     await h.ctx.storage.put("mindTidy", 1);
   },
 
-  log(h, kind, text, meta) { // cheap: one row; the oldest fall off
+  log(h, kind, text, meta, cid) { // cheap: one row; the oldest fall off
     text = spoken(kind, text); if (!text) return;
-    const q = h.sql(); q.exec("INSERT INTO act(ts,kind,text,meta) VALUES(?,?,?,?)", Date.now(), kind, clip(text, 1200), meta ? JSON.stringify(meta).slice(0, 400) : null);
+    const q = h.sql(); q.exec("INSERT INTO act(ts,kind,text,meta,cid) VALUES(?,?,?,?,?)", Date.now(), kind, clip(text, 1200), meta ? JSON.stringify(meta).slice(0, 400) : null, cid ? clip(cid, 24) : null);
     if (Math.random() < 0.05) q.exec("DELETE FROM act WHERE id <= (SELECT id FROM act ORDER BY id DESC LIMIT 1 OFFSET ?)", KEEP);
   },
   // ok=0: noticed by Genesis and waiting for the owner's yes; ok=-1: turned down (kept so it isn't proposed again). Only ok=1 goes into chats
-  remember(h, text, src, kind, ok) {
+  remember(h, text, src, kind, ok, cid) {
     const t = clip(text, 500); if (t.length < 2) return null; const q = h.sql();
     const ex = q.exec("SELECT id,ok FROM mem WHERE lower(text)=lower(?)", t).toArray()[0];
-    if (ex) { if (ex.ok === 1 || ok === 0) return null; q.exec("UPDATE mem SET ok=1, src=?, upd=? WHERE id=?", src || "you", Date.now(), ex.id); this.embedMem(h, [ex.id]); return t; } // turned down before, said outright now
-    q.exec("INSERT INTO mem(ts,text,src,kind,ok,pin,upd) VALUES(?,?,?,?,?,0,?)", Date.now(), t, src || "you", KINDS[kind] ? kind : kindOf(t), ok === 0 ? 0 : 1, Date.now());
+    if (ex) { if (ex.ok === 1 || ok === 0) return null; q.exec("UPDATE mem SET ok=1, src=?, upd=?, cid=? WHERE id=?", src || "you", Date.now(), cid ? clip(cid, 24) : null, ex.id); this.embedMem(h, [ex.id]); return t; } // turned down before, said outright now
+    q.exec("INSERT INTO mem(ts,text,src,kind,ok,pin,upd,cid) VALUES(?,?,?,?,?,0,?,?)", Date.now(), t, src || "you", KINDS[kind] ? kind : kindOf(t), ok === 0 ? 0 : 1, Date.now(), cid ? clip(cid, 24) : null);
     this.embedMem(h, [q.exec("SELECT last_insert_rowid() i").one().i]); return t;
   },
   embedMem(h, ids) {
