@@ -24,7 +24,7 @@ q.exec("INSERT INTO act(ts,kind,text,meta,cid) VALUES(?,?,?,?,?)", Date.now(), "
 q.exec("INSERT INTO mem(ts,text,src,kind,ok,pin,upd,cid) VALUES(?,?,?,?,?,0,?,?)", Date.now(), "A fact from this conversation", "you", "about", 1, Date.now(), cid);
 q.exec("INSERT INTO act(ts,kind,text,meta,cid) VALUES(?,?,?,?,?)", Date.now(), "chat", "Unrelated conversation", null, "unrelated-thread");
 q.exec("INSERT INTO mem(ts,text,src,kind,ok,pin,upd,cid) VALUES(?,?,?,?,?,0,?,?)", Date.now(), "An unrelated saved fact", "you", "about", 1, Date.now(), "unrelated-thread");
-const before = { act: count("act"), mem: count("mem"), reply: count("reply") };
+const before = { act: count("act"), mem: count("mem"), reply: count("reply"), perf: count("perf") };
 const owner = await call("/chat", {
   model: "workers-ai|@cf/openai/gpt-oss-120b",
   cid,
@@ -39,10 +39,30 @@ assert.ok(has("call or text 988"), "owner prompt carries the same crisis protoco
 assert.equal(count("act"), before.act - 1, "the earlier activity row for this thread is purged and the crisis turn adds no row");
 assert.equal(count("mem"), before.mem - 1, "the earlier memory from this thread is purged and the crisis turn adds no memory");
 assert.equal(count("reply"), before.reply, "crisis chat produces no chat telemetry row");
+assert.equal(count("perf"), before.perf, "crisis chat does not update model performance telemetry");
 assert.equal(q.exec("SELECT COUNT(*) n FROM turn WHERE cid=?", cid).one().n, 0, "the crisis conversation is not stored in Genesis turns");
 assert.equal(q.exec("SELECT COUNT(*) n FROM act WHERE cid=?", cid).one().n, 0, "no Mind activity remains for the crisis thread");
 assert.equal(q.exec("SELECT COUNT(*) n FROM mem WHERE cid=?", cid).one().n, 0, "no saved memory remains for the crisis thread");
 assert.equal(q.exec("SELECT COUNT(*) n FROM act WHERE cid=?", "unrelated-thread").one().n, 1, "unrelated activity is preserved");
 assert.equal(q.exec("SELECT COUNT(*) n FROM mem WHERE cid=?", "unrelated-thread").one().n, 1, "unrelated memories are preserved");
 console.log("  ✓ owner crisis thread purges its prior Mind activity, memories, and Genesis turns; no new chat logs are written");
+
+// Figurative everyday language must not trigger the crisis path or purge this conversation.
+const ordinaryCid = "ordinary-thread-001";
+q.exec("INSERT INTO turn(ts,cid,model,said,reply) VALUES(?,?,?,?,?)", Date.now(), ordinaryCid, "old-model", "Earlier ordinary exchange", "Earlier answer");
+q.exec("INSERT INTO act(ts,kind,text,meta,cid) VALUES(?,?,?,?,?)", Date.now(), "chat", "Earlier ordinary message", null, ordinaryCid);
+q.exec("INSERT INTO mem(ts,text,src,kind,ok,pin,upd,cid) VALUES(?,?,?,?,?,0,?,?)", Date.now(), "Ordinary saved fact", "you", "about", 1, Date.now(), ordinaryCid);
+const ordinaryBefore = { act: count("act"), mem: count("mem"), turn: q.exec("SELECT COUNT(*) n FROM turn WHERE cid=?", ordinaryCid).one().n, reply: count("reply") };
+const ordinary = await call("/chat", {
+  model: "workers-ai|@cf/openai/gpt-oss-120b",
+  cid: ordinaryCid,
+  messages: [{ role: "user", text: "This deadline is killing me; I need to finish the report." }],
+}, true);
+assert.equal(ordinary.status, 200);
+assert.equal(q.exec("SELECT COUNT(*) n FROM act WHERE cid=?", ordinaryCid).one().n, 2, "figurative wording does not purge the earlier activity and the new ordinary message is logged");
+assert.equal(q.exec("SELECT COUNT(*) n FROM mem WHERE cid=?", ordinaryCid).one().n, 1, "figurative wording does not purge the unrelated saved memory in this thread");
+assert.equal(q.exec("SELECT COUNT(*) n FROM turn WHERE cid=?", ordinaryCid).one().n, ordinaryBefore.turn + 1, "ordinary wording remains in Genesis conversation history");
+assert.equal(count("reply"), ordinaryBefore.reply + 1, "ordinary wording follows the normal telemetry path");
+console.log("  ✓ figurative wording ('this deadline is killing me') does not trigger crisis handling");
+
 console.log("Crisis prompt and no-logging checks passed");
