@@ -179,7 +179,7 @@ export class Hive extends DurableObject {
       try { q.exec("ALTER TABLE proj ADD COLUMN own INTEGER"); } catch (e) {} try { q.exec("ALTER TABLE proj ADD COLUMN verdict TEXT"); } catch (e) {} q.exec("CREATE TABLE IF NOT EXISTS reply(ts INTEGER, model TEXT, who TEXT, kind TEXT, ms INTEGER, prep INTEGER, ttft INTEGER, chars INTEGER, cut TEXT, err TEXT)"); q.exec("CREATE INDEX IF NOT EXISTS reply_ts ON reply(ts)"); try { q.exec("ALTER TABLE agent ADD COLUMN score INTEGER DEFAULT 0"); } catch (e) {} try { q.exec("ALTER TABLE agent ADD COLUMN err TEXT"); } catch (e) {}
       mindTables(q); genesisTables(q); libraryTables(q); voiceTables(q);
       // indexes for the lookups every view and every agent step makes (each runs once; cheap if already there)
-      for (const ix of ["proj(status)", "task(pid, status)", "agent(pid)", "feed(pid, ts)", "proj(ts)", "act(kind, id)", "act(ts)", "thread(status, ok)", "mem(ok, pin)", "turn(cid)", "idea(status)", "journal(kind, id)", "alert(state, id)", "gdh(k, h)"])
+      for (const ix of ["proj(status)", "task(pid, status)", "agent(pid)", "feed(pid, ts)", "proj(ts)", "act(kind, id)", "act(ts)", "act(cid, id)", "thread(status, ok)", "mem(ok, pin)", "mem(cid)", "turn(cid)", "idea(status)", "journal(kind, id)", "alert(state, id)", "gdh(k, h)"])
         try { q.exec("CREATE INDEX IF NOT EXISTS ix_" + ix.replace(/\W+/g, "_").replace(/_$/, "") + " ON " + ix); } catch (e) {}
       try { q.exec("CREATE INDEX IF NOT EXISTS ix_turn_rated ON turn(model, rating) WHERE rating IS NOT NULL"); } catch (e) {} // track(): only the rated turns, not every turn ever said
       this._init = 1;
@@ -1021,7 +1021,7 @@ export class Hive extends DurableObject {
     const last = msgs[msgs.length - 1]; if (!last || last.role !== "user" || !(last.text || last.images.length)) return J({ error: "say something" }, 400);
     const crisis = msgs.some((m) => m.role === "user" && CRISIS_SIGNAL.test(m.text));
     // A crisis turn is not a memory event. Remove earlier saved turns for this conversation, then keep this thread out of Mind and Genesis.
-    if (owner && crisis) { const cid = String(b.cid || "").slice(0, 24); if (cid) this.sql().exec("DELETE FROM turn WHERE cid=?", cid); }
+    if (owner && crisis) { const cid = String(b.cid || "").slice(0, 24); if (cid) { const q = this.sql(); q.exec("DELETE FROM turn WHERE cid=?", cid); q.exec("DELETE FROM act WHERE cid=?", cid); q.exec("DELETE FROM mem WHERE cid=?", cid); } }
     msgs.forEach((m) => m !== last && (m.images = []));
     const t0 = Date.now(), sources = [], notes = [], tools = autoWhy ? [autoWhy] : [];
     const logReply = (entry) => { if (!crisis) this.logReply(entry); };
@@ -1032,9 +1032,9 @@ export class Hive extends DurableObject {
     let mind = "", mp0 = null; // the owner's profile, memories, open threads and recent activity ride along with every owner chat
     const mindOn = !crisis && owner && b.mind !== false && (await Mind.state(this)).on, inChat = msgs.filter((m) => m.role === "user").map((m) => m.text), asked = last.text; // asked: his words, before any context is added
     if (mindOn) {
-      const r = Mind.heard(last.text); if (r && Mind.remember(this, r, "you")) tools.push("saved to memory");
+      const r = Mind.heard(last.text); if (r && Mind.remember(this, r, "you", undefined, undefined, b.cid)) tools.push("saved to memory");
       const fg = Mind.forgetHeard(last.text), gone = fg && Mind.forget(this, fg); if (gone) tools.push("forgot: " + gone.slice(0, 70));
-      Mind.log(this, b.voice ? "voice" : b.swarm ? "council" : "chat", last.text + (last.images.length ? " [+" + last.images.length + (b.frames ? " video frames" : b.live ? " live camera/screen frame" : " image(s)") + "]" : ""), { model: b.model, web: b.web ? 1 : undefined });
+      Mind.log(this, b.voice ? "voice" : b.swarm ? "council" : "chat", last.text + (last.images.length ? " [+" + last.images.length + (b.frames ? " video frames" : b.live ? " live camera/screen frame" : " image(s)") + "]" : ""), { model: b.model, web: b.web ? 1 : undefined }, b.cid);
       mp0 = await Mind.parts(this, inChat, asked); mind = (mp0.stable + mp0.recent).slice(0, 12000); Mind.maybeAnalyze(this, new URL(req.url).origin); Mind.maybeNotice(this);
     }
     // Genesis: the owner talks to the mind that lives here, which remembers earlier conversations and learns from them
