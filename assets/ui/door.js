@@ -22,7 +22,7 @@
     }
   }
   const modelName = (m) => String(m || "").split("|").pop().split("/").pop() || "a free model";
-  function setMore() { more.href = "hive-app" + (first ? "?ask=" + encodeURIComponent(first) : ""); }
+  function setMore() { more.href = "hive-app" + (first ? "?from=door&ask=" + encodeURIComponent(first) : ""); }
   async function ask(q) {
     busy = true; btn.disabled = true; btn.textContent = "Thinking…"; out.hidden = false; go.hidden = !msgs.length; // the buttons wait for a first answer
     const turn = log.appendChild(el("div", "turn")); turn.appendChild(el("p", "q", q));

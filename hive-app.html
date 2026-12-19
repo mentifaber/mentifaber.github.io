@@ -10,6 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="AutoFaber">
 <link rel="preload" href="assets/fonts/HiveStrata-Regular.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="assets/fonts/HiveStrata-SemiBold.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="assets/fonts/HiveStrata-Light.woff2" as="font" type="font/woff2" crossorigin>
+<script>try { if (localStorage.getItem("hive:owner") !== "true" && localStorage.getItem("hive:full") !== "true") document.documentElement.classList.add("af-simple"); } catch (e) {}</script>
 <link rel="stylesheet" href="assets/hive/hive.css"><link rel="stylesheet" href="assets/hive/filament.css">
 <script>try { if (JSON.parse(localStorage.getItem("hive:theme")) === "light") document.documentElement.dataset.theme = "light"; } catch (e) {}</script>
 </head>
@@ -69,6 +70,13 @@
             <button id="sendb" aria-label="Send">Ask</button>
           </div>
         </div>
+        <p class="af-note" id="afnote">AutoFaber is an AI, not a human. It can be wrong: check what matters. It isn't a therapist, a doctor, a lawyer, or an emergency service. The workshop doesn't save your words; each answer says which model gave it.</p>
+        <div class="af-next" id="afnext" role="group" aria-label="Try next">
+          <button type="button" data-next="voice"><b>Ask it out loud</b><span>A hands-free conversation; talk over it to interrupt.</span></button>
+          <button type="button" data-next="council"><b>Have a council answer</b><span>Several models answer at once, and one merges the best.</span></button>
+          <button type="button" data-next="web"><b>Search the web</b><span>Live results, with the sources it read.</span></button>
+        </div>
+        <button type="button" class="af-more" id="afmore" aria-pressed="false">More: every tool, the Swarm and the models</button>
       </div>
       <div id="welcome" class="core hidden" role="region" aria-label="Quick start">
         <div class="rail" aria-hidden="true"><span>first light</span></div>

@@ -1203,8 +1203,17 @@ $("genp").closest(".pane").addEventListener("click", async (e) => {
 // down in the layers the surface thins to one line until you touch it (with a little slack, so it doesn't flicker)
 $("scroll").addEventListener("scroll", () => { const t = $("scroll").scrollTop, deep = $("scroll").classList.contains("deep"); if (!deep && t > 140 && chat) $("scroll").classList.add("deep"); else if (deep && t < 24) $("scroll").classList.remove("deep"); }, { passive: true });
 // ── start ──
+// #373: a visitor starts in a simple view (a plain chat, three next steps, everything else behind "More"); the owner never does
+const simple = (on) => { document.documentElement.classList.toggle("af-simple", on); $("afmore").setAttribute("aria-pressed", on ? "false" : "true"); $("afmore").textContent = on ? "More: every tool, the Swarm and the models" : "Simpler view"; };
+$("afmore").onclick = () => { const on = !document.documentElement.classList.contains("af-simple"); LS.set("full", !on); simple(on); };
+$("afnext").onclick = (e) => { const b = e.target.closest("[data-next]"); if (!b) return; const k = b.dataset.next;
+  if (k === "voice") return Voice.start();
+  setTog(k, $(k).getAttribute("aria-pressed") !== "true"); inp.focus(); };
 greet(); drawProjs(); drawHist(); ground(true); stone(); loadModels().then(() => { const c = new URLSearchParams(location.search).get("c"); if (c) openChat(c);
+  if (owner) { LS.set("owner", true); simple(false); } else { LS.set("owner", false); simple(!LS.get("full", false)); }
   // ?ask=… (FaberOS's "Ask AutoFaber" bar): asked straight away inside FaberOS on this site; from anywhere else it only waits in the box
   const q = (new URLSearchParams(location.search).get("ask") || "").slice(0, 2000); if (q && !c) { let os = false; try { os = parent !== window && parent.location.origin === location.origin && /^\/os(\.html)?$/.test(parent.location.pathname); } catch (e) {}
-    inp.value = q; if (os && !q.startsWith("/")) { newChat(); send(q); } else inp.focus(); history.replaceState(null, "", location.pathname + location.hash); } if (owner && !LS.get("mind-sync", 0)) MindV.importLocal(true); }); route(); sync();
+    const door = new URLSearchParams(location.search).get("from") === "door"; // from the home page's front door: its first question, asked at once
+    if (door) LS.set("intro", 1);
+    inp.value = q; if ((os || door) && !q.startsWith("/")) { newChat(); send(q); } else inp.focus(); history.replaceState(null, "", location.pathname + location.hash); } if (owner && !LS.get("mind-sync", 0)) MindV.importLocal(true); }); route(); sync();
 })();
