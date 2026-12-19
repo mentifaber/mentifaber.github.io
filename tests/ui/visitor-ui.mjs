@@ -45,6 +45,9 @@ const shown = (p, sel) => p.evaluate((s) => { const e = document.querySelector(s
 { const { ctx, p, chats, errs } = await open(false, "hive-app.html?from=door&ask=" + encodeURIComponent("What is a barometer for?"));
   await p.waitForFunction(() => /It measures air pressure/.test(document.getElementById("log").textContent));
   assert.equal(chats.length, 1); assert.equal(chats[0].messages.at(-1).text, "What is a barometer for?");
+  assert.equal(chats[0].door, true, "a conversation that came in by the front door keeps the doorman's sense of place (#372)");
+  await p.fill("#inp", "And what about a hygrometer?"); await p.click("#sendb"); for (let k = 0; k < 40 && chats.length < 2; k++) await p.waitForTimeout(100);
+  assert.equal(chats[1].door, true, "and keeps it for the follow-up");
   assert.equal(await shown(p, "#welcome"), false, "no welcome form between the door and the answer");
   assert.equal(await p.evaluate(() => location.search), "", "the question leaves the address bar");
   ok("from the front door the first question is asked at once, with no welcome form in the way");

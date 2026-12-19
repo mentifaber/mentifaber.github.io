@@ -111,7 +111,7 @@ function setMe(m) { const o = { name: String(m.name || "").trim().slice(0, 40), 
 function newChat() { if (window.Lattice) Lattice.grow(0); chat = null; $("log").innerHTML = ""; ground(true); greet(); drawHist(); tele(); if (window.privMark) privMark(); if (location.hash !== "#studio") location.hash = "studio"; else route(); $("scroll").scrollTop = 0; }
 function openChat(id) { chat = typeof id === "object" ? id : chats.find((c) => c.id === id); if (!chat) return newChat(); privNext = false; if (window.privMark) privMark(); if (chat.model && models.some((m) => m.id === chat.model)) { $("model").value = chat.model; showPick(); } ground(false); $("log").innerHTML = ""; chat.msgs.forEach((m, i) => drawMsg(m, i, true)); drawHist(); tele(); if (window.Lattice) Lattice.grow(turns(), chat.id); if (location.hash !== "#studio") location.hash = "studio"; else route(); $("scroll").scrollTop = 0; }
 // a private session: never saved on this device, and the server keeps nothing of it in memory (Mind and Genesis stay out)
-var privNext = false; const privMark = window.privMark = () => { const on = privNext || !!(chat && chat.private); $("privchat").setAttribute("aria-pressed", String(on)); $("privchat").textContent = on ? "No memory · on" : "No memory"; $("composer").classList.toggle("private", on); };
+var privNext = false, doorNext = false; const privMark = window.privMark = () => { const on = privNext || !!(chat && chat.private); $("privchat").setAttribute("aria-pressed", String(on)); $("privchat").textContent = on ? "No memory · on" : "No memory"; $("composer").classList.toggle("private", on); };
 const newPrivate = () => { newChat(); privNext = true; privMark(); toast("Private session: not saved here, nothing remembered", 2600); };
 $("privchat").onclick = () => (privNext || (chat && chat.private) ? (newChat(), privNext = false, privMark()) : newPrivate());
 $("newchat").onclick = () => { privNext = false; newChat(); privMark(); }; $("hsearch").oninput = drawHist;
@@ -462,7 +462,7 @@ function send(text, opts) {
     if (map[c] && rest) { setTog("web", c === "search" || c === "web" ? true : on("web") && map[c] !== "draw"); setTog("council", map[c] === "council"); setTog("draw", map[c] === "draw"); setTog("deep", map[c] === "deep"); text = rest; }
   }
   if (!$("model").value && !on("draw")) return toast("No model is available right now");
-  if (!chat) { chat = { id: Math.random().toString(36).slice(2, 10), title: (text || att.map((a) => a.name).join(", ")).slice(0, 60), model: $("model").value, msgs: [], ts: Date.now(), private: privNext || undefined, project: proj || undefined }; if (!chat.private) chats.unshift(chat); privNext = false; ground(false); privMark(); }
+  if (!chat) { chat = { id: Math.random().toString(36).slice(2, 10), title: (text || att.map((a) => a.name).join(", ")).slice(0, 60), model: $("model").value, msgs: [], ts: Date.now(), private: privNext || undefined, door: doorNext || undefined, project: proj || undefined }; if (!chat.private) chats.unshift(chat); privNext = false; ground(false); privMark(); } doorNext = false;
   const files = att.filter((a) => a.kind === "file"), imgs = att.filter((a) => a.kind === "image"), vid = att.find((a) => a.kind === "video");
   const full = text + files.map((f) => "\n\n" + f.name + ":\n```\n" + f.text.slice(0, 100000) + "\n```").join("");
   const u = { role: "user", text: full, show: text, files: files.map((f) => f.name), thumbs: [...imgs, ...(vid ? [vid] : [])].map((a) => a.thumb), mode: on("draw") ? "image" : "chat", web: on("web"), council: on("council") && !on("draw"), research: on("deep") && !on("draw") && !on("council") || undefined, skill: skill ? skill.title : undefined, skillDoes: skill ? skill.does : undefined, voice: !!opts.voice, ts: Date.now() };
@@ -478,6 +478,7 @@ async function run(image, opts) {
   chat.msgs.push(m); drawMsg(m, i); scrollEnd(true); busy = new AbortController(); busyAt = Date.now(); $("sendb").classList.add("stop"); $("sendb").disabled = false; $("sendb").textContent = "Stop";
   const t0 = Date.now(); let j; m.council = !!u.council; m.model = opts.model || $("model").value;
   const body = { mind: chat.private ? false : undefined, project: Projects.body(chat.project), tz: TasksV.tz, me: me().name || me().about || me().len ? me() : undefined, lang: navigator.language || "en", model: opts.model || $("model").value, live: !!(opts.live || u.live) || undefined, web: u.web, research: u.research || undefined, swarm: !!u.council, voice: !!opts.voice || u.voice, frames: u._frames || undefined, system: [u.skillDoes ? "SKILL “" + u.skill + "” (the user called it for this message; follow it):\n" + u.skillDoes : "", LS.get("sys", ""), (opts.voice || u.voice) && sayAs().length ? "HOW NAMES ARE SAID (the owner taught you; your words are read aloud through this list): " + sayAs().map(([w, h]) => w + " sounds like “" + h + "”").join("; ") + ". If asked how to say one, say it that way." : ""].filter(Boolean).join("\n\n") || undefined,
+    door: (!owner && chat.door) || undefined, // a conversation that came in by the front door keeps the doorman's sense of place (#372)
     cid: chat.id, sid: Math.random().toString(36).slice(2) + Date.now().toString(36), messages: chat.msgs.slice(0, -1).filter((x) => !x.error && !x.image).map((x, k, arr) => ({ role: x.role, text: x.text, images: k === arr.length - 1 ? x._images || [] : [] })) };
   // while the answer is being prepared, show what Genesis is doing (planning, searching, reading…) as it happens
   let polls = 0; const was = m.status, watchSteps = image ? 0 : setInterval(async () => {
@@ -1215,6 +1216,6 @@ greet(); drawProjs(); drawHist(); ground(true); stone(); loadModels().then(() =>
   // ?ask=… (FaberOS's "Ask AutoFaber" bar): asked straight away inside FaberOS on this site; from anywhere else it only waits in the box
   const q = (new URLSearchParams(location.search).get("ask") || "").slice(0, 2000); if (q && !c) { let os = false; try { os = parent !== window && parent.location.origin === location.origin && /^\/os(\.html)?$/.test(parent.location.pathname); } catch (e) {}
     const door = new URLSearchParams(location.search).get("from") === "door"; // from the home page's front door: its first question, asked at once
-    if (door) LS.set("intro", 1);
+    if (door) { LS.set("intro", 1); doorNext = true; }
     inp.value = q; if ((os || door) && !q.startsWith("/")) { newChat(); send(q); } else inp.focus(); history.replaceState(null, "", location.pathname + location.hash); } if (owner && !LS.get("mind-sync", 0)) MindV.importLocal(true); }); route(); sync();
 })();
