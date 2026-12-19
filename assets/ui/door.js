@@ -7,9 +7,21 @@
   const log = out.querySelector(".ask-log"), more = out.querySelector("[data-ask-more]"), clear = out.querySelector("[data-ask-clear]"), go = out.querySelector(".ask-go");
   const msgs = []; let busy = false, first = "";
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
-  // a light reading of the answer's markdown: paragraphs, bullet lines and **bold**; everything goes in as text, never as HTML
+  // a light reading of the answer's markdown: headings, paragraphs, bullet lines, tables and **bold**; everything goes in as text, never as HTML
+  const inline = (line, target) => line.split(/(\*\*[^*]+\*\*)/).forEach((part) => {
+    if (/^\*\*[^*]+\*\*$/.test(part)) target.appendChild(el("b", null, part.slice(2, -2))); else if (part) target.appendChild(document.createTextNode(part));
+  });
+  const cells = (row) => row.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map((c) => c.trim());
   function render(text, into) {
     for (const block of String(text).trim().split(/\n{2,}/)) {
+      const rows = block.split("\n").filter((l) => l.trim());
+      if (rows.length >= 2 && rows.every((l) => /^\s*\|.*\|\s*$/.test(l)) && /^[\s|:-]+$/.test(rows[1])) { // a table: header, rule, rows
+        const wrap = into.appendChild(el("div", "tbl")), t = wrap.appendChild(el("table")), hr = t.appendChild(el("thead")).appendChild(el("tr")), tb = t.appendChild(el("tbody"));
+        cells(rows[0]).forEach((c) => inline(c, hr.appendChild(el("th"))));
+        rows.slice(2).forEach((r) => { const tr = tb.appendChild(el("tr")); cells(r).forEach((c) => inline(c, tr.appendChild(el("td")))); });
+        continue;
+      }
+      if (rows.length === 1 && /^#{1,6}\s+/.test(rows[0])) { inline(rows[0].replace(/^#+\s*/, ""), into.appendChild(el("p", "h"))); continue; }
       const lines = block.split("\n"), bullets = lines.every((l) => /^\s*([-*•]|\d+[.)])\s+/.test(l));
       const holder = bullets ? el("ul") : el("p");
       (bullets ? lines : [lines.join(" ")]).forEach((line) => {
