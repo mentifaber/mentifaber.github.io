@@ -63,7 +63,9 @@ for (const p of [A, B]) { await p.reload(); await p.waitForSelector("#notes li")
 ok("Ann's note and Bob's visit, made at once from the same version: both kept, on both phones");
 
 const stored = JSON.stringify(circle()[1]), key = link.split(".").pop();
-for (const word of ["Gran", "Ann", "Bob", "Cara", "Metformin", "Eye clinic", "tired", key]) assert.ok(!stored.includes(word), "the server has no " + word);
+// names in quotes (a ciphertext is base64, which has no quote marks), longer words, phrases with spaces, and the key:
+// random base64 can hold "Bob" or "Ann" by chance, but never these, while a plaintext leak always would
+for (const word of ['"Gran"', '"Ann"', '"Bob"', '"Cara"', "Metformin", "Eye clinic", "She was tired", key]) assert.ok(!stored.includes(word) && !stored.includes(word.replace(/"/g, '\\"')), "the server has no " + word);
 ok("the server holds only ciphertext: no names, no medicines, no notes, not the key");
 
 // a wrong key, and deleting it
