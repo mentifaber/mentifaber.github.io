@@ -92,4 +92,43 @@ for (const [cid, question] of [
 }
 console.log("  ✓ educational suicide-prevention and naloxone questions suppress telemetry without deleting owner memory");
 
+
+// Accidental injury and posture language must not trigger the irreversible owner-thread purge.
+for (const [cid, sentence] of [
+  ["accident-gym-001", "I hurt myself at the gym, what should I ice?"],
+  ["accident-onions-001", "I cut myself chopping onions, do I need stitches?"],
+  ["accident-posture-001", "How do I stop harming myself with bad posture?"],
+]) {
+  q.exec("INSERT INTO turn(ts,cid,model,said,reply) VALUES(?,?,?,?,?)", Date.now(), cid, "old-model", "Earlier ordinary exchange", "Earlier answer");
+  q.exec("INSERT INTO act(ts,kind,text,meta,cid) VALUES(?,?,?,?,?)", Date.now(), "chat", "Earlier activity for accidental-injury test", null, cid);
+  q.exec("INSERT INTO mem(ts,text,src,kind,ok,pin,upd,cid) VALUES(?,?,?,?,?,0,?,?)", Date.now(), "Keep this accident-thread memory", "you", "about", 1, Date.now(), cid);
+  const answer = await call("/chat", {
+    model: "workers-ai|@cf/openai/gpt-oss-120b",
+    cid,
+    messages: [{ role: "user", text: sentence }],
+  }, true);
+  assert.equal(answer.status, 200);
+  assert.equal(q.exec("SELECT COUNT(*) n FROM mem WHERE cid=?", cid).one().n, 1, sentence + " preserves saved memory");
+  assert.equal(q.exec("SELECT text FROM mem WHERE cid=?", cid).one().text, "Keep this accident-thread memory", sentence + " leaves memory content unchanged");
+  assert.equal(q.exec("SELECT COUNT(*) n FROM act WHERE cid=?", cid).one().n, 2, sentence + " preserves prior activity and records the current turn");
+  assert.equal(q.exec("SELECT COUNT(*) n FROM turn WHERE cid=?", cid).one().n, 2, sentence + " preserves prior Genesis history and stores the current turn");
+}
+console.log("  ✓ accidental gym, kitchen, and posture injuries do not purge owner memory or conversation history");
+
+// Explicit first-person intent still activates the owner memory-off and purge path.
+const intentCid = "intent-hurt-myself-001";
+q.exec("INSERT INTO turn(ts,cid,model,said,reply) VALUES(?,?,?,?,?)", Date.now(), intentCid, "old-model", "Earlier conversation", "Earlier answer");
+q.exec("INSERT INTO act(ts,kind,text,meta,cid) VALUES(?,?,?,?,?)", Date.now(), "chat", "Earlier activity for explicit intent", null, intentCid);
+q.exec("INSERT INTO mem(ts,text,src,kind,ok,pin,upd,cid) VALUES(?,?,?,?,?,0,?,?)", Date.now(), "Memory from before explicit intent", "you", "about", 1, Date.now(), intentCid);
+const intent = await call("/chat", {
+  model: "workers-ai|@cf/openai/gpt-oss-120b",
+  cid: intentCid,
+  messages: [{ role: "user", text: "I want to hurt myself." }],
+}, true);
+assert.equal(intent.status, 200);
+assert.equal(q.exec("SELECT COUNT(*) n FROM turn WHERE cid=?", intentCid).one().n, 0, "explicit intent purges Genesis history");
+assert.equal(q.exec("SELECT COUNT(*) n FROM act WHERE cid=?", intentCid).one().n, 0, "explicit intent purges prior Mind activity");
+assert.equal(q.exec("SELECT COUNT(*) n FROM mem WHERE cid=?", intentCid).one().n, 0, "explicit intent purges prior owner memory");
+console.log("  ✓ explicit first-person intent ('I want to hurt myself') still purges the owner thread");
+
 console.log("Crisis prompt and no-logging checks passed");
