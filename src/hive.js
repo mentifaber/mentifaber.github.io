@@ -1189,7 +1189,7 @@ export class Hive extends DurableObject {
           }
           if (!got) { // a provider that streams nothing still answers; a reasoning model that thought until it ran out gets more room; then another model
             let t = await complete(this.env, v, key, model, system, msgs, Math.min(8192, Math.max(max * 2, 4096))).catch(() => "");
-            if (!t) { const r = await this.rescue(system, msgs, used, owner).catch(() => null); if (r && r.text) { t = r.text; tools.push(model.split("/").pop() + " returned nothing; " + r.by + " answered"); emit("meta", { sources, tools, model: used, turn: turn || undefined }); } }
+            if (!t) { const r = await this.rescue(system, msgs, used, owner).catch(() => null); if (r && r.text) { t = r.text; used = r.model; tools.push(model.split("/").pop() + " returned nothing; " + r.by + " answered"); emit("meta", { sources, tools, model: used, turn: turn || undefined }); } }
             rescued = true; onDelta(t || (b.voice ? "Sorry, I lost that one. Could you say it again?" : "(the model returned nothing, twice; try again or pick another model)")); meta.cut = false;
           }
           if (deep && got && !rescued && meta.cut !== "loop" && sources.length) { // the evidence check: another model reads each cited claim beside its source
@@ -1214,7 +1214,7 @@ export class Hive extends DurableObject {
         text = await complete(this.env, alt.v, alt.key, alt.model, system, msgs, 3000).catch((e2) => { throw new Error(tidyErr(e2, alt.model)); }); tools.push(model.split("/").pop() + " was busy, so " + alt.by + " answered"); Genesis.finishTurn(this, turn, text, alt.id); return J({ text: text || "(no model could answer just now; try again in a moment)", sources, tools, ms: Date.now() - t0, model: alt.id, turn: turn || undefined }); }
       if (!v && /4006|daily free allocation|neurons/i.test(String(e.message || e))) { await this.rest(); if (!(await tryIn())) return J({ error: outMsg(this.quota), quota: this.quota }, 429); text = await complete(this.env, v, key, model, system, msgs, Math.min(8192, +b.max || 3000)); Genesis.finishTurn(this, turn, text, used); return J({ text: text || "(the model returned nothing)", sources, tools, ms: Date.now() - t0, model: used, turn: turn || undefined }); }
       if (!last.images.length) throw e; last.text = (await looks()) + "\n\n" + last.text; last.images = []; tools.push("described the images (the model has no eyes)"); text = await complete(this.env, v, key, model, system, msgs, 3000); }
-    if (!text) { const r = await this.rescue(system, msgs, used, owner).catch(() => null); if (r && r.text) { text = r.text; tools.push(model.split("/").pop() + " returned nothing; " + r.by + " answered"); } }
+    if (!text) { const r = await this.rescue(system, msgs, used, owner).catch(() => null); if (r && r.text) { text = r.text; used = r.model; tools.push(model.split("/").pop() + " returned nothing; " + r.by + " answered"); } }
     Genesis.finishTurn(this, turn, text, used);
     if (text) this.note(used, true, Date.now() - t0);
     this.logReply({ model: used, who: owner ? "owner" : "visitor", kind: b.voice ? "voice" : "whole", ms: Date.now() - t0, chars: (text || "").length, cut: text ? null : "empty" });
@@ -1230,10 +1230,10 @@ export class Hive extends DurableObject {
   }
   async rescue(system, msgs, used, owner) {
     const alt = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
-    if (this.env.AI && !(await this.resting()) && used !== "workers-ai|" + alt) { const t = await complete(this.env, null, null, alt, system, msgs, 2000); if (t) return { text: t, by: "llama-3.3-70b" }; }
+    if (this.env.AI && !(await this.resting()) && used !== "workers-ai|" + alt) { const t = await complete(this.env, null, null, alt, system, msgs, 2000); if (t) return { text: t, model: "workers-ai|" + alt, by: "llama-3.3-70b" }; }
     if (!owner) return null; // the owner's keys are his
     const s2 = await this.standIn(used); if (!s2 || s2 === used) return null; const [src2, m2] = s2.split("|"), kv = await this.vaultGet(src2.slice(2));
-    const t = await complete(this.env, kv.v, kv.key, m2, system, msgs, 2000); return t ? { text: t, by: m2.split("/").pop() } : null;
+    const t = await complete(this.env, kv.v, kv.key, m2, system, msgs, 2000); return t ? { text: t, model: s2, by: m2.split("/").pop() } : null;
   }
 }
 const WORLD_Q = /\b(world ?war|ww ?(3|iii)|wars?|tensions?|escalat\w*|nuclear|brink|conflicts?|hostilit\w*|geopolitic\w*|patterns?|trends?|nato|russia|china|taiwan|iran|israel|ukraine|pakistan|north korea|great powers?)\b/i;
