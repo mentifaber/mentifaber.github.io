@@ -24,8 +24,8 @@ const streamed = await call("/chat", {
   messages: [{ role: "user", text: "Hello, this is the streamed rescue test." }],
 }, false, { "cf-connecting-ip": "203.0.113.82" });
 assert.equal(streamed.status, 200);
-const meta = [...streamed.sse.matchAll(/event: meta\\ndata: (.+)/g)].map((m) => JSON.parse(m[1]));
-const done = [...streamed.sse.matchAll(/event: done\\ndata: (.+)/g)].map((m) => JSON.parse(m[1])).at(-1);
+const meta = [...streamed.sse.matchAll(/event: meta\ndata: (.+)/g)].map((m) => JSON.parse(m[1]));
+const done = [...streamed.sse.matchAll(/event: done\ndata: (.+)/g)].map((m) => JSON.parse(m[1])).at(-1);
 assert.ok(meta.length >= 2, "stream emits updated metadata after rescue");
 assert.equal(meta.at(-1).model, rescueModel, "stream metadata names the rescue model");
 assert.equal(done.model, rescueModel, "stream completion names the rescue model");
