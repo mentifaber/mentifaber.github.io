@@ -29,7 +29,7 @@
     const a = turn.appendChild(el("div", "a")), wait = a.appendChild(el("p", "wait", "AutoFaber is choosing a model and thinking…"));
     msgs.push({ role: "user", text: q });
     try {
-      const r = await fetch("/api/hive/chat", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ model: "auto|best", messages: msgs.slice(-8) }) });
+      const r = await fetch("/api/hive/chat", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ model: "auto|best", door: true, messages: msgs.slice(-8) }) });
       const j = await r.json().catch(() => ({}));
       wait.remove();
       if (!r.ok || !j.text) {
