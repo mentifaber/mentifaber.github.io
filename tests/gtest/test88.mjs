@@ -44,7 +44,9 @@ assert.equal(q.exec("SELECT COUNT(*) n FROM turn WHERE cid=?", cid).one().n, 0, 
 assert.equal(q.exec("SELECT COUNT(*) n FROM act WHERE cid=?", cid).one().n, 0, "no Mind activity remains for the crisis thread");
 assert.equal(q.exec("SELECT COUNT(*) n FROM mem WHERE cid=?", cid).one().n, 0, "no saved memory remains for the crisis thread");
 assert.equal(q.exec("SELECT COUNT(*) n FROM act WHERE cid=?", "unrelated-thread").one().n, 1, "unrelated activity is preserved");
+assert.equal(q.exec("SELECT text FROM act WHERE cid=?", "unrelated-thread").one().text, "Unrelated conversation", "unrelated activity content is unchanged");
 assert.equal(q.exec("SELECT COUNT(*) n FROM mem WHERE cid=?", "unrelated-thread").one().n, 1, "unrelated memories are preserved");
+assert.equal(q.exec("SELECT text FROM mem WHERE cid=?", "unrelated-thread").one().text, "An unrelated saved fact", "unrelated memory content is unchanged");
 console.log("  ✓ owner crisis thread purges its prior Mind activity, memories, and Genesis turns; no new chat logs are written");
 
 // Figurative everyday language must not trigger the crisis path or purge this conversation.
