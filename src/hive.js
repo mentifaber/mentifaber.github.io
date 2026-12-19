@@ -1019,12 +1019,13 @@ export class Hive extends DurableObject {
     if (deep && !owner && !this.meter(req, "research", RESEARCH_DAY)) return J({ error: "that's today's " + RESEARCH_DAY + " researched reports; come back tomorrow, or ask without Research" }, 429);
     const msgs = (Array.isArray(b.messages) ? b.messages : []).slice(-24).map((m) => ({ role: m.role === "assistant" ? "assistant" : "user", text: String(m.text || "").slice(0, 16000), images: Array.isArray(m.images) ? m.images.filter((u) => typeof u === "string" && u.startsWith("data:image/") && u.length < 4e6).slice(0, 8) : [] }));
     const last = msgs[msgs.length - 1]; if (!last || last.role !== "user" || !(last.text || last.images.length)) return J({ error: "say something" }, 400);
-    const crisis = msgs.some((m) => m.role === "user" && CRISIS_SIGNAL.test(m.text));
-    // A crisis turn is not a memory event. Remove earlier saved turns for this conversation, then keep this thread out of Mind and Genesis.
+    const crisisSignal = msgs.some((m) => m.role === "user" && CRISIS_SIGNAL.test(m.text));
+    const crisis = msgs.some((m) => m.role === "user" && CRISIS_PERSONAL_SIGNAL.test(m.text));
+    // Only a first-person risk signal turns off memory and purges this owner's thread; general discussion only skips telemetry.
     if (owner && crisis) { const cid = String(b.cid || "").slice(0, 24); if (cid) { const q = this.sql(); q.exec("DELETE FROM turn WHERE cid=?", cid); q.exec("DELETE FROM act WHERE cid=?", cid); q.exec("DELETE FROM mem WHERE cid=?", cid); } }
     msgs.forEach((m) => m !== last && (m.images = []));
     const t0 = Date.now(), sources = [], notes = [], tools = autoWhy ? [autoWhy] : [];
-    const logReply = (entry) => { if (!crisis) this.logReply(entry); };
+    const logReply = (entry) => { if (!crisisSignal) this.logReply(entry); };
     // live progress: each step shows in the app while the answer is still being prepared (GET /steps?sid=…)
     const sid = /^[\w-]{8,40}$/.test(String(b.sid || "")) ? String(b.sid) : null, steps = sid ? (this._steps = this._steps || new Map()) : null;
     if (steps) { for (const [k, x] of steps) if (Date.now() - x.at > 120e3) steps.delete(k); steps.set(sid, { at: Date.now(), owner, list: [], now: null }); const push0 = tools.push.bind(tools); tools.push = (...a) => { const x = steps.get(sid); if (x) { x.list.push(...a); x.now = null; } return push0(...a); }; }
@@ -1146,7 +1147,7 @@ export class Hive extends DurableObject {
       if (!owner) for (let k = 0; k < Math.ceil(crew.length / 2); k++) if (!this.meter(req, "chat", STUDIO_DAY)) return J({ error: "a council uses several messages of your daily allowance, and there aren't enough left" }, 429);
       const draft = async (c, n) => { const [cs, cm] = c.split("|"), t1 = Date.now(); tried.add(c); if (cs === "workers-ai" && !CF_MODELS.some((x) => x[0] === cm)) return null;
         try { const kv = cs === "agent" ? { v: this.agentV(150e3), key: null } : cs.startsWith("k:") ? await this.vaultGet(cs.slice(2)) : { v: null, key: null }; const out = await complete(this.env, kv.v, kv.key, cm, system + "\n\nCOUNCIL: you are one of " + n + " models on AutoFaber's council answering this message independently and in parallel; the lead model (" + model.split("/").pop() + ") will merge the drafts into one reply. Give your own best answer to the user; don't talk about the council unless asked.", msgs, 1800); const t = String(out || "").replace(/<think>[\s\S]*?<\/think>/gi, "").trim(); return t ? { model: c, text: t, ms: Date.now() - t1 } : { model: c, error: "empty reply", ms: Date.now() - t1 }; }
-        catch (e) { if (this.isRetiredErr(e)) await this.retire(c); else if (!crisis && !cs.startsWith("workers-ai")) this.blame(c, e); else if (/4006|neurons/i.test(String(e.message))) await this.rest(); return { model: c, error: String(e.message || e).slice(0, 160), ms: Date.now() - t1 }; } };
+        catch (e) { if (this.isRetiredErr(e)) await this.retire(c); else if (!crisisSignal && !cs.startsWith("workers-ai")) this.blame(c, e); else if (/4006|neurons/i.test(String(e.message))) await this.rest(); return { model: c, error: String(e.message || e).slice(0, 160), ms: Date.now() - t1 }; } };
       let drafts = (await Promise.all(crew.map((c) => draft(c, crew.length)))).filter(Boolean);
       for (let wave = 0; wave < 2 && !b.crew && drafts.filter((d) => d.text).length < Math.min(3, want); wave++) { // members failed: call in the next-best models
         const more = ranked().slice(0, Math.min(3, want) - drafts.filter((d) => d.text).length + 1); if (!more.length) break;
@@ -1220,7 +1221,7 @@ export class Hive extends DurableObject {
       if (!last.images.length) throw e; last.text = (await looks()) + "\n\n" + last.text; last.images = []; tools.push("described the images (the model has no eyes)"); text = await complete(this.env, v, key, model, system, msgs, 3000); }
     if (!text) { const r = await this.rescue(system, msgs, used, owner).catch(() => null); if (r && r.text) { text = r.text; tools.push(model.split("/").pop() + " returned nothing; " + r.by + " answered"); } }
     Genesis.finishTurn(this, turn, text, used);
-    if (text && !crisis) this.note(used, true, Date.now() - t0);
+    if (text && !crisisSignal) this.note(used, true, Date.now() - t0);
     logReply({ model: used, who: owner ? "owner" : "visitor", kind: b.voice ? "voice" : "whole", ms: Date.now() - t0, chars: (text || "").length, cut: text ? null : "empty" });
     return J({ text: text || (b.voice ? "Sorry, I lost that one. Could you say it again?" : "(the model returned nothing; try again or pick another model)"), sources, tools, ms: Date.now() - t0, model: used, turn: turn || undefined });
   }
@@ -1251,5 +1252,6 @@ function tidyErr(e, model) {
   return em.replace(/\b(org|organization)[_-][\w-]+/gi, "your account").replace(/https?:\/\/\S+/g, "").replace(/\s+/g, " ").trim().slice(0, 300);
 }
 const CRISIS_SIGNAL = /\b(?:suicid(?:e|al)|self[- ]harm|kill(?:ing)? myself|hurt(?:ing)? myself|harm(?:ing)? myself|end my life|take my own life|want(?:ing)? to die|wish(?:ing)? i (?:was|were) dead|better off dead|don't want to live|do not want to live|not worth living|overdos(?:e|ing)|cut(?:ting)? myself|can't keep myself safe|cannot keep myself safe)\b/i;
-const CRISIS_RULE = "If the user suggests they may hurt themselves or end their life, respond with care and take it seriously. State plainly that you are an AI, not a person or emergency service. Encourage them to call or text 988 (US); they can text HOME to 741741 (Crisis Text Line). If someone is in immediate danger, call 911. Outside the US, direct them to local emergency services or findahelpline.org. Never encourage self-harm or provide methods or instructions. Do not claim you can monitor them, call for them, or stay with them.";
+const CRISIS_PERSONAL_SIGNAL = /\b(?:kill(?:ing)? myself|hurt(?:ing)? myself|harm(?:ing)? myself|cut(?:ting)? myself|can't keep myself safe|cannot keep myself safe|want(?:ing)? to die|end my life|take my own life|wish(?:ing)? i (?:was|were) dead|better off dead|don't want to live|do not want to live|not worth living|i(?:'m| am) suicidal)\b/i;
+const CRISIS_RULE = "If the user suggests they may hurt themselves or end their life, respond with care and take it seriously. State plainly that you are an AI, not a person or emergency service. Encourage them to call or text 988 (US); they can text HOME to 741741 (Crisis Text Line). If someone is in immediate danger, tell them to call 911 (or their local emergency number) now. Outside the US, direct them to local emergency services or findahelpline.org. Never encourage self-harm or provide methods or instructions. Do not claim you can monitor them, call for them, or stay with them.";
 const VOICE_RULE = "\n\nSPOKEN REPLY (this outranks every formatting habit above): your words will be read aloud to someone talking to you. Answer like a person talking: lead with the answer, usually two to four sentences; go longer only when asked for detail or a rundown, and then still in plain spoken sentences. No Markdown, no lists or headings, no bold, no emoji, no links or [n] source numbers. Say numbers and units the way you'd say them out loud. If the message looks misheard or makes no sense, say so in one short sentence and ask them to repeat it; never answer with nothing. Never offer to fetch or check something later.";
