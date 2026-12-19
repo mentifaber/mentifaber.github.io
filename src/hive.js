@@ -1220,7 +1220,7 @@ export class Hive extends DurableObject {
       if (!last.images.length) throw e; last.text = (await looks()) + "\n\n" + last.text; last.images = []; tools.push("described the images (the model has no eyes)"); text = await complete(this.env, v, key, model, system, msgs, 3000); }
     if (!text) { const r = await this.rescue(system, msgs, used, owner).catch(() => null); if (r && r.text) { text = r.text; tools.push(model.split("/").pop() + " returned nothing; " + r.by + " answered"); } }
     Genesis.finishTurn(this, turn, text, used);
-    if (text) this.note(used, true, Date.now() - t0);
+    if (text && !crisis) this.note(used, true, Date.now() - t0);
     logReply({ model: used, who: owner ? "owner" : "visitor", kind: b.voice ? "voice" : "whole", ms: Date.now() - t0, chars: (text || "").length, cut: text ? null : "empty" });
     return J({ text: text || (b.voice ? "Sorry, I lost that one. Could you say it again?" : "(the model returned nothing; try again or pick another model)"), sources, tools, ms: Date.now() - t0, model: used, turn: turn || undefined });
   }
