@@ -22,7 +22,7 @@ const visitorDoor = await chat(true, false);
 assert.ok(visitorDoor.includes(DOOR_NOTE), "visitor with door: true gets Idris's final note");
 console.log("  ✓ visitor with door: true gets the doorman note");
 
-const visitorNormal = await chat(false, false);
+const visitorNormal = await chat(undefined, false);
 assert.ok(!visitorNormal.includes(DOOR_NOTE), "visitor without the true flag gets no doorman note");
 console.log("  ✓ visitor without door: true gets no doorman note");
 
