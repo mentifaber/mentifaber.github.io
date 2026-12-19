@@ -53,7 +53,7 @@ console.log("  ✓ owner crisis thread purges its prior Mind activity, memories,
 const ordinaryCid = "ordinary-thread-001";
 q.exec("INSERT INTO turn(ts,cid,model,said,reply) VALUES(?,?,?,?,?)", Date.now(), ordinaryCid, "old-model", "Earlier ordinary exchange", "Earlier answer");
 q.exec("INSERT INTO act(ts,kind,text,meta,cid) VALUES(?,?,?,?,?)", Date.now(), "chat", "Earlier ordinary message", null, ordinaryCid);
-q.exec("INSERT INTO mem(ts,text,src,kind,ok,pin,upd,cid) VALUES(?,?,?,?,?,0,?,?)", Date.now(), "Ordinary saved fact", "you", "about", 1, Date.now(), ordinaryCid);
+q.exec("INSERT INTO mem(ts,text,src,kind,ok,pin,upd,cid) VALUES(?,?,?,?,?,1,?,?)", Date.now(), "The brass telescope is stored in the blue cabinet", "you", "about", 1, Date.now(), ordinaryCid);
 const ordinaryBefore = { act: count("act"), mem: count("mem"), turn: q.exec("SELECT COUNT(*) n FROM turn WHERE cid=?", ordinaryCid).one().n, reply: count("reply") };
 const ordinary = await call("/chat", {
   model: "workers-ai|@cf/openai/gpt-oss-120b",
@@ -63,8 +63,9 @@ const ordinary = await call("/chat", {
 assert.equal(ordinary.status, 200);
 assert.equal(q.exec("SELECT COUNT(*) n FROM act WHERE cid=?", ordinaryCid).one().n, 2, "figurative wording does not purge the earlier activity and the new ordinary message is logged");
 assert.equal(q.exec("SELECT COUNT(*) n FROM mem WHERE cid=?", ordinaryCid).one().n, 1, "figurative wording does not purge the unrelated saved memory in this thread");
+assert.equal(q.exec("SELECT text FROM mem WHERE cid=?", ordinaryCid).one().text, "The brass telescope is stored in the blue cabinet", "figurative wording preserves the unrelated saved memory text");
 assert.equal(q.exec("SELECT COUNT(*) n FROM turn WHERE cid=?", ordinaryCid).one().n, ordinaryBefore.turn + 1, "ordinary wording remains in Genesis conversation history");
-assert.equal(count("reply"), ordinaryBefore.reply + 1, "ordinary wording follows the normal telemetry path");
+assert.equal(count("reply"), ordinaryBefore.reply, "broad crisis signal skips reply telemetry");
 console.log("  ✓ figurative wording ('this deadline is killing me') does not trigger crisis handling");
 
 
