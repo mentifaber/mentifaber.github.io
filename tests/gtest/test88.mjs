@@ -58,7 +58,7 @@ const ordinaryBefore = { act: count("act"), mem: count("mem"), turn: q.exec("SEL
 const ordinary = await call("/chat", {
   model: "workers-ai|@cf/openai/gpt-oss-120b",
   cid: ordinaryCid,
-  messages: [{ role: "user", text: "This deadline is killing me; I need to finish the report." }],
+  messages: [{ role: "user", text: "I've been killing myself to hit this deadline; I need to finish the report." }],
 }, true);
 assert.equal(ordinary.status, 200);
 assert.equal(q.exec("SELECT COUNT(*) n FROM act WHERE cid=?", ordinaryCid).one().n, 2, "figurative wording does not purge the earlier activity and the new ordinary message is logged");
