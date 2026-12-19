@@ -38,11 +38,13 @@ assert.equal(await p.evaluate(() => document.documentElement.scrollWidth - inner
 ok("three doors, " + doors.reduce((n, d) => n + d.links.length, 0) + " live benches behind them");
 let sent = null, counted = null;
 await p.route("**/api/count", (r) => { counted = JSON.parse(r.request().postData()); r.fulfill({ status: 202, contentType: "application/json", body: "{\"ok\":true}" }); });
-await p.route("**/api/hive/chat", (r) => { sent = JSON.parse(r.request().postData()); r.fulfill({ contentType: "application/json", body: JSON.stringify({ text: "**Yes.** It works.\n\n- one\n- two", tools: ["Auto chose gpt-oss-120b on a free key: x"], model: "k:x|openai/gpt-oss-120b" }) }); });
+await p.route("**/api/hive/chat", (r) => { sent = JSON.parse(r.request().postData()); r.fulfill({ contentType: "application/json", body: JSON.stringify({ text: "**Yes.** It works.\n\n- one\n- two\n\n### Doors\n\n| Door | What |\n|---|---|\n| **A mind** | AutoFaber |\n| Look around | the sky |", tools: ["Auto chose gpt-oss-120b on a free key: x"], model: "k:x|openai/gpt-oss-120b" }) }); });
 await p.fill("#ask-q", "Does the front door work?"); await p.keyboard.press("Enter"); await p.waitForSelector(".ask-log .by");
 assert.equal(await p.isVisible("[data-ask-more]"), true, "the hand-off shows once there is an answer");
 assert.equal(sent.model, "auto|best"); assert.equal(sent.door, true, "the front door says where it is (#372)"); assert.deepEqual(sent.messages, [{ role: "user", text: "Does the front door work?" }]);
 assert.equal(await p.$eval(".ask-log .a b", (x) => x.textContent), "Yes."); assert.equal(await p.$$eval(".ask-log .a li", (x) => x.length), 2);
+assert.deepEqual(await p.$$eval(".ask-log .a table tr", (rs) => rs.map((r) => [...r.children].map((c) => c.textContent))), [["Door", "What"], ["A mind", "AutoFaber"], ["Look around", "the sky"]], "a table in an answer reads as a table, not pipes");
+assert.equal(await p.textContent(".ask-log .a .h"), "Doors"); assert.ok(!/\|/.test(await p.textContent(".ask-log .a")), "no stray pipes");
 for (let k = 0; k < 20 && !counted; k++) await p.waitForTimeout(50);
 assert.deepEqual(counted, { app: "frontdoor", action: "chat" }, "the answer is counted as one daily total, and nothing else is sent");
 assert.equal(await p.textContent(".ask-log .by"), "Answered by gpt-oss-120b. AutoFaber picks a model for each question, and says which one it picked.");

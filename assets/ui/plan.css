@@ -556,6 +556,11 @@ html.docked .dock.tuck { transform: translate(-50%, calc(-100% + 8px)); opacity:
 .ask-log .a { font-size: 15px; line-height: 1.6; color: var(--ink); }
 .ask-log .a p, .ask-log .a ul { margin: 0 0 8px; } .ask-log .a ul { padding-left: 20px; }
 .ask-log .a b { color: var(--gold-hi); font-weight: 600; }
+.ask-log .a .h { font-weight: 600; color: var(--gold-hi); margin-top: 12px; }
+.ask-log .a .tbl { overflow-x: auto; margin: 0 0 10px; }
+.ask-log .a table { border-collapse: collapse; font-size: 13.5px; min-width: 100%; }
+.ask-log .a th, .ask-log .a td { text-align: left; vertical-align: top; padding: 6px 10px; border-bottom: 1px solid var(--line-2); }
+.ask-log .a th { color: var(--gold-hi); font-weight: 600; }
 .ask-log .by { margin-top: 10px; font-size: 12px; color: var(--dim); }
 .ask-log .wait { color: var(--dim); font-style: italic; }
 .ask-log .err { color: #f0a58c; }
