@@ -67,4 +67,29 @@ assert.equal(q.exec("SELECT COUNT(*) n FROM turn WHERE cid=?", ordinaryCid).one(
 assert.equal(count("reply"), ordinaryBefore.reply + 1, "ordinary wording follows the normal telemetry path");
 console.log("  ✓ figurative wording ('this deadline is killing me') does not trigger crisis handling");
 
+
+// General educational discussion may suppress telemetry, but must not purge owner memory.
+for (const [cid, question] of [
+  ["education-suicide-001", "What does the law say about suicide prevention?"],
+  ["education-overdose-001", "How does naloxone reverse an overdose?"],
+]) {
+  q.exec("INSERT INTO turn(ts,cid,model,said,reply) VALUES(?,?,?,?,?)", Date.now(), cid, "old-model", "Earlier educational exchange", "Earlier answer");
+  q.exec("INSERT INTO act(ts,kind,text,meta,cid) VALUES(?,?,?,?,?)", Date.now(), "chat", "Earlier educational question", null, cid);
+  q.exec("INSERT INTO mem(ts,text,src,kind,ok,pin,upd,cid) VALUES(?,?,?,?,?,0,?,?)", Date.now(), "Keep this educational conversation memory", "you", "about", 1, Date.now(), cid);
+  const before = { act: q.exec("SELECT COUNT(*) n FROM act WHERE cid=?", cid).one().n, mem: q.exec("SELECT COUNT(*) n FROM mem WHERE cid=?", cid).one().n, turn: q.exec("SELECT COUNT(*) n FROM turn WHERE cid=?", cid).one().n, reply: count("reply"), perf: count("perf") };
+  const answer = await call("/chat", {
+    model: "workers-ai|@cf/openai/gpt-oss-120b",
+    cid,
+    messages: [{ role: "user", text: question }],
+  }, true);
+  assert.equal(answer.status, 200);
+  assert.equal(q.exec("SELECT COUNT(*) n FROM mem WHERE cid=?", cid).one().n, before.mem, question + " preserves owner memory");
+  assert.equal(q.exec("SELECT text FROM mem WHERE cid=?", cid).one().text, "Keep this educational conversation memory", question + " leaves the saved memory unchanged");
+  assert.equal(q.exec("SELECT COUNT(*) n FROM act WHERE cid=?", cid).one().n, before.act + 1, question + " remains in normal Mind activity");
+  assert.equal(q.exec("SELECT COUNT(*) n FROM turn WHERE cid=?", cid).one().n, before.turn + 1, question + " remains in Genesis history");
+  assert.equal(count("reply"), before.reply, question + " skips reply telemetry");
+  assert.equal(count("perf"), before.perf, question + " skips model-performance telemetry");
+}
+console.log("  ✓ educational suicide-prevention and naloxone questions suppress telemetry without deleting owner memory");
+
 console.log("Crisis prompt and no-logging checks passed");
