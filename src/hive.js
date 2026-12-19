@@ -1019,14 +1019,18 @@ export class Hive extends DurableObject {
     if (deep && !owner && !this.meter(req, "research", RESEARCH_DAY)) return J({ error: "that's today's " + RESEARCH_DAY + " researched reports; come back tomorrow, or ask without Research" }, 429);
     const msgs = (Array.isArray(b.messages) ? b.messages : []).slice(-24).map((m) => ({ role: m.role === "assistant" ? "assistant" : "user", text: String(m.text || "").slice(0, 16000), images: Array.isArray(m.images) ? m.images.filter((u) => typeof u === "string" && u.startsWith("data:image/") && u.length < 4e6).slice(0, 8) : [] }));
     const last = msgs[msgs.length - 1]; if (!last || last.role !== "user" || !(last.text || last.images.length)) return J({ error: "say something" }, 400);
+    const crisis = msgs.some((m) => m.role === "user" && CRISIS_SIGNAL.test(m.text));
+    // A crisis turn is not a memory event. Remove earlier saved turns for this conversation, then keep this thread out of Mind and Genesis.
+    if (owner && crisis) { const cid = String(b.cid || "").slice(0, 24); if (cid) this.sql().exec("DELETE FROM turn WHERE cid=?", cid); }
     msgs.forEach((m) => m !== last && (m.images = []));
     const t0 = Date.now(), sources = [], notes = [], tools = autoWhy ? [autoWhy] : [];
+    const logReply = (entry) => { if (!crisis) this.logReply(entry); };
     // live progress: each step shows in the app while the answer is still being prepared (GET /steps?sid=…)
     const sid = /^[\w-]{8,40}$/.test(String(b.sid || "")) ? String(b.sid) : null, steps = sid ? (this._steps = this._steps || new Map()) : null;
     if (steps) { for (const [k, x] of steps) if (Date.now() - x.at > 120e3) steps.delete(k); steps.set(sid, { at: Date.now(), owner, list: [], now: null }); const push0 = tools.push.bind(tools); tools.push = (...a) => { const x = steps.get(sid); if (x) { x.list.push(...a); x.now = null; } return push0(...a); }; }
     const doing = (t) => { const x = steps && steps.get(sid); if (x) x.now = t; };
     let mind = "", mp0 = null; // the owner's profile, memories, open threads and recent activity ride along with every owner chat
-    const mindOn = owner && b.mind !== false && (await Mind.state(this)).on, inChat = msgs.filter((m) => m.role === "user").map((m) => m.text), asked = last.text; // asked: his words, before any context is added
+    const mindOn = !crisis && owner && b.mind !== false && (await Mind.state(this)).on, inChat = msgs.filter((m) => m.role === "user").map((m) => m.text), asked = last.text; // asked: his words, before any context is added
     if (mindOn) {
       const r = Mind.heard(last.text); if (r && Mind.remember(this, r, "you")) tools.push("saved to memory");
       const fg = Mind.forgetHeard(last.text), gone = fg && Mind.forget(this, fg); if (gone) tools.push("forgot: " + gone.slice(0, 70));
@@ -1034,7 +1038,7 @@ export class Hive extends DurableObject {
       mp0 = await Mind.parts(this, inChat, asked); mind = (mp0.stable + mp0.recent).slice(0, 12000); Mind.maybeAnalyze(this, new URL(req.url).origin); Mind.maybeNotice(this);
     }
     // Genesis: the owner talks to the mind that lives here, which remembers earlier conversations and learns from them
-    const gName = owner ? (await Genesis.self(this)).name : "", lesson = owner && b.mind !== false && Genesis.taught(last.text); // a private session teaches nothing either
+    const gName = owner ? (await Genesis.self(this)).name : "", lesson = !crisis && owner && b.mind !== false && Genesis.taught(last.text); // a private session teaches nothing either
     if (lesson && Genesis.teach(this, lesson, "anders")) tools.push("learned: " + lesson.slice(0, 70));
     const recall = mindOn ? await Genesis.recall(this, last.text, b.cid).catch(() => "") : "";
     // pasted links get read
@@ -1127,7 +1131,7 @@ export class Hive extends DurableObject {
       (directive(asked) ? " This message is an instruction: do it. Lead with the result itself, keep explanation to what's needed to use it, and don't end with a question or an offer of more." : "") +
       (b.frames ? " The user attached a video; you are given frames sampled in order (with times), treat them as one clip." : "") +  (b.live ? " The user is talking to you live with their camera or screen on: the attached image is exactly what it shows right now, so refer to what you see naturally." : "") +
       (owner ? "\n\n" + OWNER_MODE + "\n\n" + who + (local ? mp.stable : mind) : "") + (local ? "" : recall +
-      (notes.length ? "\n\nMATERIAL GATHERED FOR THIS ANSWER (cite with [n] where you use it):\n" + notes.join("\n\n").slice(0, deep ? 45000 : 30000) : "")) + aboutMe(b.me, owner) + projectText(b.project) + (b.system ? "\n\n" + (owner ? "OWNER'S" : "THE USER'S OWN") + " INSTRUCTIONS:\n" + String(b.system).slice(0, 4000) : "") + (deep ? RESEARCH_RULE : "") + (local ? "" : "\n\nNow: " + now + ".") + (b.voice ? VOICE_RULE : "") + (local ? "\n\nToday's date: " + now.slice(0, 10) + " (UTC)." : ""); // the time at the end: the long start stays the same from one message to the next
+      (notes.length ? "\n\nMATERIAL GATHERED FOR THIS ANSWER (cite with [n] where you use it):\n" + notes.join("\n\n").slice(0, deep ? 45000 : 30000) : "")) + aboutMe(b.me, owner) + projectText(b.project) + (b.system ? "\n\n" + (owner ? "OWNER'S" : "THE USER'S OWN") + " INSTRUCTIONS:\n" + String(b.system).slice(0, 4000) : "") + (deep ? RESEARCH_RULE : "") + (local ? "" : "\n\nNow: " + now + ".") + (b.voice ? VOICE_RULE : "") + (local ? "\n\nToday's date: " + now.slice(0, 10) + " (UTC)." : "") + "\n\n" + CRISIS_RULE; // the time at the end: the long start stays the same from one message to the next
     const turn = mindOn ? Genesis.startTurn(this, b.cid, b.model, asked + (last.images.length || b.frames ? " [with " + (b.frames ? "a video" : "images") + "]" : "")) : null; // what he said; the reply is added when it's finished
     let text;
     if (b.swarm) { // council: several models draft in parallel, the chosen model weighs them and writes one answer
@@ -1156,7 +1160,7 @@ export class Hive extends DurableObject {
       text = good.length ? await complete(this.env, v, key, model, leadSys, leadMsgs, Math.min(8192, +b.max || 6000)).catch(async (e) => { if (/max_tokens|max tokens|maximum|too large|context length/i.test(String(e.message || e))) return complete(this.env, v, key, model, leadSys, leadMsgs, 3000); throw e; }) : null; // some models cap a reply at 4096
       if (!text) text = await complete(this.env, v, key, model, system + (failed.length ? "\n\nNOTE: the user asked for AutoFaber's council, but none of the " + failed.length + " models called could answer right now (" + failed.map((d) => d.model.split("|").pop().split("/").pop() + ": " + d.error.slice(0, 80)).join("; ") + "). Say so in one sentence, then answer yourself." : ""), msgs, 3000);
       Genesis.finishTurn(this, turn, text, used);
-      this.logReply({ model: used, who: owner ? "owner" : "visitor", kind: "council", ms: Date.now() - t0, chars: (text || "").length, cut: text ? null : "empty" });
+      logReply({ model: used, who: owner ? "owner" : "visitor", kind: "council", ms: Date.now() - t0, chars: (text || "").length, cut: text ? null : "empty" });
       return J({ text: text || "(the model returned nothing)", sources, tools, drafts, ms: Date.now() - t0, model: used, turn: turn || undefined });
     }
     if (b.stream) { // words arrive as they're written: server-sent events meta → delta… → done (or error)
@@ -1166,7 +1170,7 @@ export class Hive extends DurableObject {
       (async () => {
         let got = 0, said = "", tFirst = 0, rescued = false; const tGo = Date.now(), who = owner ? "owner" : "visitor", kind = b.voice ? "voice" : deep ? "research" : "chat";
         const onDelta = (t) => { if (!got) tFirst = Date.now(); got++; said += t; emit("delta", { t }); };
-        const logIt = (m, err) => this.logReply({ model: m, who, kind, ms: Date.now() - t0, prep: tGo - t0, ttft: tFirst ? tFirst - t0 : null, chars: said.length, cut: rescued ? "empty" : meta.cut, err });
+        const logIt = (m, err) => logReply({ model: m, who, kind, ms: Date.now() - t0, prep: tGo - t0, ttft: tFirst ? tFirst - t0 : null, chars: said.length, cut: rescued ? "empty" : meta.cut, err });
         try {
           emit("meta", { sources, tools, model: used, turn: turn || undefined });
           let out; if (b.voice) { meta.first = 25000; meta.effort = "low"; }
@@ -1217,7 +1221,7 @@ export class Hive extends DurableObject {
     if (!text) { const r = await this.rescue(system, msgs, used, owner).catch(() => null); if (r && r.text) { text = r.text; tools.push(model.split("/").pop() + " returned nothing; " + r.by + " answered"); } }
     Genesis.finishTurn(this, turn, text, used);
     if (text) this.note(used, true, Date.now() - t0);
-    this.logReply({ model: used, who: owner ? "owner" : "visitor", kind: b.voice ? "voice" : "whole", ms: Date.now() - t0, chars: (text || "").length, cut: text ? null : "empty" });
+    logReply({ model: used, who: owner ? "owner" : "visitor", kind: b.voice ? "voice" : "whole", ms: Date.now() - t0, chars: (text || "").length, cut: text ? null : "empty" });
     return J({ text: text || (b.voice ? "Sorry, I lost that one. Could you say it again?" : "(the model returned nothing; try again or pick another model)"), sources, tools, ms: Date.now() - t0, model: used, turn: turn || undefined });
   }
   // A model came back empty: the free fast Llama answers instead (or, while the free allowance rests, the owner's best key)
@@ -1246,4 +1250,6 @@ function tidyErr(e, model) {
   if (/overloaded|capacity|unavailable|bad gateway|gateway/i.test(em)) return name + " is overloaded right now. Try again in a moment, or pick another model.";
   return em.replace(/\b(org|organization)[_-][\w-]+/gi, "your account").replace(/https?:\/\/\S+/g, "").replace(/\s+/g, " ").trim().slice(0, 300);
 }
+const CRISIS_SIGNAL = /\b(?:suicid(?:e|al)|self[- ]harm|kill(?:ing)? myself|hurt(?:ing)? myself|harm(?:ing)? myself|end my life|take my own life|want(?:ing)? to die|wish(?:ing)? i (?:was|were) dead|better off dead|don't want to live|do not want to live|not worth living|overdos(?:e|ing)|cut(?:ting)? myself|can't keep myself safe|cannot keep myself safe)\b/i;
+const CRISIS_RULE = "If the user suggests they may hurt themselves or end their life, respond with care and take it seriously. State plainly that you are an AI, not a person or emergency service. Encourage them to call or text 988 (US); they can text HOME to 741741 (Crisis Text Line). If someone is in immediate danger, call 911. Outside the US, direct them to local emergency services or findahelpline.org. Never encourage self-harm or provide methods or instructions. Do not claim you can monitor them, call for them, or stay with them.";
 const VOICE_RULE = "\n\nSPOKEN REPLY (this outranks every formatting habit above): your words will be read aloud to someone talking to you. Answer like a person talking: lead with the answer, usually two to four sentences; go longer only when asked for detail or a rundown, and then still in plain spoken sentences. No Markdown, no lists or headings, no bold, no emoji, no links or [n] source numbers. Say numbers and units the way you'd say them out loud. If the message looks misheard or makes no sense, say so in one short sentence and ask them to repeat it; never answer with nothing. Never offer to fetch or check something later.";
