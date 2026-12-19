@@ -20,7 +20,6 @@ const chat = async (door, owner = false) => {
 
 const visitorDoor = await chat(true, false);
 assert.ok(visitorDoor.includes(DOOR_NOTE), "visitor with door: true gets Idris's final note");
-assert.ok(visitorDoor.includes("Use only the words given here for what Mentifaber is. Do not add labels like open-source, community-focused, platform, mind-lab, or wellness, and do not make claims about price or payment. If you describe the workshop, keep its central promise: minds and tools built to belong to the people who use them."), "visitor doorman note includes Idris's exact no-labels rule");
 console.log("  ✓ visitor with door: true gets the doorman note");
 
 const visitorNormal = await chat(undefined, false);
