@@ -156,7 +156,8 @@
     "href": "weaver.html",
     "name": "Weaver",
     "desc": "A persistent, autonomous entity running locally — one model to think, one to act, and an archive of everything it became. It already knows you're here.",
-    "status": "soon",
+    "status": "private",
+    "statusText": "live, invite only",
     "cat": "AI & Minds",
     "added": "2026-04-20"
   },

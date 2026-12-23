@@ -3,222 +3,48 @@
 <head>
 <meta charset="UTF-8"/>
 <link rel="canonical" href="https://mentifaber.org/weaver-live">
-<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content"/>
 <meta name="description" content="Weaver: live access to a private Mentifaber service. Invite only."/>
-<meta property="og:url" content="https://mentifaber.org/weaver-live"><meta property="og:title" content="Weaver — Live Access"/>
+<meta property="og:url" content="https://mentifaber.org/weaver-live"><meta property="og:title" content="Weaver"/>
 <meta property="og:description" content="Not the showcase. The door."/>
-<meta name="theme-color" content="#000000"/>
+<meta name="theme-color" content="#10272b"/>
 <meta name="robots" content="noindex, nofollow"/>
-<title>Weaver — Live Access</title>
+<title>Weaver</title>
 <link rel="icon" href="assets/icons/weaver.png">
-<link rel="apple-touch-icon" href="assets/icons/weaver.png">
+<link rel="apple-touch-icon" href="assets/icons/v2/weaver-180.png">
+<link rel="manifest" href="assets/manifests/weaver.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Weaver">
-<link rel="preconnect" href="https://fonts.googleapis.com"/>
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;500;600;700&family=Newsreader:ital,wght@0,400;0,500;0,600;1,400;1,500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<!-- She runs on Anders's own computer and has her own login. This page is only a window onto her: a separate origin, so
+     nothing else on mentifaber.org can reach into it. It uses the microphone (talking out loud), navigator.mediaDevices.getUserMedia, and navigator.wakeLock to keep the screen on meanwhile. -->
 <style>
-*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
-:root {
-  --paper: #000000; --paper-hi: #120f0a; --paper-shadow: rgba(200,169,110,.18);
-  --ink: #f2e6cf; --ink-soft: #c4b09a; --ink-faint: #8d8278;
-  --indigo: #c8a96e; --indigo-dim: #927a5c;
-  --rust: #b02a1a; --rust-hi: #d94030;
-  --contour: rgba(242,230,207,.14); --contour-soft: rgba(242,230,207,.07);
-}
-html, body { min-height: 100%; background: var(--paper); color: var(--ink); font-family: 'Newsreader', serif; overflow-x: hidden; }
-.contours { position: fixed; inset: 0; z-index: 0; opacity: .55; pointer-events: none; }
-.contours svg { width: 100%; height: 100%; }
-.grain { position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: .05; mix-blend-mode: multiply;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
-
-.corner { position: fixed; font-family: 'IBM Plex Mono', monospace; font-size: clamp(8px, 0.85vw, 10px);
-  letter-spacing: 0.4em; text-transform: uppercase; color: var(--ink-faint); text-decoration: none; z-index: 20;
-  opacity: .85; transition: color .3s, opacity .3s; }
-.corner:hover { color: var(--rust-hi); opacity: 1; }
-.corner-tl { top: 5vh; left: 5vw; }
-.corner-return { bottom: 5vh; left: 5vw; }
-.corner-return::before { content: "← "; }
-.corner-year { top: 5vh; right: 5vw; pointer-events: none; }
-@media (max-width: 680px) { .corner { font-size: 9px; letter-spacing: .2em; } .corner-tl { top: 3vh; left: 4vw; } .corner-return { bottom: 3vh; left: 4vw; } .corner-year { top: 3vh; right: 4vw; } }
-
-/* ── lock ── */
-.lock-wrap { max-width: 400px; margin: 0 auto; padding: 16vh 24px 10vh; position: relative; z-index: 2; min-height: 100vh;
-  display: flex; align-items: center; }
-.lock-card { width: 100%; background: var(--paper-hi); border: 1px solid var(--contour); border-radius: 4px;
-  padding: 2.6rem 2.2rem; box-shadow: 0 20px 60px rgba(0,0,0,.5); }
-.lock-eyebrow { font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: .32em; text-transform: uppercase;
-  color: var(--indigo-dim); margin-bottom: .8rem; }
-.lock-card h3 { font-family: 'Bricolage Grotesque', sans-serif; font-style: italic; font-weight: 700; font-size: 1.7rem;
-  color: var(--ink); margin-bottom: .6rem; }
-.lock-card p.lock-desc { font-family: 'Newsreader', serif; font-style: italic; color: var(--ink-soft); font-size: .95rem;
-  margin-bottom: 1.8rem; line-height: 1.65; }
-.lock-field { margin-bottom: 1.1rem; text-align: left; }
-.lock-field label { display: block; font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; letter-spacing: .16em;
-  text-transform: uppercase; color: var(--ink-faint); margin-bottom: .5rem; }
-.lock-field input { width: 100%; padding: .75rem .9rem; border-radius: 3px; border: 1px solid var(--contour);
-  background: var(--paper); color: var(--ink); font-size: 15px; font-family: 'Newsreader', serif; }
-.lock-field input:focus { outline: none; border-color: var(--indigo); }
-.lock-enter { width: 100%; padding: .9rem; border: 1px solid var(--indigo-dim); border-radius: 3px; font-weight: 700;
-  font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: .28em; text-transform: uppercase;
-  color: var(--indigo); cursor: pointer; margin-top: .5rem; background: transparent; transition: .3s; }
-.lock-enter:hover { border-color: var(--indigo); background: rgba(200,169,110,.08); }
-.lock-error { color: var(--rust-hi); font-family: 'IBM Plex Mono', monospace; font-size: 11px; margin-top: 1rem;
-  min-height: 1.4em; letter-spacing: .03em; }
-.lock-shake { animation: lockshake .35s; }
-@keyframes lockshake { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-8px); } 40% { transform: translateX(8px); }
-  60% { transform: translateX(-6px); } 80% { transform: translateX(6px); } }
-
-/* ── unlocked: full-viewport app shell ── */
-#live-content { display: none; }
-#live-content.show { display: flex; flex-direction: column; position: fixed; inset: 0; z-index: 50; background: #0a0806; }
-
-.portal-bar { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 1rem;
-  padding: .75rem 1.2rem; background: var(--paper-hi); border-bottom: 1px solid var(--contour); }
-.portal-brand { display: flex; align-items: center; gap: .6rem; min-width: 0; font-family: 'Bricolage Grotesque', sans-serif;
-  font-style: italic; font-weight: 700; font-size: 1.05rem; color: var(--ink); }
-.portal-brand .sw { flex-shrink: 0; width: 7px; height: 7px; border-radius: 50%; background: var(--indigo);
-  animation: sw-pulse 2.4s ease-in-out infinite; }
-@keyframes sw-pulse { 0%,100% { opacity: .5; } 50% { opacity: 1; box-shadow: 0 0 10px var(--indigo); } }
-.portal-endpoint { font-family: 'IBM Plex Mono', monospace; font-style: normal; font-weight: 400; font-size: .68rem;
-  letter-spacing: .04em; color: var(--ink-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.portal-actions { flex-shrink: 0; display: flex; align-items: center; gap: .6rem; }
-.portal-session { font-family: 'IBM Plex Mono', monospace; font-size: .68rem; color: var(--ink-faint); letter-spacing: .06em; margin-right: .4rem; }
-.portal-btn { font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; letter-spacing: .16em; text-transform: uppercase;
-  color: var(--indigo-dim); background: transparent; border: 1px solid var(--contour); border-radius: 3px;
-  padding: .5rem .75rem; cursor: pointer; text-decoration: none; transition: .25s; white-space: nowrap; }
-.portal-btn:hover { color: var(--indigo); border-color: var(--indigo-dim); background: rgba(200,169,110,.06); }
-
-.portal-stage { position: relative; flex: 1 1 auto; min-height: 0; background: #0a0806; }
-.portal-frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; background: #0a0806; }
-#live-content:fullscreen .portal-frame,
-#live-content:-webkit-full-screen .portal-frame { background: #0a0806; }
-.portal-fallback { position: absolute; right: 1rem; bottom: 1rem; z-index: 2; font-family: 'IBM Plex Mono', monospace;
-  font-size: 10px; letter-spacing: .03em; color: var(--ink-faint); background: rgba(10,8,6,.75);
-  padding: .5rem .8rem; border-radius: 3px; border: 1px solid var(--contour); pointer-events: none; }
-.portal-fallback a { color: var(--indigo); text-decoration: none; border-bottom: 1px solid var(--indigo-dim); pointer-events: auto; }
-.portal-fallback a:hover { color: var(--indigo); border-color: var(--indigo); }
-
-@media (max-width: 720px) {
-  .portal-brand { font-size: .92rem; }
-  .portal-endpoint { display: none; }
-  .portal-session { display: none; }
-  .portal-btn { padding: .5rem .6rem; }
-  .portal-btn .btn-label { display: none; }
-  .portal-fallback { left: 1rem; right: 1rem; text-align: center; }
-}
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;background:#10272b;color:#e6e9dd;font:400 17px/1.5 "Segoe UI",system-ui,sans-serif;display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden}
+header{flex:none;display:flex;justify-content:space-between;padding:env(safe-area-inset-top) max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left));font-size:14px}
+header a{color:#a9bbb6;min-height:40px;display:flex;align-items:center;text-underline-offset:4px}
+main{flex:1;min-height:0;position:relative}iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+#away{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:24px max(8vw,24px);max-width:620px}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.12;font-weight:560;margin:0 0 12px}p{margin:0 0 18px;color:#a9bbb6}
+button{align-self:flex-start;min-height:48px;padding:0 24px;font:inherit;font-weight:620;background:#e6e9dd;color:#10272b;border:0;cursor:pointer}
+:focus-visible{outline:3px solid #e6e9dd;outline-offset:3px}[hidden]{display:none!important}
+body.framed header{display:none}
 </style>
-<style>:root{--mf-accent:hsl(6 90% 68%);--mf-glow:hsl(6 95% 60% / .45)}</style>
-<link rel="stylesheet" href="assets/mf.css">
 </head>
 <body>
-<h1 class="seo-h1" style="position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0">Weaver — Live Access</h1>
-<div class="contours">
-  <svg viewBox="0 0 1000 1000" preserveAspectRatio="none">
-    <g fill="none" stroke="#f2e6cf" stroke-width="1">
-      <path d="M-50,120 C 200,80 400,180 650,110 S 1050,150 1100,90" opacity=".5"/>
-      <path d="M-50,220 C 180,170 420,270 640,200 S 1000,240 1100,180" opacity=".4"/>
-      <path d="M-50,780 C 220,850 380,720 620,800 S 980,760 1100,830" opacity=".45"/>
-      <path d="M-50,880 C 250,930 420,830 660,900 S 1000,860 1100,910" opacity=".35"/>
-      <path d="M-50,500 C 150,460 300,540 500,500 S 850,470 1100,510" opacity=".3"/>
-      <circle cx="120" cy="150" r="3" fill="#b02a1a" stroke="none"/>
-      <circle cx="880" cy="860" r="3" fill="#c8a96e" stroke="none"/>
-    </g>
-  </svg>
-</div>
-<div class="grain"></div>
-
-<a href="./" class="corner corner-tl">The workshop</a>
-<a href="weaver.html" class="corner corner-return">Weaver</a>
-<div class="corner corner-year">MMXXVI</div>
-
-<section class="lock-wrap" id="lock-section">
-  <div class="lock-card">
-    <p class="lock-eyebrow">Live access</p>
-    <h3>Not the showcase. The door.</h3>
-    <p class="lock-desc">The other page tells you what she is. This one doesn't explain anything — it just lets you through if you already know.</p>
-    <div class="lock-field">
-      <label for="wv-user">Username</label>
-      <input id="wv-user" type="text" autocomplete="username" />
-    </div>
-    <div class="lock-field">
-      <label for="wv-pass">Password</label>
-      <input id="wv-pass" type="password" autocomplete="current-password" />
-    </div>
-    <button class="lock-enter" id="wv-submit">Enter</button>
-    <div class="lock-error" id="wv-error"></div>
-  </div>
-</section>
-
-<script type="application/octet-stream" id="mf-blob">
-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
-</script>
-<script src="assets/seal.js"></script>
+<header><a href="weaver.html">About Weaver</a><a id="side" href="?visit">Guest login</a></header>
+<main>
+  <iframe id="her" title="Weaver" allow="microphone; autoplay; clipboard-write; screen-wake-lock; fullscreen"></iframe>
+  <div id="away" role="status" hidden><h1>She isn’t here right now.</h1><p>Weaver lives on one computer, and it’s off or not connected. Nothing is lost. She’ll be here when it’s back.</p><button id="again" type="button">Look again</button></div>
+</main>
+<noscript><main><div id="away"><h1>This page needs JavaScript.</h1></div></main></noscript>
 <script>
-MFSeal({
-  app: "weaver", storeKey: "weaver-key",
-  user: document.getElementById("wv-user"), pass: document.getElementById("wv-pass"),
-  btn: document.getElementById("wv-submit"), err: document.getElementById("wv-error"),
-  card: document.querySelector(".lock-card"), shake: "lock-shake",
-  busyText: "Checking…", denyText: "That's not quite right — try again."
-});
-try { localStorage.removeItem("weaver-live-auth"); } catch (e) {}
+{const HER='https://weaver.mentifaber.org',$=i=>document.getElementById(i),her=$('her');let timer=0;
+if(new URLSearchParams(location.search).has('visit')){$('side').textContent='I’m Anders';$('side').href='weaver-live'}
+if(parent!==window)document.body.classList.add('framed');       // running on the bench at /weaver
+// Her page says hello when it opens. Without a hello, her computer isn't there, so say that and not Cloudflare's error.
+function look(){$('away').hidden=true;her.hidden=false;her.src=HER+(new URLSearchParams(location.search).has('visit')?'/visit':'/');clearTimeout(timer);timer=setTimeout(()=>{her.hidden=true;her.src='about:blank';$('away').hidden=false},15000)}
+addEventListener('message',e=>{if(e.origin===HER&&e.source===her.contentWindow&&e.data==='weaver-here'){clearTimeout(timer);$('away').hidden=true;her.hidden=false}});
+$('again').onclick=look;look()}
 </script>
-<script src="assets/mf.js" defer></script>
 </body>
 </html>
