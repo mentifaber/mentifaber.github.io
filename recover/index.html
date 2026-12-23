@@ -27,7 +27,7 @@ if (Date.now() >= Date.UTC(2027, 0, 31)) {
   throw new Error("retired");
 }
 // The locked content is public (it's in the repository); only the key on this device opens it.
-const APPS = [["vigil", "vigil-app.html"], ["flutterbloom", "flutterbloom.html"], ["muse", "muse-live.html"], ["weaver", "weaver-live.html"],
+const APPS = [["vigil", "vigil-app.html"], ["flutterbloom", "flutterbloom.html"], ["muse", "muse-live.html"],
   ["graveyard", "graveyard-app.html"], ["angels", "angels.html"], ["sideways", "sideways-app.html"], ["rootcause", "rootcause-app.html"]];
 const SRC = "https://raw.githubusercontent.com/mentifaber/mentifaber.github.io/main/";
 const unb64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));

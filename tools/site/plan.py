@@ -299,7 +299,8 @@ def page(i):
         S("Inscription", f'<p class="closing gold-text">{c.get("closing", "")}</p>') if c.get("closing") else "",
         S("The same room", f'<ul class="benches adj">{"".join(bench(x) for x in near)}</ul>') if near else "",
     ])
-    if app and a["status"] in NOT_READY: acts = f'<button class="key pri big" data-power>Preview</button><a class="key big" href="{esc(app)}">Full screen</a><span class="key big soon" title="Not an app you can install yet">Coming soon</span>'
+    if i == "weaver": acts = f'<button class="key pri big" data-power>Power on</button><a class="key big" href="{esc(app)}">Full screen</a><a class="key big" href="{esc(app)}?visit" title="For the people she knows, each with a login of their own">Guest login</a>'  # private, and really there
+    elif app and a["status"] in NOT_READY: acts = f'<button class="key pri big" data-power>Preview</button><a class="key big" href="{esc(app)}">Full screen</a><span class="key big soon" title="Not an app you can install yet">Coming soon</span>'
     elif app and a["status"] in NATIVE: acts = f'<button class="key pri big" data-power>Try the demo</button><a class="key big" href="{esc(app)}">Full screen</a><a class="key big" href="store#app/{esc(a.get("android", ""))}" title="The real remote, from Foundry">{DOWN}Get it for Android</a>'
     elif app: acts = f'<button class="key pri big" data-power>Power on</button><a class="key big" href="{esc(app)}">Full screen</a><button class="key big" data-install hidden>{DOWN}Install</button>'
     elif op and op != a.get("href"): acts = f'<a class="key pri big" href="{esc(op)}">Open</a>'

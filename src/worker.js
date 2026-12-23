@@ -51,7 +51,6 @@ const VERIFIERS = {
   vigil: "1f25049152dd71b6e4692831cb49fd82869940792ec2eeb9664ca3d74fd203c7",
   flutterbloom: "dfb479241628871f6497ff096744a383914cc98dcd77a32da7d16ce93ef83a34",
   muse: "25aab5186cfb6f715f525667e8b7b8ce3ad24d05b4aaf04a2d9782902525aa76",
-  weaver: "b59d2ac35c4c4373c1e92188fe5bbef03cc3aaa23b90a426bf1a5f47ba884bad",
   graveyard: "261dec3b6c58bab0bc42a27857a907b61aba255be34f4ec43d314362dbb41fc1",
   tether: "083bdeee6fba0f331bee005687d827c06a45ea7d37e9d6b27b32a28db7b3bfcb",
   angels: "fb454be6d1bb3a7c209276f3bc1e37ae2f2f5f6d2fc820510e54b301b63433b8",
@@ -63,7 +62,7 @@ const VERIFIERS = {
     adrianna: "2d9ea0c1375a9447704e64a88c06b977f9aa73c4dcb2b487a3b2555abbe16eac",
   },
 };
-const PAGES = { "/vigil-app": "vigil", "/flutterbloom": "flutterbloom", "/muse-live": "muse", "/weaver-live": "weaver", "/graveyard-app": "graveyard", "/rootcause-app": "rootcause", "/sideways-app": "sideways", "/angels": "angels" };
+const PAGES = { "/vigil-app": "vigil", "/flutterbloom": "flutterbloom", "/muse-live": "muse", "/graveyard-app": "graveyard", "/rootcause-app": "rootcause", "/sideways-app": "sideways", "/angels": "angels" };
 const SAVES = new Set(["flutterbloom"]);
 // Apps with extra accounts beside the main login (e.g. a developer account with its own garden).
 // Each extra account has a login verifier and the page key wrapped under its own login.
