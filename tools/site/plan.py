@@ -40,7 +40,7 @@ def href(a): op, ab = links(a); return ab or op or "./"
 def glyph(a): return f'<svg class="g" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="bevel" aria-hidden="true">{a["glyph"]}</svg>'
 def short(a): return a["desc"].split(" — ")[0].split(". ")[0]
 def index_json():
-    return json.dumps([{"n": a["name"], "d": a["desc"], "h": href(a), "p": pno(a), "s": STATUS.get(a["status"], a["status"]), "r": NAMES[a["cat"]][0]} for a in ORDER], ensure_ascii=False)
+    return json.dumps([{"n": a["name"], "d": a["desc"], "h": href(a), "p": pno(a), "s": a.get("statusText") or STATUS.get(a["status"], a["status"]), "r": NAMES[a["cat"]][0]} for a in ORDER], ensure_ascii=False)
 
 
 def head(title, desc, a=None, og=None, icon=None):  # icon: a site page that has its own art (tools/site/icons) instead of the Mentifaber mark
@@ -89,14 +89,14 @@ def since(a):
 
 
 def bench(a, here=False):
-    st = STATUS.get(a["status"], a["status"]); inst = installable(a)
+    st = a.get("statusText") or STATUS.get(a["status"], a["status"]); inst = installable(a)
     return (f'<li><a class="bench{" feat" if a["id"] in FEAT else ""}{" here" if here else ""}" href="{esc(href(a))}" style="--h:{a["hue"]}" data-pn="{pno(a)}" data-st="{esc(st)}" data-desc="{esc(a["desc"])}" data-room="{esc(NAMES[a["cat"]][0])}"'
             f' data-k="{kind(a)}"{" data-inst" if inst else ""} data-since="{since(a)}">'
             f'{glyph(a)}<b>{esc(a["name"])}</b><i class="lamp {LAMP.get(a["status"], "")}" title="{esc(st)}"></i><small>{esc(short(a))}</small><span class="sr">, {esc(st)}{", installs as an app" if inst else ""}</span></a></li>')
 
 
 def pick(i, why):  # a "Start here" card: what it is in a sentence, its status, and a key that opens the running thing
-    a = A[i]; op, ab = links(a); st = STATUS.get(a["status"], a["status"])
+    a = A[i]; op, ab = links(a); st = a.get("statusText") or STATUS.get(a["status"], a["status"])
     sheet = f'<a class="key" href="{esc(ab)}" aria-label="{esc(a["name"])}: the datasheet">Datasheet</a>' if ab and op else ""
     return (f'<li class="pick" style="--h:{a["hue"]}"><div class="pick-h">{glyph(a)}<h3>{esc(a["name"])}</h3><span class="tag {LAMP.get(a["status"], "")}">{esc(st)}</span></div>'
             f'<p>{esc(why)}</p><div class="pick-go"><a class="key pri" href="{esc(op or ab)}" aria-label="Open {esc(a["name"])}">Open it</a>{sheet}</div></li>')
@@ -271,7 +271,7 @@ def page(i):
     og = "https://mentifaber.org/" + (shot.replace(".webp", ".png") if shot else "assets/previews/home.png")
     stack = []; [stack.append(s) for x in c.get("cards", []) for s in x.get("stack", []) if s not in stack]
     caps = c.get("caps", [])
-    rows = [("Part no.", pno(a)), ("Room", f'<a href="./#{a["cat"]}">{ROOMNO[a["cat"]]:02d} · {esc(n)}</a>'), ("Status", esc(STATUS.get(a["status"], a["status"]))),
+    rows = [("Part no.", pno(a)), ("Room", f'<a href="./#{a["cat"]}">{ROOMNO[a["cat"]]:02d} · {esc(n)}</a>'), ("Status", esc(a.get("statusText") or STATUS.get(a["status"], a["status"]))),
             ("Does", esc(" · ".join(caps))) if caps else None, ("Runs as", esc(c.get("launchSub", ""))) if c.get("launchSub") else None,
             ("Made with", esc(" · ".join(stack[:8]))) if stack else None,
             ("Data", esc(c["data"])) if c.get("data") else None]
@@ -318,7 +318,7 @@ def page(i):
   <aside class="spec"><div class="stick">
     <span class="pno">{pno(a)} · {esc(n)}</span>
     <h1 style="--vt:bench-name;--len:{max(len(w) for w in a["name"].split())}">{esc(a["name"])}</h1>
-    <span class="tag {st}">{esc(STATUS.get(a["status"], a["status"]))}</span>
+    <span class="tag {st}">{esc(a.get("statusText") or STATUS.get(a["status"], a["status"]))}</span>
     {f'<p class="say1">{esc(c["plain"])}</p>' if c.get("plain") else ""}<p class="tagline">{c.get("tagline", "")}</p>
     <div class="acts">{acts}</div>
     <table class="specs">{specs}</table>
