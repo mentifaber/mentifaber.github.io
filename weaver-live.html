@@ -43,7 +43,12 @@ if(new URLSearchParams(location.search).has('visit')){$('side').textContent='Iâ€
 if(parent!==window)document.body.classList.add('framed');       // running on the bench at /weaver
 // Her page says hello when it opens. Without a hello, her computer isn't there, so say that and not Cloudflare's error.
 function look(){$('away').hidden=true;her.hidden=false;her.src=HER+(new URLSearchParams(location.search).has('visit')?'/visit':'/');clearTimeout(timer);timer=setTimeout(()=>{her.hidden=true;her.src='about:blank';$('away').hidden=false},15000)}
-addEventListener('message',e=>{if(e.origin===HER&&e.source===her.contentWindow&&e.data==='weaver-here'){clearTimeout(timer);$('away').hidden=true;her.hidden=false}});
+let answers=false,heard=0;
+addEventListener('message',e=>{if(e.origin===HER&&e.source===her.contentWindow&&e.data==='weaver-here'){clearTimeout(timer);$('away').hidden=true;her.hidden=false;if(heard++)answers=true;else ask()}});
+// A phone short of memory closes the frame of a tab in the background and leaves a grey panel. On coming back, ask whether she is still there. If not, open her again.
+const ask=()=>{try{her.contentWindow.postMessage('weaver?',HER)}catch{}};
+function still(){if(document.hidden||her.hidden||!answers)return;const n=heard;ask();setTimeout(ask,2000);setTimeout(()=>{if(heard===n&&!document.hidden){heard=0;answers=false;look()}},4500)}
+addEventListener('visibilitychange',still);addEventListener('pageshow',e=>{if(e.persisted)still()});
 $('again').onclick=look;look()}
 </script>
 </body>
