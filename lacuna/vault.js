@@ -130,7 +130,7 @@
   // the cut itself: LACUNA in a heavy serif, positioned where the page's title sits
   function cutCanvas(w, h) {
     const c = document.createElement("canvas"); c.width = w; c.height = h; const x = c.getContext("2d");
-    const el = document.getElementById("title"); const r = el.getBoundingClientRect();
+    const el = document.getElementById("title"); if (!el) return c; const r = el.getBoundingClientRect();
     const size = r.height * 0.92 * DPR; x.fillStyle = "#fff"; x.textBaseline = "alphabetic"; x.textAlign = "center";
     x.font = `700 ${size}px ${getComputedStyle(el).fontFamily}`;
     const cx = (r.left + r.width / 2) * DPR, base = (r.top + r.height * 0.84) * DPR;
@@ -191,7 +191,7 @@
     if (sweep) sweep(now);
     else if (light.held) { const k = reduce ? 1 : 1 - Math.pow(0.0012, Math.min(0.05, (now - last) / 1000)); const nx = light.x + (light.tx - light.x) * k, ny = light.y + (light.ty - light.y) * k;
       if (Math.abs(nx - light.x) + Math.abs(ny - light.y) > 0.2) { light.x = nx; light.y = ny; dirty = true; } }
-    last = now; if (dirty) draw();
+    last = now; if (dirty) { draw(); if (window.LacunaLight) window.LacunaLight.set(light.x, light.y, light.glow); }
     if (window.__lacunaFrames) window.__lacunaFrames.push(now);
   }
   document.addEventListener("visibilitychange", () => { if (document.hidden) { cancelAnimationFrame(raf); raf = 0; } else if (!raf) raf = requestAnimationFrame(frame); });

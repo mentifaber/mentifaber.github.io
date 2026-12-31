@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#070707">
+<title>Lacuna · material lab</title>
+<link rel="stylesheet" href="paper.css">
+<style>
+@font-face { font-family: "Literata"; src: url("../assets/fonts/Literata-var.woff2") format("woff2"); font-weight: 200 900; font-display: block; }
+@font-face { font-family: "Martian Mono"; src: url("../assets/fonts/MartianMono-var.woff2") format("woff2"); font-weight: 100 800; font-display: swap; }
+html, body { margin: 0; background: #0b0b0a; color: #e9e1cf; }
+body { font: 16px/1.5 "Literata", Georgia, serif; overflow-x: hidden; }
+#rock { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0; }
+main { position: relative; z-index: 1; max-width: 1180px; margin: 0 auto; padding: 22px 16px 60px; }
+.mast { display: flex; justify-content: space-between; font: 500 10.5px/1 "Martian Mono", monospace; letter-spacing: .22em; text-transform: uppercase; color: #6f685d; }
+.mast a { color: inherit; }
+h1 { margin: 34px 0 6px; font: 400 clamp(26px, 4vw, 40px)/1.1 "Literata", Georgia, serif; letter-spacing: .04em; }
+.lede { margin: 0 0 34px; max-width: 640px; color: #a9a091; }
+.bench { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 56px 44px; align-items: start; }
+.spec > h2 { margin: 0 0 14px; font: 500 10.5px/1.4 "Martian Mono", monospace; letter-spacing: .2em; text-transform: uppercase; color: #8f8676; }
+.spec p.note { margin: 14px 0 0; font: 400 12px/1.5 "Martian Mono", monospace; color: #6f685d; }
+.sheet h3 { margin: 0 0 12px; font: 700 13px/1.3 "Courier Prime", "Courier New", monospace; letter-spacing: .14em; text-transform: uppercase; }
+.sheet p { margin: 0 0 10px; }
+.plates { display: grid; gap: 18px; }
+.plate { padding: 16px 22px; }
+.plate b { display: block; font: 600 11px/1 "Martian Mono", monospace; letter-spacing: .22em; text-transform: uppercase; }
+.plate small { display: block; margin-top: 6px; font: 400 12px/1.4 "Martian Mono", monospace; opacity: .8; }
+.engraved { color: #1a1105; text-shadow: 0 1px 0 rgba(255,240,205,.45), 0 -1px 0 rgba(0,0,0,.25); }
+.plate:not(.is-brass) .engraved { color: #0d0f11; text-shadow: 0 1px 0 rgba(255,255,255,.35), 0 -1px 0 rgba(0,0,0,.3); }
+</style>
+</head>
+<body>
+<canvas id="rock" aria-hidden="true"></canvas>
+<main>
+  <div class="mast"><span>Mentifaber · Lacuna · material lab</span><a href="./">Back to the bench</a></div>
+  <h1>The vault’s materials</h1>
+  <p class="lede">Every surface Lacuna is built from, under the same examination light as the stone. Move your finger or cursor to move the light. Each specimen describes its own material; none is a record.</p>
+  <div class="bench">
+    <section class="spec">
+      <h2>Specimen 01 · record stock, burnt</h2>
+      <article class="sheet" data-seed="spec-01-record" data-burnt="1" data-marks="pin staple" data-tilt="2.2">
+        <i class="tone" aria-hidden="true"></i>
+        <h3 class="typed">Specimen 01: record stock</h3>
+        <p class="typed">Scanned paper, pressed to aged ivory. Creases and fibres come from the scan’s own surface, so the examination light catches them from its real direction.</p>
+        <p class="typed">The burnt margin is drawn for this sheet alone: a char band, an ember line in places, ash flakes. No other sheet burns the same way.</p>
+        <p class="hand">Pinned, stapled, kept.</p>
+      </article>
+      <p class="note">Paper: ambientCG Paper003 and Paper002 (CC0).</p>
+    </section>
+    <section class="spec">
+      <h2>Specimen 02 · manila folder</h2>
+      <div class="folder" data-seed="spec-02-folder">
+        <div class="face back"></div>
+        <div class="inside">
+          <div class="leaf" style="--dx: 2%; --dy: -6%; --dr: -1.2deg"></div>
+          <div class="leaf" style="--dx: -1%; --dy: -12%; --dr: .8deg"></div>
+          <div class="leaf" style="--dx: 4%; --dy: -3%; --dr: 2deg"></div>
+        </div>
+        <div class="face tabface"></div>
+        <span class="tab-label">Specimen 02</span>
+        <div class="face front"></div>
+        <div class="holder"><span>Folder stock</span></div>
+        <i class="sheen" aria-hidden="true"></i>
+      </div>
+      <p class="note">Folder stock: ambientCG Paper006 (CC0), lifted to manila; three leaves sit inside.</p>
+    </section>
+    <section class="spec">
+      <h2>Specimen 03 · steel and brass</h2>
+      <div class="plates">
+        <div class="plate" data-seed="spec-03-steel"><i class="rivet" style="left:8px;top:8px"></i><i class="rivet" style="right:8px;top:8px"></i><i class="rivet" style="left:8px;bottom:8px"></i><i class="rivet" style="right:8px;bottom:8px"></i>
+          <b class="engraved">Steel · drawer front</b><small class="engraved">Scratched plate, machined and worn</small></div>
+        <div class="plate is-brass" data-seed="spec-03-brass"><i class="rivet" style="left:8px;top:8px"></i><i class="rivet" style="right:8px;top:8px"></i><i class="rivet" style="left:8px;bottom:8px"></i><i class="rivet" style="right:8px;bottom:8px"></i>
+          <b class="engraved">Brass · label frame</b><small class="engraved">Same plate, in brass</small></div>
+      </div>
+      <p class="note">Metal: ambientCG Metal038 (CC0).</p>
+    </section>
+    <section class="spec">
+      <h2>Specimen 04 · record stock, taped</h2>
+      <article class="sheet" data-seed="spec-04-taped" data-burnt=".45" data-marks="tape pin" data-tilt="-1.4">
+        <i class="tone" aria-hidden="true"></i>
+        <h3 class="typed">Specimen 04: a second sheet</h3>
+        <p class="typed">The same stock, a lighter burn, held with yellowed tape. Its grain, tilt and burn differ from Specimen 01 because each sheet is drawn from its own seed.</p>
+      </article>
+    </section>
+  </div>
+</main>
+<script src="paper.js"></script>
+<script src="vault.js" defer></script>
+</body>
+</html>
