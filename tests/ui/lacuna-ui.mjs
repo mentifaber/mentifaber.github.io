@@ -105,7 +105,9 @@ ok("sound: off by default, no audio until the switch; four modelled sounds, audi
   const a1 = await ctx.newPage(); a1.on("pageerror", (e) => errs.push(e.message));
   await a1.goto("http://localhost:8099/lacuna/"); await a1.waitForFunction(() => /lit|no-gl/.test(document.documentElement.className));
   await a1.fill("#claim", "The harbour board approved dredging in 1960."); await a1.keyboard.press("Enter");
-  await a1.waitForSelector("#slip [data-ask]"); await a1.click("#slip [data-ask]");
+  await a1.waitForSelector("#slip [data-ask]");
+  assert.equal((await a1.textContent("#slip .disclose")).trim(), "Your claim waits in a queue on this site for the crawler on Anders’s machine, and is deleted after 30 days. Sending sets one cookie, only to count today’s asks.", "the disclosure sits under the button, before anything is sent");
+  await a1.click("#slip [data-ask]");
   await a1.waitForFunction(() => /intake isn’t connected yet/.test(document.querySelector("#slip").textContent));
   assert.equal(await a1.evaluate(() => localStorage.getItem("lacuna-asked")), null, "nothing is kept when nothing was sent");
   await a1.close();

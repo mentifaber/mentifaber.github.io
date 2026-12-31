@@ -160,7 +160,7 @@
     function offer(q) {
       const mine = list().find((t) => t.claim.trim().toLowerCase() === q.trim().toLowerCase());
       if (mine) return status(mine);
-      say(`<button class="paper-btn" data-ask>Send it to the crawler</button><p class="typed small">It searches public archives only, never people, and never an address you give it. An answer can take hours; this page checks back on its own.</p>`);
+      say(`<button class="paper-btn" data-ask>Send it to the crawler</button><p class="typed small">It searches public archives only, never people, and never an address you give it. An answer can take hours; this page checks back on its own.</p><p class="typed small disclose">Your claim waits in a queue on this site for the crawler on Anders’s machine, and is deleted after 30 days. Sending sets one cookie, only to count today’s asks.</p>`);
       $("[data-ask]", slip).onclick = () => send(q);
     }
     async function send(q) {
