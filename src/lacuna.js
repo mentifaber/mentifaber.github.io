@@ -92,6 +92,7 @@ function engineConfigured(env) {
 async function engineOK(req, env) {
   const token = typeof env.LACUNA_ENGINE_TOKEN === "string" ? env.LACUNA_ENGINE_TOKEN : "";
   const fingerprint = typeof env.LACUNA_ENGINE_TOKEN_SHA256 === "string" ? env.LACUNA_ENGINE_TOKEN_SHA256 : "";
+  if (!engineConfigured(env)) return false;
   const got = req.headers.get("authorization") || "";
   if (!got.startsWith("Bearer ")) return false;
   const bearer = got.slice(7);
