@@ -85,13 +85,22 @@ async function rate(st, req) {
   await st.kvPut(siteKey, site + 1); await st.kvPut(userKey, user + 1);
   return { ok: true, cookie: m ? null : "mf_lacuna=" + asker + "; Path=/; Max-Age=2592000; Secure; SameSite=Lax" };
 }
+function engineConfigured(env) {
+  return (typeof env.LACUNA_ENGINE_TOKEN === "string" && env.LACUNA_ENGINE_TOKEN.length > 0) ||
+    (typeof env.LACUNA_ENGINE_TOKEN_SHA256 === "string" && env.LACUNA_ENGINE_TOKEN_SHA256.length > 0);
+}
 async function engineOK(req, env) {
   const token = typeof env.LACUNA_ENGINE_TOKEN === "string" ? env.LACUNA_ENGINE_TOKEN : "";
+  const fingerprint = typeof env.LACUNA_ENGINE_TOKEN_SHA256 === "string" ? env.LACUNA_ENGINE_TOKEN_SHA256 : "";
+  if (!engineConfigured(env)) return false;
   const got = req.headers.get("authorization") || "";
-  if (!token || !got.startsWith("Bearer ")) return false;
-  const [a, b] = await Promise.all([digest(token), digest(got.slice(7))]);
+  if (!got.startsWith("Bearer ")) return false;
+  const bearer = got.slice(7);
+  const expected = fingerprint ? fingerprint : await digest(token);
+  if (!/^[a-f0-9]{64}$/.test(expected)) return false;
+  const actual = await digest(bearer);
   let diff = 0;
-  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  for (let i = 0; i < 64; i++) diff |= expected.charCodeAt(i) ^ actual.charCodeAt(i);
   return diff === 0;
 }
 async function ticketState(st, id) {
@@ -138,7 +147,7 @@ export async function lacuna(req, env, json, store) {
     return out ? reply(out) : reply({ state: "failed", note: "Ticket not found or expired." }, 404);
   }
   if (p === "/api/lacuna/queue" && req.method === "GET") {
-    if (!env.LACUNA_ENGINE_TOKEN) return reply({ note: "Engine access is not configured." }, 503);
+    if (!engineConfigured(env)) return reply({ note: "Engine access is not configured." }, 503);
     if (!(await engineOK(req, env))) return reply({ note: "Unauthorized." }, 401);
     const limit = Math.max(1, Math.min(5, Number.parseInt(u.searchParams.get("limit") || "5", 10) || 5));
     const rows = (await st.kvList("lacuna:t:")).filter(([, v]) => v && (v.state === "queued" || (v.state === "searching" && Date.now() - (v.handed || v.created) >= REQUEUE))).sort((a, b) => a[1].created - b[1].created);
@@ -155,7 +164,7 @@ export async function lacuna(req, env, json, store) {
   }
   m = p.match(/^\/api\/lacuna\/queue\/([a-f0-9]{32})$/);
   if (m && req.method === "POST") {
-    if (!env.LACUNA_ENGINE_TOKEN) return reply({ note: "Engine access is not configured." }, 503);
+    if (!engineConfigured(env)) return reply({ note: "Engine access is not configured." }, 503);
     if (!(await engineOK(req, env))) return reply({ note: "Unauthorized." }, 401);
     const b = await readBody(req, MAX_RESULT + 16384);
     if (!b || typeof b !== "object" || Array.isArray(b)) return reply({ note: "Send a valid JSON result." }, 400);
