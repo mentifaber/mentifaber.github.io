@@ -42,7 +42,7 @@ async function expire(st) {
   if (!lock.ok) return;
   const cutoff = now - RETENTION;
   // Read only day indexes, never ticket records or result payloads. At most 32 tiny index keys per hourly sweep.
-  for (let d = Math.floor(cutoff / DAY) * DAY, end = Math.floor(now / DAY) * DAY; d <= end; d += DAY) {
+  for (let d = Math.floor(cutoff / DAY) * DAY - DAY, end = Math.floor(now / DAY) * DAY; d <= end; d += DAY) {
     const bucketKey = "lacuna:d:" + day(d), bucket = await st.kvGet(bucketKey);
     if (!bucket || !Array.isArray(bucket.ids)) continue;
     const keep = [];
