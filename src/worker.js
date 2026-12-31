@@ -26,6 +26,7 @@ import { checkin, sweep as checkinSweep } from "./checkin.js"; // Quiet Check-in
 import { store as storeRoutes } from "./store.js"; // the Mentifaber Store: its catalog and APK links
 import { mood as pilotfishMood } from "./mood.js";
 import { usageCount } from "./count.js";
+import { lacuna } from "./lacuna.js";
 import ASSETLINKS from "../.well-known/assetlinks.json"; // vouches for the Android apps (android/), so AutoFaber opens full screen and store links open the Store
 // mentifaber.org Worker: serves the static site (the ASSETS binding) and adds
 //   - server-checked logins for the sealed pages: the encrypted page body is
@@ -568,6 +569,7 @@ const worker = {
     if (path === "/.well-known/assetlinks.json") return new Response(JSON.stringify(ASSETLINKS), { headers: { "content-type": "application/json", "cache-control": "public, max-age=3600", "access-control-allow-origin": "*" } });
     if (path.startsWith("/api/")) {
       const [, , route, app, sub] = path.split("/");
+      if (route === "lacuna") return lacuna(req, env, json, store);
       if (route === "count") return usageCount(req, env, ctx, { session, store, json });
       if (route === "media") return media(req, env, ctx, json, async () => !!(await session(req, env, "vigil"))); // MentiPlayer's gateway to open media sources (src/media.js)
       if (route === "vigil") return vigil(req, env, ctx, !!(await session(req, env, "vigil")), json); // Vigil's relay for feeds a browser can't read directly (src/vigil.js)
