@@ -100,6 +100,12 @@ class Politeness(unittest.TestCase):
         config.var("STOP").write_text("now")
         with self.assertRaises(Refused) as e: self.fetcher().fetch(self.url("/rec.pdf"), self.src)
         self.assertIn("kill switch", str(e.exception))
+    def test_the_stop_line_on_the_crawler_page_works(self):
+        from lacuna_engine.acquire import Refused
+        _H.routes["/robots.txt"] = (200, "text/plain", b"User-agent: MentifaberRecords\nDisallow: /\n", {})
+        with self.assertRaises(Refused): self.fetcher().fetch(self.url("/rec.pdf"), self.src)
+        page = open(os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(HERE))), "crawler", "index.html")).read()
+        self.assertIn("User-agent: MentifaberRecords", page)
     def test_robots_redirect_to_homepage_means_no_rules(self):
         _H.routes["/robots.txt"] = (302, "text/html", b"moved", {"Location": "/index.php"})
         sha, _ = self.fetcher().fetch(self.url("/private/x.pdf"), self.src); self.assertTrue(sha)

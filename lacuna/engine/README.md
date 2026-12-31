@@ -21,7 +21,7 @@ page images of the public records it cites, and only after the audit gate passes
 
 - **Robots.** robots.txt is obeyed. A missing one means no rules. An unreadable one means the crawler stays out.
 - **Rate.** One request every 2–5 s per host, one at a time. A longer `Crawl-delay` wins. On 429/503 the crawler slows down, then stops and halts that host.
-- **User-agent.** `LacunaEngine/0.1 (public-records research crawler; +https://mentifaber.org/)`. Set `LACUNA_UA` to point at a dedicated contact page.
+- **User-agent.** `MentifaberRecords/0.1 (public-records research crawler; +https://mentifaber.org/crawler/)`. The public page explains the crawler without naming the vault, and says how to stop it.
 - **Cache first.** The vault comes first (no address is fetched twice), then a Wayback capture, then the source itself. Bulk/API sources are never page-crawled.
 - **Only listed hosts.** Only hosts named in `sources.json` are contacted. There are no logins, cookies, forms or scripts.
 - **Kill switches.** `stop` / `resume` is global. `halt HOST|SOURCE "why"` covers an owner complaint until you `lift` it.

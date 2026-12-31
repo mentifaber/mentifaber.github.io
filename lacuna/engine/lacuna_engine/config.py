@@ -9,7 +9,7 @@ def export_path(): return Path(os.environ.get("LACUNA_EXPORT", ENGINE.parent / "
 
 # Politeness (bible 07): honest user-agent naming the project and a contact page; 1 request per 2-5 s per host; one at a
 # time; slower on 429/503, then stop; robots and terms obeyed; bulk/API first; cache (archives) before any live fetch.
-USER_AGENT = os.environ.get("LACUNA_UA", "LacunaEngine/0.1 (public-records research crawler; +https://mentifaber.org/)")
+USER_AGENT = os.environ.get("LACUNA_UA", "MentifaberRecords/0.1 (public-records research crawler; +https://mentifaber.org/crawler/)")
 MIN_DELAY, MAX_DELAY = 2.0, 5.0
 DELAY = float(os.environ.get("LACUNA_DELAY", 4.0))
 MAX_PER_HOST_PER_RUN = 300
