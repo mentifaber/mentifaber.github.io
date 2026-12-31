@@ -71,5 +71,21 @@ assert.equal(await q.$$eval(".tags .tag", (x) => x.length) > 0, true, "what woul
 assert.equal(await q.evaluate(() => document.querySelectorAll("form textarea, [href*='foia' i]").length), 0, "no FOIA drafting outside the bench");
 assert.equal(await q.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
 ok("gaps are work orders here, FOIA stays on the bench; no sideways scroll");
+// sound: optional, off by default, nothing created or played until the switch is flipped
+const s3 = await ctx.newPage();
+await s3.addInitScript(() => { window.__ac = 0; const A = window.AudioContext; window.AudioContext = class extends A { constructor(...a) { super(...a); window.__ac++; } }; });
+await s3.goto("http://localhost:8099/lacuna/"); await s3.waitForTimeout(800);
+assert.equal(await s3.getAttribute("#sound", "aria-pressed"), "false"); assert.equal(await s3.evaluate(() => window.__ac), 0, "no audio context on load");
+assert.equal(await s3.evaluate(() => window.LacunaSound.play("stamp")), false, "nothing plays while sound is off");
+await s3.click("#sound"); assert.equal(await s3.getAttribute("#sound", "aria-pressed"), "true"); assert.equal(await s3.evaluate(() => window.__ac), 1);
+for (const name of ["stamp", "rustle", "drawer", "detent"]) {
+  const m = await s3.evaluate((n) => window.LacunaSound.measure(n), name);
+  assert.ok(m.peak > 0.02 && m.peak < 0.98, `${name}: audible and never clipping (peak ${m.peak.toFixed(3)})`);
+  assert.ok(m.seconds < 1.0, `${name}: short (${m.seconds.toFixed(2)} s)`);
+}
+await s3.click("#sound"); assert.equal(await s3.getAttribute("#sound", "aria-pressed"), "false"); assert.equal(await s3.evaluate(() => window.LacunaSound.play("stamp")), false);
+await s3.close();
+ok("sound: off by default, no audio until the switch; four modelled sounds, audible, short, never clipping; one tap mutes");
+
 const robots = await (await p.request.get("http://localhost:8099/robots.txt")).text(); assert.match(robots, /Disallow: \/lacuna/);
 assert.deepEqual(errs, []); await b.close(); console.log("all passed " + DEV);

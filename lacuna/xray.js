@@ -190,6 +190,7 @@
     ];
     $(".strata", dlg).innerHTML = `<h3 class="typed small">Evidence strata</h3><ol>${layers.map(([k, t, d], i) => `<li class="layer l${i}"><b>${esc(k)}</b><span>${esc(t)}</span><em>${esc(d)}</em></li>`).join("")}</ol>`;
     if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", "");
+    if (window.LacunaSound) window.LacunaSound.play("rustle");
     $(".close", dlg).focus();
   }
   $(".close", dlg).addEventListener("click", () => dlg.close());

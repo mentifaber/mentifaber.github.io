@@ -149,6 +149,7 @@
   }
 
   function bake() {
+    const t0 = performance.now();
     W = Math.round(innerWidth * DPR); H = Math.round(Math.max(innerHeight, document.documentElement.clientHeight) * DPR);
     cv.width = W; cv.height = H; gl.viewport(0, 0, W, H);
     [rockT, paperT, cutT].forEach((t) => t && gl.deleteTexture(t)); if (fb) gl.deleteFramebuffer(fb);
@@ -159,6 +160,7 @@
     paperT = tex(W, H, paperCanvas(W, H)); cutT = tex(W, H, cutCanvas(W, H)); bakedScroll = scrollY;
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
     dirty = true;
+    gl.finish(); window.__lacunaBake = Math.round(performance.now() - t0);   // the bake budget: under 400 ms phone, 200 ms PC
   }
   let dirty = true, bakedScroll = 0;
   function draw() {

@@ -260,10 +260,11 @@
     const f = window.__boardFrames || [], d = f.slice(1).map((t, i) => t - f[i]).sort((a, b) => a - b); if (!d.length) return;
     const q = (x) => d[Math.min(d.length - 1, Math.floor(d.length * x))].toFixed(1);
     let el = $(".frames", board); if (!el) { el = document.createElement("p"); el.className = "frames plate"; board.querySelector(".board-head").appendChild(el); }
-    el.textContent = `Last re-pin: ${d.length} frames · p50 ${q(0.5)} ms · p95 ${q(0.95)} ms · worst ${d[d.length - 1].toFixed(1)} ms · ${innerWidth}×${innerHeight} @${devicePixelRatio}x`;
+    el.textContent = `Last re-pin: ${d.length} frames · p50 ${q(0.5)} ms · p95 ${q(0.95)} ms · worst ${d[d.length - 1].toFixed(1)} ms · ${innerWidth}×${innerHeight} @${devicePixelRatio}x${window.__lacunaBake != null ? ` · stone bake ${window.__lacunaBake} ms` : ""}`;
   }
 
   function setSort(kind, animate = true) {
+    if (animate && kind !== sort && window.LacunaSound) window.LacunaSound.play("detent");
     sort = kind; closeProof();
     $$(".detent", board).forEach((b, i) => { const on = b.dataset.sort === kind; b.setAttribute("aria-checked", String(on)); b.tabIndex = on ? 0 : -1; if (on) $(".sel-slot", board).style.setProperty("--at", i); });
     $(".board-q", board).textContent = QUESTION[kind];
@@ -338,6 +339,7 @@
     }
     proof.classList.remove("settled"); requestAnimationFrame(() => proof.classList.add("settled")); // the light settles; the text is readable at once
     if (window.LacunaVault) window.LacunaVault.guideTo(proof, 1500);
+    if (window.LacunaSound) window.LacunaSound.play("rustle");
     $(".pf-close", proof).focus({ preventScroll: true });
   }
   function closeProof() { if (proof.hidden) return; proof.hidden = true; svg.classList.remove("focus"); strings.forEach((s) => s.g.classList.remove("lit")); }

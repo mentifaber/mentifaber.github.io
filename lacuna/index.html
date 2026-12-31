@@ -72,12 +72,17 @@ main { position: relative; z-index: 1; min-height: 100vh; display: grid; grid-te
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 @media (max-width: 560px) { .slot { grid-template-columns: minmax(0, 1fr); } .feed { margin: 3px 0 0; min-height: 44px; } #strip::before, #strip::after { display: none; } .foot { flex-direction: column; } }
 @media (prefers-reduced-motion: reduce) { .kicker, .ask, #strip { transition: none; } }
+.mast-r { display: flex; align-items: center; gap: 14px; }
+.snd { min-height: 32px; padding: 0 12px; border: 0; border-radius: 3px; cursor: pointer; font: 600 10px/1 var(--mono); letter-spacing: .18em; text-transform: uppercase; color: #1a1105;
+  background: url("tex/brass.webp") center / 200px 200px; box-shadow: inset 0 1px 0 rgba(255,236,190,.55), inset 0 -1px 0 rgba(0,0,0,.45), 0 2px 3px rgba(0,0,0,.6); }
+.snd[aria-pressed="false"] { filter: saturate(.55) brightness(.8); } .snd .state { margin-left: 4px; }
+.snd:focus-visible { outline: 2px solid #efe2b5; outline-offset: 3px; }
 </style>
 </head>
 <body>
 <canvas id="rock" aria-hidden="true"></canvas>
 <main>
-  <div class="mast"><span>Mentifaber · Lacuna</span><span>Private build</span></div>
+  <div class="mast"><span>Mentifaber · Lacuna</span><span class="mast-r"><button id="sound" class="snd" aria-pressed="false" title="Sound is optional and off by default">Sound <span class="state">off</span></button><span>Private build</span></span></div>
   <div class="bench">
     <h1 id="title">LACUNA</h1>
     <p class="kicker">Crawl the record · Label the claim · Map what’s missing</p>
@@ -172,6 +177,7 @@ main { position: relative; z-index: 1; min-height: 100vh; display: grid; grid-te
   <div class="foot"><span>Documented · Proposed · Disputed · No evidence</span><span>Phase 1 · sample records only</span></div>
 </main>
 <script src="paper.js"></script>
+<script src="sound.js"></script>
 <script src="vault.js" defer></script>
 <script src="xray.js" defer></script>
 <script src="board.js" defer></script>
