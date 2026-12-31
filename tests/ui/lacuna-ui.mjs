@@ -1,6 +1,7 @@
 // Lacuna, Phase 1 (unlisted): the quiet first viewport. LACUNA, "What have you heard?" and a blank paper strip, nothing
 // else: no board, no dashboard. The page is kept out of search, the rock is drawn (WebGL) or falls back to plain
-// charcoal, and a claim fed in while no engine is connected gets an honest slip, never a stamp.
+// charcoal. A claim the engine has not searched gets an honest slip, never a stamp; a claim it has checked splits into
+// subclaim slips, each stamped from the engine's export (data/vault.json) with its rule, search and paper.
 import { createRequire } from "node:module"; import assert from "node:assert/strict";
 const require = createRequire(import.meta.url); const { chromium } = require(process.env.PLAYWRIGHT || "playwright");
 const DEV = process.argv[3] || "desktop";
@@ -18,8 +19,53 @@ assert.equal(await p.evaluate(() => document.documentElement.scrollWidth - inner
 ok("the quiet first viewport: LACUNA, the question, a blank strip; out of search");
 await p.fill("#claim", "Phone updates slow down old phones on purpose."); await p.keyboard.press("Enter");
 await p.waitForSelector("#slip:not([hidden])");
-assert.match(await p.textContent("#slip"), /Engine not connected[\s\S]*nothing was searched for[\s\S]*Phone updates slow down old phones on purpose\./);
-assert.equal(await p.evaluate(() => document.querySelectorAll("[data-stamp], .stamp").length), 0, "no stamp without paper");
-ok("a claim fed in with no engine gets an honest slip, never a stamp");
+assert.match(await p.textContent("#slip"), /Not searched yet[\s\S]*has not checked[\s\S]*Phone updates slow down old phones on purpose\.[\s\S]*nothing is stamped/);
+assert.equal(await p.evaluate(() => document.querySelectorAll(".stamp").length), 0, "no stamp without paper");
+assert.equal(await p.isHidden("#xray"), true);
+ok("a claim the engine has not searched gets an honest slip, never a stamp");
+
+// a checked claim, fed by hand (reduced motion: the same end state, no animation to wait out)
+const vault = await (await p.request.get("http://localhost:8099/lacuna/data/vault.json")).json();
+const nw = vault.claims.find((c) => c.id === "northwoods"); assert.ok(nw, "the engine's export holds the Northwoods claim");
+const rm = await b.newContext({ viewport: DEV === "mobile" ? { width: 390, height: 844 } : { width: 1440, height: 900 }, isMobile: DEV === "mobile", hasTouch: DEV === "mobile", reducedMotion: "reduce" });
+await rm.route(/^(?!http:\/\/localhost:8099)/, (rt) => rt.abort());
+const q = await rm.newPage(); q.on("pageerror", (e) => errs.push(e.message));
+await q.goto("http://localhost:8099/lacuna/"); await q.waitForFunction(() => /lit|no-gl/.test(document.documentElement.className), null, { timeout: 15000 });
+await q.fill("#claim", "the military planned fake attacks to justify invading Cuba"); await q.keyboard.press("Enter");
+await q.waitForFunction((n) => document.querySelectorAll(".slips .stamp.landed, .slips .gap-tag.landed").length === n, nw.subclaims.length, { timeout: 15000 });
+const slips = await q.$$eval(".slips .slip", (els) => els.map((e) => ({ h: e.querySelector("h3").textContent, stamp: e.querySelector(".stamp svg")?.getAttribute("aria-label") || null, gap: !!e.querySelector(".gap-tag"), rule: e.querySelector(".rule").textContent })));
+assert.equal(slips.length, nw.subclaims.length, "one slip per subclaim; the parent never carries one verdict");
+const NAME = { documented: "Documented", proposed: "Proposed", disputed: "Disputed", none: "No evidence" };
+nw.subclaims.forEach((s, i) => {
+  assert.equal(slips[i].h, s.text);
+  if (s.label) assert.equal(slips[i].stamp, "Stamped: " + NAME[s.label]); else assert.ok(slips[i].gap && !slips[i].stamp, "a gap is parked, not stamped");
+  assert.match(slips[i].rule, /Rule: .* searched \d{1,2} \w{3} \d{4}/);
+});
+ok("a checked claim splits into stamped slips that match the engine's labels, rule and search date");
+
+const first = nw.subclaims.findIndex((s) => s.evidence && s.evidence.length && s.label);
+await q.click(`.paper-btn[data-sub="${nw.subclaims[first].id}"]`);
+await q.waitForSelector("#paper[open]");
+const ev = nw.subclaims[first].evidence[0];
+assert.equal((await q.textContent("#paper .quote")).trim(), ev.quote);
+assert.match(await q.textContent("#paper .custody"), new RegExp(ev.sha256));
+assert.equal(await q.getAttribute("#paper .scan img", "src"), "data/pages/" + vault.documents[ev.sha256].pages[String(ev.page)]);
+assert.ok(await q.evaluate(() => document.querySelector("#paper .scan img").naturalWidth > 0 || new Promise((r) => document.querySelector("#paper .scan img").onload = () => r(true))));
+assert.equal(await q.$$eval("#paper .hl i", (x) => x.length), (ev.highlight || []).length);
+assert.equal(await q.$$eval("#paper .strata .layer", (x) => x.length), 3);
+assert.equal(await q.evaluate(() => document.activeElement.className), "close", "focus moves into the paper");
+await q.keyboard.press("Escape"); assert.equal(await q.isVisible("#paper"), false);
+ok("Show me the paper: the page image, the highlighted passage, the hash, custody and strata; Escape puts it back");
+
+await q.focus('.lever-pos[data-mode="quiet"]'); await q.keyboard.press("ArrowRight");
+assert.equal(await q.getAttribute('.lever-pos[data-mode="prove"]', "aria-checked"), "true");
+assert.equal(await q.isVisible(".narrator"), true); assert.ok(await q.isVisible(".slips .factors"), "prove-it shows the factor breakdown");
+assert.match(await q.textContent(".narr-text"), /The claim, as heard/);
+await q.click(".narr-stop"); assert.equal(await q.getAttribute('.lever-pos[data-mode="quiet"]', "aria-checked"), "true"); assert.equal(await q.isVisible(".slips .factors"), false);
+ok("the mode lever (keyboard too): prove-it walks the parts with the factor breakdown; quiet is evidence only");
+assert.equal(await q.$$eval(".tags .tag", (x) => x.length) > 0, true, "what would settle the rest is listed");
+assert.equal(await q.evaluate(() => document.querySelectorAll("form textarea, [href*='foia' i]").length), 0, "no FOIA drafting outside the bench");
+assert.equal(await q.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
+ok("gaps are work orders here, FOIA stays on the bench; no sideways scroll");
 const robots = await (await p.request.get("http://localhost:8099/robots.txt")).text(); assert.match(robots, /Disallow: \/lacuna/);
 assert.deepEqual(errs, []); await b.close(); console.log("all passed " + DEV);

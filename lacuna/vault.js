@@ -39,7 +39,7 @@
     col = mix(col, ash*0.6, seam*0.6);
     gl_FragColor = vec4(col, 1.0 - seam*0.8); }`;
   // Light: normals from the baked height; one cold light that rakes; the title cut shows the paper underneath.
-  const LIGHT = `precision highp float; varying vec2 uv; uniform sampler2D rock, paper, cut, photo; uniform vec2 res; uniform vec3 L; uniform float glow; uniform mat2 R; uniform vec3 fit;
+  const LIGHT = `precision highp float; varying vec2 uv; uniform sampler2D rock, paper, cut, photo; uniform vec2 res; uniform vec3 L; uniform float glow; uniform mat2 R; uniform vec3 fit; uniform float scrollY;
   void main(){
     vec2 t = 1.0/res; vec4 r = texture2D(rock, uv);
     float hx = texture2D(rock, uv+vec2(t.x,0.)).a - texture2D(rock, uv-vec2(t.x,0.)).a;
@@ -56,14 +56,16 @@
     vec3 coldL = vec3(0.86,0.92,1.0);
     float rake = pow(diff, 1.6); vec3 col = r.rgb * (0.07 + 2.1*rake*fall*coldL) + spec*fall*0.35*coldL;
     // the cut: where LACUNA is, the rock is gone and the record shows, recessed; its walls shadow on the light's side
-    float m = texture2D(cut, uv).r;
+    // the cut belongs to the page, so it scrolls away with the title while the stone (the vault wall) stays put
+    vec2 cuv = uv - vec2(0.0, scrollY / res.y);
+    float m = cuv.y >= 0.0 ? texture2D(cut, cuv).r : 0.0;
     if (m > 0.0) {
       vec2 toL = normalize(lp.xy - px) * t * 7.0;
-      float wall = texture2D(cut, uv + toL).r; // inside, near the edge facing the light: the wall casts shade
-      vec3 pap = texture2D(paper, uv).rgb;
+      float wall = texture2D(cut, cuv + toL).r; // inside, near the edge facing the light: the wall casts shade
+      vec3 pap = texture2D(paper, cuv).rgb;
       float shade = 0.35 + 0.65*wall;
       vec3 p = pap * (0.18 + 1.25*fall*shade) * coldL;
-      float rim = smoothstep(0.0,1.0,m) - smoothstep(0.0,1.0,texture2D(cut, uv - toL*0.6).r);
+      float rim = smoothstep(0.0,1.0,m) - smoothstep(0.0,1.0,texture2D(cut, cuv - toL*0.6).r);
       col = mix(col, p, m) + rim*0.10*fall;
     }
     // a little film of grain so dark areas never band
@@ -154,11 +156,11 @@
     gl.useProgram(bakeP); gl.uniform2f(gl.getUniformLocation(bakeP, "res"), W, H); gl.uniform1f(gl.getUniformLocation(bakeP, "seed"), SEED); place(bakeP); quad(bakeP);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
-    paperT = tex(W, H, paperCanvas(W, H)); cutT = tex(W, H, cutCanvas(W, H));
+    paperT = tex(W, H, paperCanvas(W, H)); cutT = tex(W, H, cutCanvas(W, H)); bakedScroll = scrollY;
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
     dirty = true;
   }
-  let dirty = true;
+  let dirty = true, bakedScroll = 0;
   function draw() {
     gl.useProgram(lightP);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, rockT); gl.uniform1i(gl.getUniformLocation(lightP, "rock"), 0);
@@ -167,6 +169,7 @@
     gl.uniform2f(gl.getUniformLocation(lightP, "res"), W, H);
     gl.uniform3f(gl.getUniformLocation(lightP, "L"), light.x * DPR, H - light.y * DPR, light.z * DPR);
     gl.uniform1f(gl.getUniformLocation(lightP, "glow"), light.glow); place(lightP);
+    gl.uniform1f(gl.getUniformLocation(lightP, "scrollY"), (scrollY - bakedScroll) * DPR);
     quad(lightP); dirty = false;
   }
 
@@ -179,7 +182,20 @@
       light.x = innerWidth * (-0.1 + 1.0 * e) ; light.y = innerHeight * (0.12 + 0.18 * Math.sin(e * Math.PI));
       light.glow = Math.min(1, k * 2.2); light.tx = light.x; light.ty = light.y; dirty = true; if (k >= 1) sweep = null; };
   }
-  function hold(x, y) { sweep = null; light.held = true; light.tx = x; light.ty = y; light.glow = 1; }
+  let guideDone = null;
+  function hold(x, y) { sweep = null; light.held = true; light.tx = x; light.ty = y; light.glow = 1; if (guideDone) { guideDone(); guideDone = null; } }
+  // the machine carries the light to a paper (a new claim, a stamp, a pulled string); it settles, never snaps, and a
+  // person's grab takes it back at once (the promise resolves either way, so nothing waits on the machine)
+  function guide(x, y, dur) {
+    if (guideDone) { guideDone(); guideDone = null; }
+    if (reduce) { light.x = light.tx = x; light.y = light.ty = y; light.glow = 1; dirty = true; return Promise.resolve(); }
+    const x0 = light.x, y0 = light.y, t0 = performance.now(), d = dur || 1100; light.held = false;
+    return new Promise((res) => { guideDone = res;
+      sweep = (now) => { const k = Math.min(1, (now - t0) / d), e = 1 - Math.pow(1 - k, 3);
+        light.x = x0 + (x - x0) * e; light.y = y0 + (y - y0) * e; light.tx = light.x; light.ty = light.y; light.glow = 1; dirty = true;
+        if (k >= 1) { sweep = null; light.held = true; if (guideDone) { guideDone(); guideDone = null; } } }; });
+  }
+  window.LacunaVault = { guide, guideTo(el, dur) { const r = el.getBoundingClientRect(); return guide(r.left + r.width / 2, r.top + Math.min(r.height / 2, 140) - 30, dur); } };
   addEventListener("pointermove", (e) => { if (e.pointerType === "mouse" || e.buttons) hold(e.clientX, e.clientY); }, { passive: true });
   addEventListener("pointerdown", (e) => hold(e.clientX, e.clientY), { passive: true });
   document.addEventListener("focusin", (e) => { const r = e.target.getBoundingClientRect && e.target.getBoundingClientRect(); if (r && r.width) hold(r.left + r.width / 2, r.top + r.height / 2 - 40); });
@@ -199,13 +215,4 @@
 
   const go = () => { bake(); startSweep(); raf = requestAnimationFrame(frame); document.documentElement.classList.add("lit"); };
   Promise.all([document.fonts && document.fonts.ready ? document.fonts.ready : null, loadPhoto()]).then(go, (e) => { console.warn("lacuna: stone", e); document.documentElement.classList.add("no-gl"); });
-})();
-
-// ── the paper strip: in this build the engine isn't connected, and the vault says so instead of pretending ──
-(() => {
-  const f = document.getElementById("strip"), slip = document.getElementById("slip"); if (!f) return;
-  f.addEventListener("submit", (e) => {
-    e.preventDefault(); const q = f.claim.value.trim(); if (!q) { f.claim.focus(); return; }
-    slip.hidden = false; slip.querySelector("[data-claim]").textContent = q;
-  });
 })();

@@ -7,13 +7,15 @@
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#070707">
 <title>Lacuna</title>
+<link rel="stylesheet" href="paper.css">
+<link rel="stylesheet" href="xray.css">
 <meta name="description" content="Lacuna, the free evidence engine. A private build.">
 <style>
 @font-face { font-family: "Literata"; src: url("../assets/fonts/Literata-var.woff2") format("woff2"); font-weight: 200 900; font-display: block; }
 @font-face { font-family: "Literata"; font-style: italic; src: url("../assets/fonts/Literata-var-italic.woff2") format("woff2"); font-weight: 200 900; font-display: block; }
 @font-face { font-family: "Martian Mono"; src: url("../assets/fonts/MartianMono-var.woff2") format("woff2"); font-weight: 100 800; font-display: swap; }
 :root {
-  --rock: #0b0b0a; --ink: #e9e1cf; --ink-2: #a9a091; --dim: #6f685d;
+  --rock: #0b0b0a; --ink: #e9e1cf; --ink-2: #a9a091; --dim: #958d80;
   --paper: #dccba4; --paper-2: #c7b383; --type: #1d1712;
   --brass: #b08a4a; --brass-hi: #e2c48a; --brass-lo: #5e4620; --steel: #8c9196;
   --serif: "Literata", Georgia, "Times New Roman", serif; --mono: "Martian Mono", ui-monospace, monospace;
@@ -59,12 +61,10 @@ main { position: relative; z-index: 1; min-height: 100vh; display: grid; grid-te
 .feed:focus-visible { outline: 2px solid var(--brass-hi); outline-offset: 2px; }
 .hint { margin: 14px 0 0; font: 400 12px/1.5 var(--mono); letter-spacing: .06em; color: var(--dim); }
 
-/* the honest slip: this build has no engine connected, so nothing is searched and nothing is pretended */
-#slip { margin: 26px auto 0; width: min(520px, 100%); padding: 18px 20px 20px; text-align: left; color: var(--type); transform: rotate(-.6deg);
-  background: linear-gradient(170deg, #e2d3ad, #cdb98a); box-shadow: 0 1px 0 rgba(255,255,255,.3) inset, 0 18px 30px rgba(0,0,0,.6), 0 2px 3px rgba(0,0,0,.6);
-  font: 400 14px/1.55 "Courier Prime", "Courier New", var(--mono); }
+/* the honest slip: a claim the engine has not searched gets no stamp, only this */
+#slip { margin: 26px auto 0; width: min(520px, 100%); text-align: left; }
 #slip b { display: block; margin-bottom: 6px; font: 700 11px/1 var(--mono); letter-spacing: .2em; text-transform: uppercase; color: #6b1d12; }
-#slip q { font-style: italic; }
+#slip p { margin: 0 0 8px; } #slip .small { font-size: 12.5px; opacity: .8; } #slip q { font-style: italic; }
 
 .foot { display: flex; justify-content: space-between; gap: 12px; font: 400 10px/1.4 var(--mono); letter-spacing: .2em; text-transform: uppercase; color: var(--dim); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -88,13 +88,59 @@ main { position: relative; z-index: 1; min-height: 100vh; display: grid; grid-te
       </div>
     </form>
     <p class="hint">One claim. Lacuna splits it, checks the record, and shows the page.</p>
-    <div id="slip" role="status" hidden>
-      <b>Engine not connected</b>
-      This build has no engine yet, so nothing was searched for <q data-claim></q>. Lacuna will not stamp a claim it has not checked against paper.
+    <div id="slip" class="sheet" data-seed="slip-not-searched" data-burnt=".35" role="status" hidden>
+      <i class="tone" aria-hidden="true"></i>
+      <b class="typed">Not searched yet</b>
+      <p class="typed">The engine has not checked <q data-claim></q> against any paper, so nothing is stamped. Lacuna will not label a claim it has not searched.</p>
+      <p class="typed small">Add it to the engine’s claims on your machine and run it; the stamp appears here when paper is found.</p>
+    </div>
+    <div id="samples" hidden>
+      <p class="hint">Claims the engine has checked:</p>
+      <div class="sample-row"></div>
     </div>
   </div>
+  <section id="xray" aria-label="The claim, split and stamped" hidden>
+    <div class="xray-head">
+      <div class="lever-pair" role="radiogroup" aria-label="How much narration">
+        <span class="lever-label" id="mode-l">Mode</span>
+        <button class="lever-pos" role="radio" aria-checked="true" data-mode="quiet">Quiet · evidence only</button>
+        <button class="lever-pos" role="radio" aria-checked="false" data-mode="prove">Prove it · step by step</button>
+      </div>
+    </div>
+    <article class="sheet claim-slip" data-seed="claim-slip" data-burnt=".55" data-marks="pin" data-tilt="1">
+      <i class="tone" aria-hidden="true"></i>
+      <span class="part typed">The claim</span>
+      <h2 class="typed heard"></h2>
+      <p class="typed fed" hidden></p>
+      <p class="typed splitnote"></p>
+    </article>
+    <ol class="slips"></ol>
+    <div class="missing" hidden>
+      <h3 class="engraved-head">What would settle the rest</h3>
+      <ul class="tags"></ul>
+    </div>
+    <div class="narrator plate is-brass" hidden role="region" aria-label="Prove it, step by step">
+      <p class="narr-text"></p>
+      <div class="narr-ctl"><button class="narr-next">Next</button><button class="narr-stop">Stop</button></div>
+    </div>
+  </section>
+  <dialog id="paper" aria-labelledby="paper-title">
+    <div class="paper-wrap">
+      <figure class="scan"><div class="scan-page"><img alt=""><div class="hl"></div></div><figcaption></figcaption></figure>
+      <div class="folder-card">
+        <h2 id="paper-title" class="typed"></h2>
+        <blockquote class="typed quote"></blockquote>
+        <div class="variants"></div>
+        <dl class="custody"></dl>
+        <div class="strata" aria-label="Evidence strata"></div>
+        <button class="close">Put the paper back</button>
+      </div>
+    </div>
+  </dialog>
   <div class="foot"><span>Documented · Proposed · Disputed · No evidence</span><span>Phase 1 · sample records only</span></div>
 </main>
+<script src="paper.js"></script>
 <script src="vault.js" defer></script>
+<script src="xray.js" defer></script>
 </body>
 </html>
