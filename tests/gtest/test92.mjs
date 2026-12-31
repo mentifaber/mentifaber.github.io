@@ -78,6 +78,18 @@ assert.equal((await call("/api/lacuna/queue/"+ticket,"POST","{bad json}")).statu
 assert.equal((await call("/api/lacuna/queue/"+ticket,"POST",{state:"done",result:{blob:"x".repeat(1024*1024)}})).status,413);
 console.log("  ✓ engine auth, malformed payload and oversized result checks");
 
+// SHA-256 fingerprint auth accepts only the matching bearer and reports unconfigured only if both settings are absent.
+const fingerprint="1799052d34a0fad8327b1dcaebef9e5c6d65431f98f07924d7d6d0f206265c6a";
+env.LACUNA_ENGINE_TOKEN_SHA256=fingerprint;
+delete env.LACUNA_ENGINE_TOKEN;
+assert.equal((await call("/api/lacuna/queue","GET",undefined,false,{authorization:"Bearer "+token})).status,200);
+assert.equal((await call("/api/lacuna/queue","GET",undefined,false,{authorization:"Bearer definitely-wrong"})).status,401);
+delete env.LACUNA_ENGINE_TOKEN_SHA256;
+assert.equal((await call("/api/lacuna/queue","GET",undefined,false)).status,503);
+assert.equal((await call("/api/lacuna/queue/"+ticket,"POST",{state:"done"},false)).status,503);
+env.LACUNA_ENGINE_TOKEN=token;
+console.log("  ✓ fingerprint auth, wrong-token rejection and unconfigured 503 checks");
+
 // Queue handoff is single-winner under concurrent pulls; searching tickets requeue after two hours.
 const pulls=await Promise.all([call("/api/lacuna/queue?limit=5"),call("/api/lacuna/queue?limit=5")]);
 assert.equal(pulls.reduce((n,x)=>n+x.data.length,0),1,"a ticket is handed out only once");
