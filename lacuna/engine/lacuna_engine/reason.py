@@ -260,8 +260,11 @@ def _gap(gid, kind, record, custodian, dates, state, where, would, pg):
     return 1
 
 def load_claims():
+    """The hand-written claim pack, then claims people asked on the site (machine-split, kept in the vault, not the repo)."""
     out = []
     for p in sorted((config.ENGINE / "claims").glob("*.json")): out += json.loads(p.read_text("utf-8"))["claims"]
+    auto = config.var("claims-auto", "x").parent
+    for p in sorted(auto.glob("*.json")): out += json.loads(p.read_text("utf-8"))["claims"]
     return out
 
 def run(say=print):

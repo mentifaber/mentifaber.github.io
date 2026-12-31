@@ -75,7 +75,7 @@
     if (it.type === "record") {
       const d = it.doc, page = d.pages && Object.keys(d.pages)[0], img = page && d.pages[page];
       const dates = (d.dates || []).length > 1 ? `${d.dates[0]} – ${d.dates[d.dates.length - 1]}` : (d.dates || [])[0] || (d.era ? d.era + "s" : "");
-      return `<div class="sheet record" data-seed="rec-${esc(it.sha)}" data-burnt=".2" data-marks="tape" data-tilt="2.5"><i class="tone" aria-hidden="true"></i>${img ? `<img src="data/pages/${esc(img)}" alt="" loading="lazy">` : ""}<p class="typed small">${esc(d.title || "Record")}</p><p class="typed small">${esc((d.custodians || [])[0] || "")}${dates ? " · " + esc(dates) : ""}</p><code>${esc(it.sha.slice(0, 12))}</code></div>`;
+      return `<div class="sheet record" data-seed="rec-${esc(it.sha)}" data-burnt=".2" data-marks="tape" data-tilt="2.5"><i class="tone" aria-hidden="true"></i>${img ? `<img src="${img.startsWith("data:") ? img : "data/pages/" + esc(img)}" alt="" loading="lazy">` : ""}<p class="typed small">${esc(d.title || "Record")}</p><p class="typed small">${esc((d.custodians || [])[0] || "")}${dates ? " · " + esc(dates) : ""}</p><code>${esc(it.sha.slice(0, 12))}</code></div>`;
     }
     const g = it.gap, u = it.unsearched;
     return `<div class="void-tag plate"><b class="engraved">${g ? esc(g.kind.replace(/-/g, " ")) : "not searched yet"}</b><span>${esc(g ? (g.record.length > 80 ? g.record.slice(0, 78) + "…" : g.record) : u.text)}</span></div>`;
@@ -310,7 +310,7 @@
     const A = doc.aspect || 1.288, x = Math.max(0, Math.min(...h.map((r) => r[0])) - 0.02), y = Math.max(0, Math.min(...h.map((r) => r[1])) - 0.012);
     const x2 = Math.min(1, Math.max(...h.map((r) => r[0] + r[2])) + 0.02), y2 = Math.min(1, Math.max(...h.map((r) => r[1] + r[3])) + 0.012);
     const z = 1 / (x2 - x), hh = y2 - y;
-    return `<div class="crop" style="padding-top:${(hh * z * A * 100).toFixed(2)}%" role="img" aria-label="The passage on page ${e.page}"><img src="data/pages/${esc(file)}" alt="" style="width:${(z * 100).toFixed(2)}%;left:${(-x * z * 100).toFixed(2)}%;top:${(-y / hh * 100).toFixed(2)}%"></div>`;
+    return `<div class="crop" style="padding-top:${(hh * z * A * 100).toFixed(2)}%" role="img" aria-label="The passage on page ${e.page}"><img src="${file.startsWith("data:") ? file : "data/pages/" + esc(file)}" alt="" style="width:${(z * 100).toFixed(2)}%;left:${(-x * z * 100).toFixed(2)}%;top:${(-y / hh * 100).toFixed(2)}%"></div>`;
   }
   function openProof(s, ev) {
     if (!s) return;

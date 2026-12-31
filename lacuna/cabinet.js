@@ -32,7 +32,7 @@
     return `<h3 class="drawer-title">New Finds</h3>
       <p class="drawer-note">What the engine acquired most recently, by fingerprint, and every search it ran: where, when, what it found, and what that layer cannot see. “No result in this reading room” is recorded as exactly that.</p>
       <ul class="cards">${docs.map((f) => { const doc = d.documents[f.sha256] || {}; const pg = doc.pages && Object.values(doc.pages)[0];
-        return `<li class="index-card find">${pg ? `<img src="data/pages/${esc(pg)}" alt="" loading="lazy">` : ""}<b class="ic-kind">acquired ${esc(day(f.first_seen))}</b><p class="ic-record">${esc(f.title || doc.title || "A record")} · ${esc(f.custodian)}</p>
+        return `<li class="index-card find">${pg ? `<img src="${pg.startsWith("data:") ? pg : "data/pages/" + esc(pg)}" alt="" loading="lazy">` : ""}<b class="ic-kind">acquired ${esc(day(f.first_seen))}</b><p class="ic-record">${esc(f.title || doc.title || "A record")} · ${esc(f.custodian)}</p>
           <dl><dt>Fingerprint</dt><dd><code>${esc(f.sha256.slice(0, 24))}…</code></dd><dt>From</dt><dd><a href="${esc(f.url)}" rel="noopener noreferrer" target="_blank">${esc(f.url.replace(/^https?:\/\//, ""))}</a></dd>${doc.read ? `<dt>Read</dt><dd>${doc.read.length} pages; ${doc.read.filter((p) => p.agreed).length} with two readings agreed</dd>` : ""}</dl></li>`; }).join("") || `<li class="index-card"><p>Nothing acquired yet.</p></li>`}</ul>
       <h4 class="drawer-sub">The search log</h4>
       <table class="ledger"><caption class="sr">Every search the engine ran</caption><thead><tr><th scope="col">Source</th><th scope="col">Layer</th><th scope="col">When</th><th scope="col">Found</th><th scope="col">Cannot see</th></tr></thead>

@@ -100,5 +100,32 @@ await s3.click("#sound"); assert.equal(await s3.getAttribute("#sound", "aria-pre
 await s3.close();
 ok("sound: off by default, no audio until the switch; four modelled sounds, audible, short, never clipping; one tap mutes");
 
+// asking the crawler: honest while the intake isn't connected; then queued -> answered -> the stamped x-ray opens
+{
+  const a1 = await ctx.newPage(); a1.on("pageerror", (e) => errs.push(e.message));
+  await a1.goto("http://localhost:8099/lacuna/"); await a1.waitForFunction(() => /lit|no-gl/.test(document.documentElement.className));
+  await a1.fill("#claim", "The harbour board approved dredging in 1960."); await a1.keyboard.press("Enter");
+  await a1.waitForSelector("#slip [data-ask]"); await a1.click("#slip [data-ask]");
+  await a1.waitForFunction(() => /intake isn’t connected yet/.test(document.querySelector("#slip").textContent));
+  assert.equal(await a1.evaluate(() => localStorage.getItem("lacuna-asked")), null, "nothing is kept when nothing was sent");
+  await a1.close();
+  const a2 = await ctx.newPage(); a2.on("pageerror", (e) => errs.push(e.message)); let state = "queued", posted = null;
+  const result = { claims: [{ id: "q-t1", heard: "The harbour board approved dredging in 1960.", text: "x", split: "Machine-split from the question as asked; a person has not reviewed these parts yet.", auto: "rules", category: "asked",
+    subclaims: [{ id: "q-t1.1", text: "The harbour board approved dredging.", label: null, rule: "gap:not-searched", why: "This folder has not been searched yet. That is a gap in our work, not evidence for or against the claim.", evidence: [], searched: { documents: 0, pages: 0, layers: [] } }] }], documents: {}, gaps: [] };
+  await a2.route("**/api/lacuna/ask", async (rt) => { posted = rt.request().postDataJSON(); await rt.fulfill({ status: 202, contentType: "application/json", body: JSON.stringify({ ticket: "t1", state: "queued" }) }); });
+  await a2.route("**/api/lacuna/ask/t1", (rt) => rt.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(state === "done" ? { state, result } : { state }) }));
+  await a2.goto("http://localhost:8099/lacuna/"); await a2.waitForFunction(() => /lit|no-gl/.test(document.documentElement.className));
+  await a2.fill("#claim", "The harbour board approved dredging in 1960."); await a2.keyboard.press("Enter");
+  await a2.click("#slip [data-ask]"); await a2.waitForFunction(() => /Queued for the crawler/.test(document.querySelector("#slip").textContent));
+  assert.deepEqual(posted, { claim: "The harbour board approved dredging in 1960." }, "only the claim text is sent");
+  state = "done"; await a2.reload(); await a2.waitForFunction(() => /lit|no-gl/.test(document.documentElement.className));
+  await a2.fill("#claim", "The harbour board approved dredging in 1960."); await a2.keyboard.press("Enter");
+  await a2.waitForTimeout(800); await a2.waitForSelector("#slip [data-open]", { timeout: 15000 }); await a2.click("#slip [data-open]");
+  await a2.waitForSelector("#xray:not([hidden]) .slips .slip");
+  assert.match(await a2.textContent("#xray .splitnote"), /Machine-split/); assert.match(await a2.textContent("#xray .slips"), /This folder has not been searched yet/);
+  await a2.close();
+}
+ok("asking the crawler: honest when the intake isn't connected; sends claim text only; queued, then the answer opens as a stamped x-ray");
+
 const robots = await (await p.request.get("http://localhost:8099/robots.txt")).text(); assert.match(robots, /Disallow: \/lacuna/);
 assert.deepEqual(errs, []); await b.close(); console.log("all passed " + DEV);
