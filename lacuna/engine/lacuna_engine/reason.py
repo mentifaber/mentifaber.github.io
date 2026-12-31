@@ -98,6 +98,8 @@ DENIES = re.compile(r"\b(?:does|did|do|is|was|were|are|has|have|had)\s+not\b|\b(
 
 def states_it(quote):
     """A passage supports a part only if it asserts it: not a question about it, not a sentence denying it."""
+    words = re.sub(r"https?://\S+|www\.\S+", " ", quote)
+    if len(re.findall(r"[A-Za-z]{3,}", words)) < 5: return False   # a bare address or a fragment asserts nothing
     return not QUESTION.search(quote.strip()) and not DENIES.search(quote)
 
 def ocr_agreed_span(span, readings, tier, groups=()):
