@@ -10,10 +10,10 @@ const day = t => new Date(t).toISOString().slice(0, 10);
 function validClaim(s) {
   if (s.length < 12 || s.length > 400) return "Write a claim between 12 and 400 characters.";
   if (/(?:https?:\/\/|www\.)|\b(?:[a-z0-9-]+\.)+(?:com|net|org|io|gov|edu|co|uk|info|biz|xyz|me|app|dev)\b/i.test(s)) return "Please remove links and domain names.";
-  if (/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/i.test(s)) return "Please remove email addresses.";
+  if (/(?:https?:\\/\\/|www\\.)|\\b(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}\\b/i.test(s)) return "Please remove links and domain names.";
   if (/(?:\+?\d[\d\s().-]{7,}\d)/.test(s)) return "Please remove phone numbers.";
   if (/\b(?:my neighbour|my neighbor|my coworker|my colleague|my ex|my boss|my teacher|my doctor|my landlord|home address|private address|where does .* live|find .* person)\b/i.test(s)) return "Please ask about a public claim, not a private person.";
-  return "";
+  if (/\\b(?:my neighbour|my neighbor|my coworker|my colleague|my ex|my boss|my teacher|my doctor|my landlord|home address|private address|phone number of|personal details of|track down|identify this person|find (?:this|that|a) person|where does .* live|where .* live)\\b/i.test(s)) return "Please ask about a public claim, not a private person.";
 }
 async function readBody(req, max) {
   const len = Number(req.headers.get("content-length") || 0);
