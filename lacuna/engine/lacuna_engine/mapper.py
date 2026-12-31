@@ -19,6 +19,13 @@ def search(query, limit=20):
     rows = db.q("SELECT sha256, n, snippet(page_text, 2, '[', ']', '…', 14) s FROM page_text WHERE page_text MATCH ? LIMIT ?", query, limit)
     return [dict(sha256=r["sha256"], page=r["n"], snippet=r["s"]) for r in rows]
 
+MONTHS = {m: i for i, m in enumerate("january february march april may june july august september october november december".split(), 1)}
+def _date_key(v):
+    """A date string as it appears on the paper ('13 March 1962', 'March 13, 1962') to a sortable (y, m, d)."""
+    m = re.search(r"(\d{1,2})?\s*([A-Za-z]+)\s*(\d{1,2})?,?\s*(\d{4})", v)
+    if not m: return (9999, 0, 0)
+    return (int(m.group(4)), MONTHS.get(m.group(2).lower(), 0), int(m.group(1) or m.group(3) or 0))
+
 def _years(text): return [int(y) for y in re.findall(r"\b(19[0-9]{2}|20[0-4][0-9])\b", text)]
 
 def _page_image(sha, n, out_dir):
@@ -106,7 +113,7 @@ def build(include_images=True):
     for sha, d in docs_used.items():
         text = " ".join(r["text"] for r in db.q("SELECT text FROM page_text WHERE sha256=?", sha))
         dates = [r["value"] for r in db.q("SELECT DISTINCT value FROM extractions WHERE sha256=? AND kind='date' AND verified=1", sha)]
-        d["dates"] = sorted(dates, key=lambda v: (re.findall(r"\d{4}", v) or ["9999"])[0])[:12]
+        d["dates"] = sorted(dates, key=_date_key)[:12]
         d["retrieved"] = [dict(at=r["fetched_at"], via=r["via"], url=r["url"], custodian=r["custodian"]) for r in db.q("SELECT fetched_at, via, url, custodian FROM sightings WHERE sha256=? ORDER BY id", sha)]
         d["read"] = [dict(n=r["n"], tier=r["tier"], agreed=bool(r["agreed"])) for r in db.q("SELECT n, tier, agreed FROM pages WHERE sha256=? ORDER BY n", sha)]
         d["engines"] = sorted({r["engine"] for r in db.q("SELECT DISTINCT engine FROM readings WHERE sha256=?", sha)})

@@ -241,5 +241,10 @@
   strip.addEventListener("submit", (e) => { e.preventDefault(); const q = strip.claim.value.trim(); if (!q) { strip.claim.focus(); return; } feed(q); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !dlg.open && current) { run++; $$(".slips > li", xray).forEach((li) => li.classList.remove("held")); $$(".stamp, .gap-tag", xray).forEach((s) => s.classList.add("landed")); xray.classList.add("settled"); } });
   showSamples();
-  window.LacunaXray = { feed, match: (q) => data && match(q, data) };
+  window.LacunaXray = {
+    feed, load, match: (q) => data && match(q, data),
+    // the board walks here: open a claim's folder (its x-ray) or one paper, without re-matching text
+    async show(claimId) { const d = await load(); const c = d.claims.find((x) => x.id === claimId); if (!c) return; const my = ++run; current = c; slip.hidden = true; render(c, null); await reveal(my); },
+    async paper(claimId, subId, k) { const d = await load(); current = d.claims.find((x) => x.id === claimId) || current; openPaper(subId, k); },
+  };
 })();

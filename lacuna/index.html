@@ -9,6 +9,7 @@
 <title>Lacuna</title>
 <link rel="stylesheet" href="paper.css">
 <link rel="stylesheet" href="xray.css">
+<link rel="stylesheet" href="board.css">
 <meta name="description" content="Lacuna, the free evidence engine. A private build.">
 <style>
 @font-face { font-family: "Literata"; src: url("../assets/fonts/Literata-var.woff2") format("woff2"); font-weight: 200 900; font-display: block; }
@@ -27,7 +28,7 @@ body { font: 16px/1.5 var(--serif); -webkit-font-smoothing: antialiased; overflo
 .no-gl #rock { display: none; }
 .no-gl body { background: radial-gradient(120% 80% at 50% 20%, #1a1918 0%, #0b0b0a 60%, #050505 100%); }
 
-main { position: relative; z-index: 1; min-height: 100vh; display: grid; grid-template-rows: auto 1fr auto; padding: max(18px, env(safe-area-inset-top)) 16px max(20px, env(safe-area-inset-bottom)); }
+main { position: relative; z-index: 1; min-height: 100vh; display: grid; grid-template-rows: auto 1fr auto; grid-template-columns: minmax(0, 1fr); padding: max(18px, env(safe-area-inset-top)) 16px max(20px, env(safe-area-inset-bottom)); }
 .mast { display: flex; justify-content: space-between; align-items: baseline; font: 500 10.5px/1 var(--mono); letter-spacing: .22em; text-transform: uppercase; color: var(--dim); }
 .mast a { color: inherit; text-decoration: none; }
 .mast a:hover, .mast a:focus-visible { color: var(--ink-2); }
@@ -124,6 +125,24 @@ main { position: relative; z-index: 1; min-height: 100vh; display: grid; grid-te
       <div class="narr-ctl"><button class="narr-next">Next</button><button class="narr-stop">Stop</button></div>
     </div>
   </section>
+  <div class="deeper"><button id="to-board" class="pull" aria-controls="board" aria-expanded="false"><span class="pull-grip" aria-hidden="true"></span>Go deeper: the board</button></div>
+  <section id="board" aria-label="The investigation board" hidden>
+    <div class="board-head">
+      <div class="selector" role="radiogroup" aria-label="Sort the board by">
+        <span class="sel-label">Sort the board</span>
+        <div class="sel-slot">
+          <button role="radio" class="detent" data-sort="category" aria-checked="true">Category</button>
+          <button role="radio" class="detent" data-sort="era" aria-checked="false">Era</button>
+          <button role="radio" class="detent" data-sort="agency" aria-checked="false">Agency</button>
+          <button role="radio" class="detent" data-sort="label" aria-checked="false">Evidence label</button>
+          <span class="handle" aria-hidden="true"></span>
+        </div>
+      </div>
+      <p class="board-q" aria-live="polite"></p>
+    </div>
+    <div class="slate-wrap"><div class="slate"><canvas class="slate-tex" aria-hidden="true"></canvas><div class="plates"></div><div class="pins"></div><svg class="strings" aria-hidden="false" role="group" aria-label="Strings"></svg><div class="proof" role="dialog" aria-label="Why this string exists" hidden></div></div></div>
+    <p class="board-note">Tap a paper to light its strings. Tap a string to see the paper that proves it. No string without a proof status.</p>
+  </section>
   <dialog id="paper" aria-labelledby="paper-title">
     <div class="paper-wrap">
       <figure class="scan"><div class="scan-page"><img alt=""><div class="hl"></div></div><figcaption></figcaption></figure>
@@ -142,5 +161,6 @@ main { position: relative; z-index: 1; min-height: 100vh; display: grid; grid-te
 <script src="paper.js"></script>
 <script src="vault.js" defer></script>
 <script src="xray.js" defer></script>
+<script src="board.js" defer></script>
 </body>
 </html>
