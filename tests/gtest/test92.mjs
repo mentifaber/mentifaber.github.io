@@ -44,6 +44,16 @@ assert.equal(dup.status,202); assert.equal(dup.data.ticket,ticket); assert.equal
 assert.equal(db.lists.filter(x=>x==="lacuna:t:").length,0,"duplicate check does not scan ticket records");
 console.log("  ✓ dedupe uses the SHA-256 claim index without scanning ticket records");
 
+// A stable browser cookie is capped at four accepted claims per UTC day.
+const cookie=accepted.headers.get("set-cookie").split(";")[0];
+for (let i=0;i<3;i++) {
+  const r=await call("/api/lacuna/ask","POST",{claim:"A separate public archive question number "+i+"."},false,{cookie});
+  assert.equal(r.status,202);
+}
+const limited=await call("/api/lacuna/ask","POST",{claim:"A fifth distinct public archive question."},false,{cookie});
+assert.equal(limited.status,429);
+console.log("  ✓ per-asker daily cap returns 429 on the fifth distinct claim");
+
 // Auth and malformed engine payloads.
 assert.equal((await call("/api/lacuna/queue", "GET", undefined, false)).status,401);
 assert.equal((await call("/api/lacuna/queue", "GET", undefined, true, {authorization:"Bearer wrong"})).status,401);
@@ -56,6 +66,8 @@ console.log("  ✓ engine auth, malformed payload and oversized result checks");
 const pulls=await Promise.all([call("/api/lacuna/queue?limit=5"),call("/api/lacuna/queue?limit=5")]);
 assert.equal(pulls.reduce((n,x)=>n+x.data.length,0),1,"a ticket is handed out only once");
 assert.equal((await call("/api/lacuna/ask/"+ticket)).data.state,"searching");
+const searchingDup=await call("/api/lacuna/ask","POST",{claim:valid},false);
+assert.equal(searchingDup.data.ticket,ticket); assert.equal(searchingDup.data.state,"searching");
 const rec=await db.kvGet("lacuna:t:"+ticket); rec.handed=Date.now()-2*60*60*1000-1; await db.kvPut("lacuna:t:"+ticket,rec);
 const again=await call("/api/lacuna/queue?limit=5");
 assert.equal(again.data.length,1,"stale searching ticket is re-queued and handed out again");
