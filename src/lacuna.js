@@ -115,9 +115,7 @@ export async function lacuna(req, env, json, store) {
     if (!reserved.ok) {
       const winner = await st.kvGet(ck), existing = winner && await st.kvGet("lacuna:t:" + winner.ticket);
       if (existing) return reply({ ticket: existing.ticket, state: existing.state }, 202);
-      await st.kvDel(ck);
-      const retry = await st.kvCas(ck, 0, { ticket, v: 1 });
-      if (!retry.ok) return reply({ note: "Please retry this claim in a moment." }, 503);
+      return reply({ note: "Please retry this claim in a moment." }, 503);
     }
     await st.kvPut("lacuna:t:" + ticket, rec);
     await appendIndex(st, "lacuna:d:" + day(created), ticket);
