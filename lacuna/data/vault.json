@@ -1,0 +1,723 @@
+{
+ "engine": "lacuna-engine",
+ "version": "0.1.0",
+ "built": "2026-12-31T14:32:05Z",
+ "run": 7,
+ "custody": {
+  "ok": true,
+  "problem": null,
+  "entries": 26
+ },
+ "audit": {
+  "run": 7,
+  "scored": 5,
+  "documented_precision": 1.0,
+  "floor": 0.95,
+  "canaries_failed": [],
+  "strata": {
+   "label:documented": {
+    "right": 2,
+    "predicted": 2,
+    "precision": 1.0
+   },
+   "label:documented|layer:live": {
+    "right": 2,
+    "predicted": 2,
+    "precision": 1.0
+   },
+   "label:documented|tier:1": {
+    "right": 2,
+    "predicted": 2,
+    "precision": 1.0
+   },
+   "label:gap": {
+    "right": 2,
+    "predicted": 2,
+    "precision": 1.0
+   },
+   "label:gap|layer:live": {
+    "right": 2,
+    "predicted": 2,
+    "precision": 1.0
+   },
+   "label:gap|tier:1": {
+    "right": 1,
+    "predicted": 1,
+    "precision": 1.0
+   },
+   "label:gap|tier:None": {
+    "right": 1,
+    "predicted": 1,
+    "precision": 1.0
+   },
+   "label:proposed": {
+    "right": 1,
+    "predicted": 1,
+    "precision": 1.0
+   },
+   "label:proposed|layer:live": {
+    "right": 1,
+    "predicted": 1,
+    "precision": 1.0
+   },
+   "label:proposed|tier:1": {
+    "right": 1,
+    "predicted": 1,
+    "precision": 1.0
+   }
+  },
+  "paused": false
+ },
+ "claims": [
+  {
+   "id": "northwoods",
+   "text": "The Joint Chiefs proposed staged incidents to justify invading Cuba; the plan suggested sinking a boatload of Cubans; US forces sank a boat of Cuban refugees; the Joint Chiefs approved the plan; and the staged incidents were carried out.",
+   "category": "secret-projects",
+   "heard": "The US military planned fake attacks to justify invading Cuba, and carried them out.",
+   "drawer": "trust-test",
+   "subclaims": [
+    {
+     "id": "northwoods.1",
+     "text": "The Joint Chiefs of Staff wrote down pretexts to justify US military intervention in Cuba.",
+     "label": "documented",
+     "rule": "documented",
+     "why": "A primary record states it, page-cited, and its readings agree.",
+     "evidence": [
+      {
+       "role": "supports",
+       "sha256": "9682d9f6be7110f887f15398b9af7f51b1b54dbce3a62b622917c9925daa5676",
+       "page": 1,
+       "tier": 1,
+       "ocr_agreed": true,
+       "kind": "primary",
+       "title": null,
+       "custodians": [
+        "National Security Archive (George Washington University)"
+       ],
+       "url": "https://nsarchive2.gwu.edu/news/20010430/northwoods.pdf",
+       "quote": "The Joint Chiefs of staff have considered the attached Memorandum'-for .the Chief'of Operations, Cuba Project, which description of pretexts which wouid provide justification for Us military intervention in Cuba.",
+       "readings": [
+        "pp-ocr",
+        "tesseract"
+       ],
+       "variants": [
+        [
+         "Joint Chiefs",
+         "Chief"
+        ],
+        [
+         "staff have considered the attached Memorandum'-for the Chief'of",
+         ""
+        ],
+        [
+         "wouid",
+         "would"
+        ]
+       ]
+      },
+      {
+       "role": "supports",
+       "sha256": "9682d9f6be7110f887f15398b9af7f51b1b54dbce3a62b622917c9925daa5676",
+       "page": 7,
+       "tier": 1,
+       "ocr_agreed": true,
+       "kind": "primary",
+       "title": null,
+       "custodians": [
+        "National Security Archive (George Washington University)"
+       ],
+       "url": "https://nsarchive2.gwu.edu/news/20010430/northwoods.pdf",
+       "quote": "The Joint Chiefs of Staff have considered the attached Memorandum for the Chief of Operations, Cuba Project, which responds to a request* of that office for brief but precise description of pretexts which would provide justification for US military intervention in Cuba.",
+       "readings": [
+        "tesseract",
+        "pp-ocr"
+       ],
+       "variants": [
+        [
+         "attached",
+         "attaoned"
+        ]
+       ]
+      }
+     ],
+     "confidence": {
+      "percent": 90,
+      "factors": {
+       "scan/OCR quality": 0.9,
+       "source provenance": 1.0,
+       "independence of sources": 0.5,
+       "agreement": 1.0,
+       "completeness": 1.0,
+       "extraction certainty": 1.0
+      },
+      "weakest": "independence of sources"
+     },
+     "searched": {
+      "documents": 1,
+      "pages": 15,
+      "layers": [
+       {
+        "source": "nsarchive-ebb-northwoods",
+        "layer": "live",
+        "at": "2026-12-31T14:22:41Z",
+        "found": 1,
+        "cannot_see": "Only the records the Archive chose to post with this briefing book; not the JCS files themselves."
+       }
+      ]
+     }
+    },
+    {
+     "id": "northwoods.2",
+     "text": "The plan suggested sinking a boatload of Cubans, real or simulated.",
+     "label": "documented",
+     "rule": "documented",
+     "why": "A primary record states it, page-cited, and its readings agree.",
+     "evidence": [
+      {
+       "role": "supports",
+       "sha256": "9682d9f6be7110f887f15398b9af7f51b1b54dbce3a62b622917c9925daa5676",
+       "page": 12,
+       "tier": 1,
+       "ocr_agreed": true,
+       "kind": "primary",
+       "title": null,
+       "custodians": [
+        "National Security Archive (George Washington University)"
+       ],
+       "url": "https://nsarchive2.gwu.edu/news/20010430/northwoods.pdf",
+       "quote": "We could sink a boatload of Cubans enroute to Florida (real or simulated).",
+       "readings": [
+        "pp-ocr",
+        "tesseract"
+       ],
+       "variants": [
+        [
+         "boatload",
+         "boatioad"
+        ],
+        [
+         "Florida",
+         "Florlda"
+        ]
+       ]
+      }
+     ],
+     "confidence": {
+      "percent": 90,
+      "factors": {
+       "scan/OCR quality": 0.9,
+       "source provenance": 1.0,
+       "independence of sources": 0.5,
+       "agreement": 1.0,
+       "completeness": 1.0,
+       "extraction certainty": 1.0
+      },
+      "weakest": "independence of sources"
+     },
+     "searched": {
+      "documents": 1,
+      "pages": 15,
+      "layers": [
+       {
+        "source": "nsarchive-ebb-northwoods",
+        "layer": "live",
+        "at": "2026-12-31T14:22:41Z",
+        "found": 1,
+        "cannot_see": "Only the records the Archive chose to post with this briefing book; not the JCS files themselves."
+       }
+      ]
+     }
+    },
+    {
+     "id": "northwoods.3",
+     "text": "US forces sank a boat of Cuban refugees.",
+     "label": "proposed",
+     "rule": "proposed:intent",
+     "why": "The paper shows it proposed, planned or funded. Intent is not execution: no paper we hold shows it done.",
+     "evidence": [
+      {
+       "role": "supports",
+       "sha256": "9682d9f6be7110f887f15398b9af7f51b1b54dbce3a62b622917c9925daa5676",
+       "page": 12,
+       "tier": 1,
+       "ocr_agreed": true,
+       "kind": "primary",
+       "title": null,
+       "custodians": [
+        "National Security Archive (George Washington University)"
+       ],
+       "url": "https://nsarchive2.gwu.edu/news/20010430/northwoods.pdf",
+       "quote": "We could sink a boatload of Cubans enroute to Florida (real or simulated).",
+       "readings": [
+        "pp-ocr",
+        "tesseract"
+       ],
+       "variants": [
+        [
+         "boatload",
+         "boatioad"
+        ],
+        [
+         "Florida",
+         "Florlda"
+        ]
+       ]
+      }
+     ],
+     "confidence": {
+      "percent": 90,
+      "factors": {
+       "scan/OCR quality": 0.9,
+       "source provenance": 1.0,
+       "independence of sources": 0.5,
+       "agreement": 1.0,
+       "completeness": 1.0,
+       "extraction certainty": 1.0
+      },
+      "weakest": "independence of sources"
+     },
+     "searched": {
+      "documents": 1,
+      "pages": 15,
+      "layers": [
+       {
+        "source": "nsarchive-ebb-northwoods",
+        "layer": "live",
+        "at": "2026-12-31T14:22:41Z",
+        "found": 1,
+        "cannot_see": "Only the records the Archive chose to post with this briefing book; not the JCS files themselves."
+       }
+      ]
+     }
+    },
+    {
+     "id": "northwoods.4",
+     "text": "The Joint Chiefs of Staff approved the recommendations.",
+     "label": null,
+     "rule": "gap:not-fully-searched",
+     "why": "Nothing legible says this, but 2 of 15 page(s) could not be read reliably yet, so the search is not complete.",
+     "evidence": [],
+     "confidence": null,
+     "searched": {
+      "documents": 1,
+      "pages": 15,
+      "layers": [
+       {
+        "source": "nsarchive-ebb-northwoods",
+        "layer": "live",
+        "at": "2026-12-31T14:22:41Z",
+        "found": 1,
+        "cannot_see": "Only the records the Archive chose to post with this briefing book; not the JCS files themselves."
+       }
+      ],
+      "unreadable_pages": 2
+     }
+    },
+    {
+     "id": "northwoods.5",
+     "text": "The staged incidents were carried out.",
+     "label": null,
+     "rule": "gap:unreadable",
+     "why": "Paper matches, but the readings of it do not agree on its names, dates or numbers yet (OCR not agreed).",
+     "evidence": [
+      {
+       "role": "unreadable",
+       "sha256": "9682d9f6be7110f887f15398b9af7f51b1b54dbce3a62b622917c9925daa5676",
+       "page": 10,
+       "tier": 1,
+       "ocr_agreed": true,
+       "kind": "primary",
+       "title": null,
+       "custodians": [
+        "National Security Archive (George Washington University)"
+       ],
+       "url": "https://nsarchive2.gwu.edu/news/20010430/northwoods.pdf",
+       "quote": "Since it would seem desirable to use legitimate provocation as the basis for US military intervention in Cuba a cover and deception plan, to include requisite preliminary actions such as has been developed in response to Task 33 oc, could be executed as an initial effort to provoke Cuban reactions.",
+       "readings": [
+        "pp-ocr",
+        "tesseract"
+       ],
+       "variants": [
+        [
+         "legitimate provocation",
+         "egitdmate provooation"
+        ],
+        [
+         "requisite",
+         "requlsite"
+        ],
+        [
+         "such as has been developed in response",
+         ""
+        ],
+        [
+         "Task 33 oc could",
+         "convince the Cubans of imminent 'invasion would"
+        ],
+        [
+         "executed as an initial effort to provoke Cuban reactions",
+         "emphasized Our mllitary posture throughout exeoution of the plan will aliow a"
+        ]
+       ]
+      },
+      {
+       "role": "unreadable",
+       "sha256": "9682d9f6be7110f887f15398b9af7f51b1b54dbce3a62b622917c9925daa5676",
+       "page": 14,
+       "tier": 1,
+       "ocr_agreed": true,
+       "kind": "primary",
+       "title": null,
+       "custodians": [
+        "National Security Archive (George Washington University)"
+       ],
+       "url": "https://nsarchive2.gwu.edu/news/20010430/northwoods.pdf",
+       "quote": "It 18 possible to create an incident which will make 1¢ appear that Communist Cuban MIGs have destroyed a USAF aircraft over international waters in an unprovoked attack, a. Approximately 4 or 5 F-10l aircraft will be dispatched in trail from Homestead AFB, Florida, to the vicinity of Cuba. Their mission will be to reverse course and simulate fakir aircraft for an air defense exercise in southern Florida. i These…",
+       "readings": [
+        "tesseract",
+        "pp-ocr"
+       ],
+       "variants": [
+        [
+         "18 possible",
+         "is passible"
+        ],
+        [
+         "incident",
+         "inoident"
+        ],
+        [
+         "will",
+         "wiil"
+        ],
+        [
+         "1",
+         "it"
+        ],
+        [
+         "aircraft",
+         "aircrart"
+        ],
+        [
+         "attack",
+         "attaek"
+        ],
+        [
+         "F-10l",
+         "F-lol"
+        ],
+        [
+         "aircraft",
+         "aircraft-"
+        ],
+        [
+         "southern",
+         "outhern"
+        ],
+        [
+         "i",
+         ""
+        ],
+        [
+         "conduct",
+         "corduct"
+        ],
+        [
+         "frequent",
+         "freguent"
+        ]
+       ]
+      }
+     ],
+     "confidence": null,
+     "searched": {
+      "documents": 1,
+      "pages": 15,
+      "layers": [
+       {
+        "source": "nsarchive-ebb-northwoods",
+        "layer": "live",
+        "at": "2026-12-31T14:22:41Z",
+        "found": 1,
+        "cannot_see": "Only the records the Archive chose to post with this briefing book; not the JCS files themselves."
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "mkultra",
+   "text": "The CIA ran a program testing drugs on people; some were dosed without their knowledge.",
+   "category": "medicine-injections",
+   "heard": "The CIA drugged people without their knowledge to test mind control.",
+   "drawer": "trust-test",
+   "subclaims": [
+    {
+     "id": "mkultra.1",
+     "text": "The CIA ran a program that tested drugs on people.",
+     "label": null,
+     "rule": "gap:not-searched",
+     "why": "Not searched yet: nothing listed for this has been read.",
+     "evidence": [],
+     "confidence": null,
+     "searched": {
+      "documents": 0,
+      "pages": 0,
+      "layers": []
+     }
+    },
+    {
+     "id": "mkultra.2",
+     "text": "Some people were given drugs without their knowledge.",
+     "label": null,
+     "rule": "gap:not-searched",
+     "why": "Not searched yet: nothing listed for this has been read.",
+     "evidence": [],
+     "confidence": null,
+     "searched": {
+      "documents": 0,
+      "pages": 0,
+      "layers": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "stargate",
+   "text": "The US government funded remote viewing research; it produced actionable intelligence.",
+   "category": "secret-projects",
+   "heard": "The government paid psychics to read minds and spy at a distance, and it worked.",
+   "drawer": "trust-test",
+   "subclaims": [
+    {
+     "id": "stargate.1",
+     "text": "The US government funded remote viewing research.",
+     "label": null,
+     "rule": "gap:not-searched",
+     "why": "Not searched yet: nothing listed for this has been read.",
+     "evidence": [],
+     "confidence": null,
+     "searched": {
+      "documents": 0,
+      "pages": 0,
+      "layers": []
+     }
+    },
+    {
+     "id": "stargate.2",
+     "text": "Remote viewing produced actionable intelligence.",
+     "label": null,
+     "rule": "gap:not-searched",
+     "why": "Not searched yet: nothing listed for this has been read.",
+     "evidence": [],
+     "confidence": null,
+     "searched": {
+      "documents": 0,
+      "pages": 0,
+      "layers": []
+     }
+    }
+   ]
+  }
+ ],
+ "documents": {
+  "9682d9f6be7110f887f15398b9af7f51b1b54dbce3a62b622917c9925daa5676": {
+   "sha256": "9682d9f6be7110f887f15398b9af7f51b1b54dbce3a62b622917c9925daa5676",
+   "title": null,
+   "custodians": [
+    "National Security Archive (George Washington University)"
+   ],
+   "url": "https://nsarchive2.gwu.edu/news/20010430/northwoods.pdf",
+   "kind": "primary",
+   "pages": {
+    "1": "9682d9f6be7110f8-p1.webp",
+    "7": "9682d9f6be7110f8-p7.webp",
+    "12": "9682d9f6be7110f8-p12.webp",
+    "10": "9682d9f6be7110f8-p10.webp",
+    "14": "9682d9f6be7110f8-p14.webp"
+   },
+   "era": 1960,
+   "agencies": [
+    "Joint Chiefs of Staff",
+    "United Nations",
+    "Joint Secretariat",
+    "Secretary of Defense"
+   ],
+   "held_at": [
+    "live"
+   ],
+   "sha1": "0f036256523666bc76b7072f65b77780bf4161c3"
+  }
+ },
+ "gaps": [
+  {
+   "id": "notrepro:9682d9f6be71:2",
+   "kind": "referenced-but-absent",
+   "record": "The report the note on page 2 refers to (“not reproduced herewith”)",
+   "custodian": "Joint Secretariat",
+   "date_range": null,
+   "state": "not-yet-searched",
+   "where_searched": "Page 2 says it was not reproduced in this copy.",
+   "would_close": "The full report from Joint Secretariat's files.",
+   "cited_in": {
+    "sha256": "9682d9f6be7110f887f15398b9af7f51b1b54dbce3a62b622917c9925daa5676",
+    "page": 2
+   },
+   "claim": null,
+   "at": "2026-12-31T14:32:05Z"
+  },
+  {
+   "id": "cite:instances-to-provoke-military-actions-in-cuba-ts-:8March1962",
+   "kind": "referenced-but-absent",
+   "record": "Memorandum for the Chairman, -Joint Chiefs of starf from Chief of Naval Operatdons, subject “Instances to Provoke Military Actions in Cuba (TS)”, dated 8 March 1962",
+   "custodian": "General Craig's office",
+   "date_range": "8 March 1962",
+   "state": "not-yet-searched",
+   "where_searched": "Cited on page 5 as on file in General Craig's office; the vault does not hold it.",
+   "would_close": "The memorandum itself: a declassification release or a reading-room copy of it.",
+   "cited_in": {
+    "sha256": "9682d9f6be7110f887f15398b9af7f51b1b54dbce3a62b622917c9925daa5676",
+    "page": 5
+   },
+   "claim": null,
+   "at": "2026-12-31T14:32:05Z"
+  },
+  {
+   "id": "cite:operation-mongoose:5March1962",
+   "kind": "referenced-but-absent",
+   "record": "Memorandum for General Craig from Chief of Operations, Cuba Project, subject “Operation MONGOOSE”, dated 5 March 1962",
+   "custodian": "General Craig's office",
+   "date_range": "5 March 1962",
+   "state": "not-yet-searched",
+   "where_searched": "Cited on page 5 as on file in General Craig's office; the vault does not hold it.",
+   "would_close": "The memorandum itself: a declassification release or a reading-room copy of it.",
+   "cited_in": {
+    "sha256": "9682d9f6be7110f887f15398b9af7f51b1b54dbce3a62b622917c9925daa5676",
+    "page": 5
+   },
+   "claim": null,
+   "at": "2026-12-31T14:32:05Z"
+  },
+  {
+   "id": "claim:northwoods.5",
+   "kind": "not-yet-searched",
+   "record": "A record of what the Secretary of Defense and the President did with JCS 1969/321 after 13 March 1962",
+   "custodian": "National Archives (Records of the Joint Chiefs of Staff); John F. Kennedy Presidential Library",
+   "date_range": "March–December 1962",
+   "state": "not-yet-searched",
+   "where_searched": [
+    {
+     "source": "nsarchive-ebb-northwoods",
+     "layer": "live",
+     "at": "2026-12-31T14:22:41Z",
+     "found": 1,
+     "cannot_see": "Only the records the Archive chose to post with this briefing book; not the JCS files themselves."
+    }
+   ],
+   "would_close": "A decision memorandum or meeting record answering the 13 March 1962 memorandum.",
+   "cited_in": null,
+   "claim": "northwoods.5",
+   "at": "2026-12-31T14:32:05Z"
+  }
+ ],
+ "strings": [
+  {
+   "subclaim": "northwoods.1",
+   "doc": "9682d9f6be7110f887f15398b9af7f51b1b54dbce3a62b622917c9925daa5676",
+   "page": 1,
+   "tension": "taut"
+  },
+  {
+   "subclaim": "northwoods.1",
+   "doc": "9682d9f6be7110f887f15398b9af7f51b1b54dbce3a62b622917c9925daa5676",
+   "page": 7,
+   "tension": "taut"
+  },
+  {
+   "subclaim": "northwoods.2",
+   "doc": "9682d9f6be7110f887f15398b9af7f51b1b54dbce3a62b622917c9925daa5676",
+   "page": 12,
+   "tension": "taut"
+  },
+  {
+   "subclaim": "northwoods.3",
+   "doc": "9682d9f6be7110f887f15398b9af7f51b1b54dbce3a62b622917c9925daa5676",
+   "page": 12,
+   "tension": "sagging"
+  },
+  {
+   "subclaim": "northwoods.4",
+   "doc": null,
+   "page": null,
+   "tension": "void"
+  },
+  {
+   "subclaim": "northwoods.5",
+   "doc": null,
+   "page": null,
+   "tension": "void"
+  },
+  {
+   "subclaim": "mkultra.1",
+   "doc": null,
+   "page": null,
+   "tension": "void"
+  },
+  {
+   "subclaim": "mkultra.2",
+   "doc": null,
+   "page": null,
+   "tension": "void"
+  },
+  {
+   "subclaim": "stargate.1",
+   "doc": null,
+   "page": null,
+   "tension": "void"
+  },
+  {
+   "subclaim": "stargate.2",
+   "doc": null,
+   "page": null,
+   "tension": "void"
+  },
+  {
+   "gap": "notrepro:9682d9f6be71:2",
+   "doc": "9682d9f6be7110f887f15398b9af7f51b1b54dbce3a62b622917c9925daa5676",
+   "page": 2,
+   "tension": "void"
+  },
+  {
+   "gap": "cite:instances-to-provoke-military-actions-in-cuba-ts-:8March1962",
+   "doc": "9682d9f6be7110f887f15398b9af7f51b1b54dbce3a62b622917c9925daa5676",
+   "page": 5,
+   "tension": "void"
+  },
+  {
+   "gap": "cite:operation-mongoose:5March1962",
+   "doc": "9682d9f6be7110f887f15398b9af7f51b1b54dbce3a62b622917c9925daa5676",
+   "page": 5,
+   "tension": "void"
+  }
+ ],
+ "new_finds": [
+  {
+   "sha256": "9682d9f6be7110f887f15398b9af7f51b1b54dbce3a62b622917c9925daa5676",
+   "title": null,
+   "custodian": "National Security Archive (George Washington University)",
+   "url": "https://nsarchive2.gwu.edu/news/20010430/northwoods.pdf",
+   "first_seen": "2026-12-31T14:22:50Z"
+  }
+ ],
+ "searches": [
+  {
+   "source": "nsarchive-ebb-northwoods",
+   "layer": "live",
+   "query": "urls",
+   "at": "2026-12-31T14:22:41Z",
+   "found": 1,
+   "cannot_see": "Only the records the Archive chose to post with this briefing book; not the JCS files themselves."
+  }
+ ]
+}

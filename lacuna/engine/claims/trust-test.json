@@ -1,0 +1,55 @@
+{
+  "_note": "Sample claims for the trust-test drawer. Each subclaim names what the paper must contain (match: groups of alternatives, all required in one passage) and what would contradict it (against). The engine finds the paper and the rules assign the label; nothing here is a label.",
+  "claims": [
+    {
+      "id": "northwoods",
+      "category": "secret-projects", "drawer": "trust-test",
+      "heard": "The US military planned fake attacks to justify invading Cuba, and carried them out.",
+      "text": "The Joint Chiefs proposed staged incidents to justify invading Cuba; the plan suggested sinking a boatload of Cubans; US forces sank a boat of Cuban refugees; the Joint Chiefs approved the plan; and the staged incidents were carried out.",
+      "sources": ["nsarchive-ebb-northwoods", "ia-texts-northwoods"],
+      "subclaims": [
+        {"text": "The Joint Chiefs of Staff wrote down pretexts to justify US military intervention in Cuba.", "asserts": "exists",
+         "match": [["joint chiefs of staff"], ["pretexts", "pretext"], ["justification", "justify"], ["military intervention"], ["cuba"]]},
+        {"text": "The plan suggested sinking a boatload of Cubans, real or simulated.", "asserts": "exists",
+         "match": [["sink"], ["boatload"], ["cubans"]]},
+        {"text": "US forces sank a boat of Cuban refugees.", "asserts": "happened",
+         "match": [["sink", "sank", "sunk"], ["boatload", "boat"], ["cubans"]]},
+        {"text": "The Joint Chiefs of Staff approved the recommendations.", "asserts": "exists",
+         "match": [["joint chiefs"], ["approved"], ["recommendations"]]},
+        {"text": "The staged incidents were carried out.", "asserts": "happened",
+         "match": [["incidents", "pretexts", "provocation"], ["carried out", "executed", "conducted", "took place"]],
+         "gap": {"record": "A record of what the Secretary of Defense and the President did with JCS 1969/321 after 13 March 1962",
+                 "custodian": "National Archives (Records of the Joint Chiefs of Staff); John F. Kennedy Presidential Library",
+                 "dates": "March–December 1962", "state": "not-yet-searched",
+                 "would_close": "A decision memorandum or meeting record answering the 13 March 1962 memorandum."}}
+      ]
+    },
+    {
+      "id": "mkultra",
+      "category": "medicine-injections", "drawer": "trust-test",
+      "heard": "The CIA drugged people without their knowledge to test mind control.",
+      "text": "The CIA ran a program testing drugs on people; some were dosed without their knowledge.",
+      "sources": ["ia-texts-mkultra"],
+      "subclaims": [
+        {"text": "The CIA ran a program that tested drugs on people.", "asserts": "happened",
+         "match": [["central intelligence agency", "cia"], ["mkultra", "mk-ultra"], ["drug", "drugs", "lsd"], ["tested", "testing", "experiments", "administered"]]},
+        {"text": "Some people were given drugs without their knowledge.", "asserts": "happened",
+         "match": [["drug", "drugs", "lsd"], ["unwitting", "without their knowledge"]]}
+      ]
+    },
+    {
+      "id": "stargate",
+      "category": "secret-projects", "drawer": "trust-test",
+      "heard": "The government paid psychics to read minds and spy at a distance, and it worked.",
+      "text": "The US government funded remote viewing research; it produced actionable intelligence.",
+      "sources": ["ia-texts-stargate"],
+      "subclaims": [
+        {"text": "The US government funded remote viewing research.", "asserts": "exists",
+         "match": [["remote viewing"], ["program", "project", "research"], ["fund", "funded", "funding", "contract"]]},
+        {"text": "Remote viewing produced actionable intelligence.", "asserts": "happened",
+         "match": [["remote viewing"], ["actionable", "useful in intelligence operations"]],
+         "against": ["never been used", "no case", "not been used", "unproven"]}
+      ]
+    }
+  ]
+}
