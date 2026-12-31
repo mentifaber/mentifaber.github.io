@@ -82,6 +82,7 @@ await db.kvPut("lacuna:t:"+oldId,{ticket:oldId,claim:oldClaim,created:oldTime,st
 await db.kvPut("lacuna:r:"+oldId,{private:"result"});
 await db.kvPut("lacuna:c:"+oldKey,{ticket:oldId,v:1});
 await db.kvPut("lacuna:d:"+oldDay,{ids:[oldId],v:1});
+await db.kvPut("lacuna:expiry-hour",{hour:Math.floor(Date.now()/3600000)-1,v:1});
 await call("/api/lacuna/ask/"+ticket);
 assert.equal(await db.kvGet("lacuna:t:"+oldId),null);
 assert.equal(await db.kvGet("lacuna:r:"+oldId),null);
