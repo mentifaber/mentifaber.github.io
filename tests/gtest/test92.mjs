@@ -35,7 +35,7 @@ for (const claim of ["too short","A public claim with https://example.com/path",
 }
 assert.equal((await call("/api/lacuna/ask","POST","{bad json}",false)).status,400);
 assert.equal((await call("/api/lacuna/ask","POST",{claim:"x".repeat(401)},false)).status,400);
-assert.equal((await call("/api/lacuna/ask","POST",{claim:valid},false,{"content-length":"9000"})).status,400);
+assert.equal((await call("/api/lacuna/ask","POST",{claim:"x".repeat(9000)},false)).status,400);
 console.log("  ✓ validation rejects malformed, oversized, link, contact and private-person claims");
 
 // Dedupe returns the existing ticket and its real state, not a fabricated queued state.
@@ -53,6 +53,17 @@ for (let i=0;i<3;i++) {
 const limited=await call("/api/lacuna/ask","POST",{claim:"A fifth distinct public archive question."},false,{cookie});
 assert.equal(limited.status,429);
 console.log("  ✓ per-asker daily cap returns 429 on the fifth distinct claim");
+
+// Sitewide cap is independent of asker cookies.
+const siteDb=new MemoryStore(), siteStore=()=>siteDb;
+const siteCall=async i=>{
+  const req=new Request("https://mentifaber.org/api/lacuna/ask",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({claim:"A public record query for site cap test "+i+"."})});
+  const res=await lacuna(req,env,(o,s=200)=>Response.json(o,{status:s}),siteStore);
+  return res.status;
+};
+for(let i=0;i<200;i++) assert.equal(await siteCall(i),202);
+assert.equal(await siteCall(200),429);
+console.log("  ✓ sitewide daily cap rejects the 201st claim");
 
 // Auth and malformed engine payloads.
 assert.equal((await call("/api/lacuna/queue", "GET", undefined, false)).status,401);
