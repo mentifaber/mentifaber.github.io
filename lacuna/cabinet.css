@@ -50,6 +50,7 @@
 .folder-mini { position: relative; display: block; height: 44px; background: #cdb173 url("tex/manila.webp") 0 0 / 600px 600px; border-radius: 2px; box-shadow: inset 0 0 0 1px rgba(120,86,34,.4), 0 6px 10px rgba(0,0,0,.55); }
 .folder-mini .tab { position: absolute; left: 14px; top: -14px; padding: 3px 12px; background: inherit; border-radius: 3px 3px 0 0; font: 700 10px/1.2 "Courier Prime", "Courier New", monospace; letter-spacing: .14em; text-transform: uppercase; color: #2a2014; box-shadow: inset 0 1px 0 rgba(255,240,200,.3); }
 .tt-heard { font: italic 400 14px/1.45 "Literata", Georgia, serif; color: #ddd4c3; }
+.tt-split { font: 400 13px/1.5 "Literata", Georgia, serif; color: #b9b0a0; }
 .tt-tally { display: flex; flex-wrap: wrap; gap: 6px; }
 .t { padding: 3px 8px; font: 700 10px/1.2 "Martian Mono", monospace; letter-spacing: .1em; text-transform: uppercase; color: #e8e0cf; border: 1.5px solid currentColor; }
 .t.documented { color: #e7a08f; } .t.proposed { color: #a5b9e3; border-style: dashed; } .t.disputed { color: #e2c08a; border-style: double; border-width: 3px; } .t.none { color: #cfcfcf; border-radius: 10px; } .t.gap { color: #bdb6aa; background: #0c0c0c; border-color: #0c0c0c; }

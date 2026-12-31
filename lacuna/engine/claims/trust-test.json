@@ -107,26 +107,41 @@
       "would_close": "A decision memorandum or meeting record answering the 13 March 1962 memorandum."
      }
     }
-   ]
+   ],
+   "split": "The memo proves a plan was written. It does not prove the plan was approved or carried out. Those parts need their own paper."
   },
   {
    "id": "mkultra",
    "category": "medicine-injections",
    "drawer": "trust-test",
    "heard": "The CIA drugged people without their knowledge to test mind control.",
-   "text": "The CIA ran a program testing drugs on people; some were dosed without their knowledge.",
+   "text": "The CIA ran a drug-testing program; it tested drugs on people; some were dosed without their consent; the purpose was mind control.",
    "sources": [
     "ia-texts-mkultra"
    ],
    "subclaims": [
     {
-     "text": "The CIA ran a program that tested drugs on people.",
-     "asserts": "happened",
+     "text": "The CIA ran a drug-testing program.",
+     "asserts": "exists",
      "match": [
       [
        "central intelligence agency",
        "cia"
       ],
+      [
+       "mkultra",
+       "mk-ultra"
+      ],
+      [
+       "program",
+       "project"
+      ]
+     ]
+    },
+    {
+     "text": "The program tested drugs on people.",
+     "asserts": "happened",
+     "match": [
       [
        "mkultra",
        "mk-ultra"
@@ -141,11 +156,16 @@
        "testing",
        "experiments",
        "administered"
+      ],
+      [
+       "subjects",
+       "persons",
+       "people"
       ]
      ]
     },
     {
-     "text": "Some people were given drugs without their knowledge.",
+     "text": "Some people were dosed without their knowledge or consent.",
      "asserts": "happened",
      "match": [
       [
@@ -155,11 +175,36 @@
       ],
       [
        "unwitting",
-       "without their knowledge"
+       "without their knowledge",
+       "without consent",
+       "without their consent"
+      ]
+     ]
+    },
+    {
+     "text": "The purpose was to control minds or behaviour.",
+     "asserts": "exists",
+     "match": [
+      [
+       "mkultra",
+       "mk-ultra"
+      ],
+      [
+       "behavior",
+       "behaviour",
+       "mind control",
+       "brainwashing",
+       "interrogation"
+      ],
+      [
+       "control",
+       "modification",
+       "influence"
       ]
      ]
     }
-   ]
+   ],
+   "split": "Program, subjects, consent, and purpose are four different claims. Each needs its own record."
   },
   {
    "id": "stargate",
@@ -210,26 +255,45 @@
       "unproven"
      ]
     }
-   ]
+   ],
+   "split": "Funding research and producing usable intelligence are not the same claim."
   },
   {
    "id": "sea-spray",
    "category": "medicine-injections",
    "drawer": "trust-test",
    "heard": "The government sprayed chemicals over American cities to test them on people.",
-   "text": "The US Army released particles or bacteria over a US city in a test; residents were not told.",
+   "text": "A test agent was released; over a US city; residents were not told; it harmed people.",
    "sources": [
     "ia-texts-sea-spray"
    ],
    "subclaims": [
     {
-     "text": "The US Army released bacteria or particles over a US city in a test.",
+     "text": "A test agent (bacteria or particles) was released in a US Army or Navy test.",
      "asserts": "happened",
      "match": [
       [
        "army",
        "navy"
       ],
+      [
+       "serratia",
+       "zinc cadmium sulfide",
+       "bacillus",
+       "bacteria",
+       "particles"
+      ],
+      [
+       "released",
+       "sprayed",
+       "dispersed"
+      ]
+     ]
+    },
+    {
+     "text": "It was released over a named US city.",
+     "asserts": "happened",
+     "match": [
       [
        "serratia",
        "zinc cadmium sulfide",
@@ -245,7 +309,8 @@
        "san francisco",
        "minneapolis",
        "st. louis",
-       "city"
+       "st louis",
+       "new york"
       ]
      ]
     },
@@ -265,21 +330,45 @@
        "unaware"
       ]
      ]
+    },
+    {
+     "text": "The release harmed people's health.",
+     "asserts": "happened",
+     "match": [
+      [
+       "serratia",
+       "zinc cadmium sulfide",
+       "bacteria"
+      ],
+      [
+       "infection",
+       "illness",
+       "health effects",
+       "died",
+       "harm"
+      ]
+     ],
+     "against": [
+      "no evidence",
+      "not harmful",
+      "no adverse"
+     ]
     }
-   ]
+   ],
+   "split": "What was released, where, who knew, and what it did to people must be separated city by city."
   },
   {
    "id": "havana",
    "category": "sound-frequency",
    "drawer": "trust-test",
    "heard": "A foreign weapon is beaming energy at US diplomats and causing Havana syndrome.",
-   "text": "US officials reported unexplained health incidents; a foreign adversary caused them with directed energy.",
+   "text": "US personnel reported injuries; something external caused them; the cause was a directed-energy weapon; a foreign adversary used it.",
    "sources": [
     "ia-texts-havana"
    ],
    "subclaims": [
     {
-     "text": "US officials reported unexplained health incidents.",
+     "text": "US personnel reported unexplained health incidents.",
      "asserts": "exists",
      "match": [
       [
@@ -294,7 +383,48 @@
      ]
     },
     {
-     "text": "A foreign adversary caused them with directed energy.",
+     "text": "Something external caused the reported injuries.",
+     "asserts": "happened",
+     "match": [
+      [
+       "anomalous health incidents",
+       "symptoms",
+       "injuries"
+      ],
+      [
+       "caused by",
+       "external cause",
+       "mechanism"
+      ]
+     ],
+     "against": [
+      "preexisting conditions",
+      "environmental factors",
+      "conventional illnesses"
+     ]
+    },
+    {
+     "text": "The cause was a directed-energy weapon.",
+     "asserts": "happened",
+     "match": [
+      [
+       "directed energy",
+       "pulsed radiofrequency",
+       "radiofrequency energy"
+      ],
+      [
+       "weapon",
+       "device",
+       "cause"
+      ]
+     ],
+     "against": [
+      "very unlikely",
+      "no credible evidence"
+     ]
+    },
+    {
+     "text": "A foreign adversary was behind it.",
      "asserts": "happened",
      "match": [
       [
@@ -302,18 +432,18 @@
        "foreign actor"
       ],
       [
-       "directed energy",
-       "pulsed radiofrequency",
-       "radiofrequency energy"
+       "responsible",
+       "behind",
+       "caused"
       ]
      ],
      "against": [
       "very unlikely",
-      "unlikely that a foreign adversary",
-      "no credible evidence"
+      "unlikely that a foreign adversary"
      ]
     }
-   ]
+   ],
+   "split": "Reported injuries, cause, weapon, and attacker are separate claims. Do not let one carry the others."
   },
   {
    "id": "haarp",
@@ -368,14 +498,15 @@
       "no effect on weather"
      ]
     }
-   ]
+   ],
+   "split": "What the facility is built to study and what it can steer are different questions."
   },
   {
    "id": "phone-listening",
    "category": "sound-frequency",
    "drawer": "trust-test",
    "heard": "Your phone is listening to your conversations to target ads.",
-   "text": "Phone apps can access the microphone; companies record conversations to target ads.",
+   "text": "Apps can get microphone permission; they record conversations; the recordings are sent off the phone; they are used to target ads.",
    "sources": [
     "ia-texts-phone-listening"
    ],
@@ -399,32 +530,71 @@
      ]
     },
     {
-     "text": "Companies record conversations through phones to target ads.",
+     "text": "Apps record conversations in the background.",
      "asserts": "happened",
      "match": [
       [
        "microphone",
+       "audio"
+      ],
+      [
+       "conversations",
+       "speech"
+      ],
+      [
+       "recorded",
+       "recording",
+       "listening"
+      ]
+     ],
+     "against": [
+      "no evidence",
+      "did not find"
+     ]
+    },
+    {
+     "text": "The recordings are sent off the phone.",
+     "asserts": "happened",
+     "match": [
+      [
        "audio",
-       "conversations"
+       "recordings",
+       "microphone"
+      ],
+      [
+       "transmitted",
+       "sent",
+       "uploaded"
+      ]
+     ],
+     "against": [
+      "no evidence",
+      "did not find"
+     ]
+    },
+    {
+     "text": "The recordings are used to target ads.",
+     "asserts": "happened",
+     "match": [
+      [
+       "audio",
+       "conversations",
+       "microphone"
       ],
       [
        "advertising",
        "ads",
        "targeted"
-      ],
-      [
-       "recorded",
-       "listening",
-       "captured"
       ]
      ],
      "against": [
       "no evidence",
-      "did not find",
-      "not listening"
+      "not listening",
+      "did not find"
      ]
     }
-   ]
+   ],
+   "split": "Microphone permission, recording, transmission, and ad use are four links. A break anywhere breaks the chain."
   }
  ]
 }

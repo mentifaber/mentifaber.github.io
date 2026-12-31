@@ -95,7 +95,7 @@ def build(include_images=True):
     out_dir = config.export_path().parent / "pages"
     claims, docs_used, gaps_used = {}, {}, []
     for c in __import__("lacuna_engine.reason", fromlist=["load_claims"]).load_claims():
-        claims[c["id"]] = dict(id=c["id"], text=c["text"], category=c.get("category"), heard=c.get("heard"), drawer=c.get("drawer"), subclaims=[])
+        claims[c["id"]] = dict(id=c["id"], text=c["text"], category=c.get("category"), heard=c.get("heard"), split=c.get("split"), drawer=c.get("drawer"), subclaims=[])
     for sid, l in sorted(labels.items()):
         if l["quarantined"] or l["claim"] not in claims: continue
         ev = json.loads(l["evidence"] or "[]")

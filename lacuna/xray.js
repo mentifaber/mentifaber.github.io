@@ -8,6 +8,9 @@
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const strip = $("#strip"), slip = $("#slip"), xray = $("#xray"), slips = $(".slips", xray), dlg = $("#paper");
   if (!strip) return;
+  // the example claim must never clip mid-phrase: phones get a shorter one that fits their strip
+  const fitPlaceholder = () => { strip.claim.placeholder = matchMedia("(max-width: 560px)").matches ? "“Phones slowed on purpose.”" : "“Updates slow old phones on purpose.”"; };
+  fitPlaceholder(); matchMedia("(max-width: 560px)").addEventListener("change", fitPlaceholder);
   let data = null, current = null, mode = "quiet", run = 0;
   const STAMP = { documented: "Documented", proposed: "Proposed", disputed: "Disputed", none: "No evidence" };
   const wait = (ms) => new Promise((r) => setTimeout(r, reduce ? 0 : ms));
@@ -37,23 +40,7 @@
     return best && best.c;
   }
 
-  // ── a rubber stamp, inked: its shape says the label as much as its word does (never colour alone) ──
-  let sid = 0;
-  function stamp(label) {
-    const id = "ink" + ++sid, word = STAMP[label];
-    const shape = { documented: `<rect x="5" y="5" width="250" height="70" rx="3"/><rect x="11" y="11" width="238" height="58" rx="2" stroke-width="2"/>`,
-      proposed: `<rect x="6" y="6" width="248" height="68" rx="18" stroke-dasharray="14 7"/>`,
-      disputed: `<path d="M6 6 H118 L126 22 L114 40 L128 58 L120 74 H6 Z M140 6 H254 V74 H136 L146 58 L132 40 L144 22 Z"/>`,
-      none: `<ellipse cx="130" cy="40" rx="124" ry="34"/><ellipse cx="130" cy="40" rx="116" ry="27" stroke-width="2"/>` }[label];
-    return `<svg class="stamp-ink" viewBox="0 0 260 80" role="img" aria-label="Stamped: ${word}">
-      <defs><filter id="${id}" x="-5%" y="-10%" width="110%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="${sid * 7}" result="n"/>
-        <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.6 2.05" result="holes"/>
-        <feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="${sid * 13}" result="p"/><feColorMatrix in="p" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.5 1.45" result="press"/>
-        <feComposite in="SourceGraphic" in2="holes" operator="in" result="a"/><feComposite in="a" in2="press" operator="in" result="b"/>
-        <feDisplacementMap in="b" in2="n" scale="2.2"/></filter></defs>
-      <g filter="url(#${id})" fill="none" stroke="currentColor" stroke-width="4.6">${shape}
-        <text x="130" y="${label === "none" ? 49 : 51}" text-anchor="middle" fill="currentColor" stroke="none" font-size="${word.length > 10 ? 27 : 31}" letter-spacing="3">${word.toUpperCase()}</text></g></svg>`;
-  }
+  const stamp = (label) => window.LacunaStamp(label);
 
   function confText(c) {
     if (!c) return "";
@@ -90,7 +77,7 @@
       ${fault}
       <p class="rule">${searchedLine(s)}</p>
       <div class="prove-only">${gap ? "" : factors(s.confidence)}</div>
-      ${ev.length ? `<div class="papers">${ev.map((e, k) => `<button class="paper-btn" data-sub="${esc(s.id)}" data-ev="${k}">${e.role === "contradicts" ? "Show the paper against it" : e.role === "unreadable" ? "Show the unreadable paper" : ev.length > 1 ? `Show me the paper · p. ${e.page}` : "Show me the paper"}</button>`).join("")}</div>` : ""}
+      ${ev.length ? `<div class="papers">${ev.map((e, k) => `<button class="paper-btn" data-sub="${esc(s.id)}" data-ev="${k}">${e.role === "contradicts" ? "Show the paper against it" : e.role === "unreadable" ? "Show the unreadable paper" : "Show me the paper"} · p. ${e.page}</button>`).join("")}</div>` : ""}
     </article></li>`;
   }
 
@@ -127,7 +114,8 @@
     $(".heard", xray).textContent = c.heard || c.text;
     const fed = $(".fed", xray); const same = q && words(q).join(" ") === words(c.heard || "").join(" ");
     fed.hidden = !q || same; if (!same && q) fed.textContent = `You fed: “${q}”. The engine has checked the claim above; this is its paper.`;
-    $(".splitnote", xray).textContent = `Split into ${c.subclaims.length} parts. Each is stamped on its own paper; this slip never carries one verdict for all of them.`;
+    $(".splitnote", xray).textContent = c.split || "Each part is stamped on its own paper; this slip never carries one verdict for all of them.";
+    $(".partcount", xray).textContent = `${c.subclaims.length} parts, each stamped on its own paper.`;
     slips.innerHTML = c.subclaims.map((s, i) => slipHTML(s, i, c.subclaims.length)).join("");
     const gaps = gapsFor(c), miss = $(".missing", xray);
     miss.hidden = !gaps.length; $(".tags", miss).innerHTML = gaps.map(tagHTML).join("");

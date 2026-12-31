@@ -12,6 +12,7 @@ const ok = (m) => console.log("ok " + DEV + " " + m);
 const p = await ctx.newPage(), errs = []; p.on("pageerror", (e) => errs.push(e.message));
 await p.goto("http://localhost:8099/lacuna/"); await p.waitForFunction(() => /lit|no-gl/.test(document.documentElement.className), null, { timeout: 15000 });
 assert.equal(await p.getAttribute('meta[name="robots"]', "content"), "noindex, nofollow, noarchive");
+assert.match(await p.evaluate(() => getComputedStyle(document.documentElement).backgroundImage), /rock-preview\.webp/, "first paint is already the stone, never a black page");
 assert.equal(await p.textContent("h1"), "LACUNA"); assert.equal(await p.textContent("#ask"), "What have you heard?");
 assert.equal(await p.inputValue("#claim"), ""); assert.equal(await p.isHidden("#slip"), true);
 assert.equal(await p.evaluate(() => document.querySelectorAll("nav, table, .card, .chip, select").length), 0, "no dashboard furniture on the first viewport");
@@ -60,6 +61,18 @@ assert.equal(await q.$$eval("#paper .strata .layer", (x) => x.length), 3);
 assert.equal(await q.evaluate(() => document.activeElement.className), "close", "focus moves into the paper");
 await q.keyboard.press("Escape"); assert.equal(await q.isVisible("#paper"), false);
 ok("Show me the paper: the page image, the highlighted passage, the hash, custody and strata; Escape puts it back");
+// Idris's review (31 Dec): every proof button carries its page; the sheet is opaque; its close bar stays on screen
+for (const t of await q.$$eval(".paper-btn", (x) => x.map((b) => b.textContent))) assert.match(t, /· p\. \d+$/, "every proof button names its page");
+await q.click(".paper-btn"); await q.waitForSelector("#paper[open]");
+assert.equal(await q.evaluate(() => getComputedStyle(document.querySelector("#paper"), "::backdrop").backgroundColor), "rgb(5, 5, 5)", "the backdrop is fully opaque");
+await q.evaluate(() => { const d = document.querySelector("#paper"); d.scrollTop = 0; });
+const cb = await q.evaluate(() => { const r = document.querySelector("#paper .close").getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight + 1; });
+assert.ok(cb, "'Put the paper back' is on screen without scrolling to the end");
+await q.keyboard.press("Escape");
+const ph = await q.evaluate(() => { const i = document.querySelector("#claim"), cs = getComputedStyle(i), c = document.createElement("canvas").getContext("2d"); c.font = `italic ${cs.fontSize} ${cs.fontFamily}`; return c.measureText(i.placeholder).width <= i.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight); });
+assert.ok(ph, "the example claim never clips mid-phrase");
+assert.equal(await q.evaluate(() => document.querySelector(".mast").getBoundingClientRect().height < 48), true, "the mast sits on one line");
+ok("review fixes: page-numbered proof buttons, opaque paper sheet with its close bar on screen, placeholder and mast fit");
 
 await q.focus('.lever-pos[data-mode="quiet"]'); await q.keyboard.press("ArrowRight");
 assert.equal(await q.getAttribute('.lever-pos[data-mode="prove"]', "aria-checked"), "true");

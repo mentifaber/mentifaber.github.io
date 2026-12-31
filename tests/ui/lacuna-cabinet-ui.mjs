@@ -34,7 +34,9 @@ await p.click('.drawer-front[data-drawer="trust"]'); await p.waitForSelector("#d
 const ids = await p.$$eval("#dw-trust .tt", (x) => x.map((e) => e.dataset.claim));
 for (const want of ["northwoods", "sea-spray", "havana", "stargate", "haarp", "phone-listening"]) assert.ok(ids.includes(want), `trust test holds ${want}`);
 assert.match(await p.textContent('#dw-trust .tt[data-claim="northwoods"]'), /Documented 2/);
-assert.match(await p.textContent('#dw-trust .tt[data-claim="haarp"]'), /Not searched yet/);
+assert.match(await p.textContent('#dw-trust .tt[data-claim="haarp"]'), /Not searched yet\. No stamp\./);
+assert.match(await p.textContent("#dw-trust .drawer-note"), /^Hard examples, split into parts\. No thumb on the scale\. A documented part does not carry the rest, and a missing part does not erase the paper that exists\. A folder Lacuna has not searched says so\.$/);
+for (const c of vault.claims.filter((c) => c.drawer === "trust-test")) assert.ok((await p.textContent(`#dw-trust .tt[data-claim="${c.id}"]`)).includes(c.split), `${c.id}: Idris's split line, verbatim`);
 ok("trust test: all six hard examples; checked ones tally their parts, unchecked ones say so");
 
 await p.click('.drawer-front[data-drawer="bench"]'); await p.waitForSelector("#dw-bench.out .drop");

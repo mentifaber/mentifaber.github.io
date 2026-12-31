@@ -11,15 +11,15 @@
 #board[hidden] { display: none; }
 .board-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; margin: 0 0 14px; }
 .board-q { margin: 0; font: italic 400 17px/1.4 "Literata", Georgia, serif; color: #d9d1c1; }
-.board-note { margin: 12px 0 0; font: 400 12px/1.5 "Martian Mono", monospace; color: #958d80; }
+.board-note { margin: 12px 0 0; font: 400 12px/1.5 "Martian Mono", monospace; color: #b9b0a0; }
 
 /* the selector: a steel slot with four engraved detents and a heavy brass handle that is pulled between them */
 .selector { display: flex; align-items: center; gap: 12px; }
 .sel-label { font: 600 10.5px/1.2 "Martian Mono", monospace; letter-spacing: .2em; text-transform: uppercase; color: #a49c8e; }
 .sel-slot { --at: 0; position: relative; display: grid; grid-template-columns: repeat(4, minmax(84px, 1fr)); padding: 6px; border-radius: 4px; touch-action: none;
   background: url("tex/steel.webp") 0 0 / 300px 300px; box-shadow: inset 0 2px 4px rgba(0,0,0,.55), inset 0 -1px 0 rgba(255,255,255,.2), 0 3px 8px rgba(0,0,0,.6); }
-.sel-slot::before { content: ""; position: absolute; left: 14px; right: 14px; top: 50%; height: 4px; margin-top: -2px; border-radius: 2px; background: #0c0d0e; box-shadow: inset 0 1px 2px #000, 0 1px 0 rgba(255,255,255,.18); }
-.detent { position: relative; z-index: 1; min-height: 46px; padding: 22px 6px 4px; border: 0; background: none; cursor: pointer; font: 600 10.5px/1.1 "Martian Mono", monospace; letter-spacing: .08em; text-transform: uppercase; color: #20242a; text-shadow: 0 1px 0 rgba(255,255,255,.35); }
+.sel-slot::before { content: ""; position: absolute; left: 14px; right: 14px; top: 15px; height: 4px; margin-top: -2px; border-radius: 2px; background: #0c0d0e; box-shadow: inset 0 1px 2px #000, 0 1px 0 rgba(255,255,255,.18); }
+.detent { position: relative; z-index: 1; min-height: 52px; padding: 30px 4px 6px; white-space: nowrap; border: 0; background: none; cursor: pointer; font: 600 10.5px/1.1 "Martian Mono", monospace; letter-spacing: .08em; text-transform: uppercase; color: #20242a; text-shadow: 0 1px 0 rgba(255,255,255,.35); }
 .detent::before { content: ""; position: absolute; left: 50%; top: 9px; width: 2px; height: 8px; margin-left: -1px; background: #111; box-shadow: 1px 0 0 rgba(255,255,255,.25); }
 .detent[aria-checked="true"] { color: #000; }
 .detent:focus-visible { outline: 2px solid #efe2b5; outline-offset: -2px; }
@@ -31,9 +31,11 @@
 
 /* the slate */
 .slate-wrap { position: relative; overflow-x: auto; overflow-y: hidden; border-radius: 4px; box-shadow: 0 0 0 1px rgba(255,255,255,.04), 0 0 0 9px #0d0e0f, 0 0 0 10px rgba(255,255,255,.05), 0 24px 60px rgba(0,0,0,.8); -webkit-overflow-scrolling: touch; }
-.slate { position: relative; min-width: 960px; }
+.slate { position: relative; }
+@media (min-width: 761px) { .slate { min-width: 960px; } }
 .slate-tex { position: absolute; inset: 0; width: 100%; height: 100%; }
-.plates, .pins { position: absolute; inset: 0; }
+.plates, .pins { position: absolute; inset: 0; pointer-events: none; }
+.pin { pointer-events: auto; }
 .strings { position: absolute; inset: 0; overflow: visible; pointer-events: none; }
 .sector { position: absolute; padding: 9px 22px; text-align: center; }
 .sector b { font: 600 10.5px/1.3 "Martian Mono", monospace; letter-spacing: .18em; text-transform: uppercase; color: #0f1113; text-shadow: 0 1px 0 rgba(255,255,255,.3); }
@@ -103,3 +105,5 @@
   .board-head { flex-direction: column; align-items: stretch; } .selector { flex-direction: column; align-items: stretch; } .sel-slot { grid-template-columns: repeat(4, 1fr); } .detent { font-size: 9.5px; } }
 @media (prefers-reduced-motion: reduce) { .handle, .proof { transition: none; } .proof { opacity: 1; filter: none; } }
 .frames { margin: 0; padding: 8px 14px; font: 600 11px/1.3 "Martian Mono", monospace; letter-spacing: .06em; color: #101214; }
+.detent .short { display: none; }
+@media (max-width: 520px) { .detent .long { display: none; } .detent .short { display: inline; } .detent { font-size: 9.5px; letter-spacing: .05em; } }

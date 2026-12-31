@@ -8,6 +8,7 @@
 <meta name="theme-color" content="#070707">
 <title>Lacuna · material lab</title>
 <link rel="stylesheet" href="paper.css">
+<link rel="stylesheet" href="xray.css">
 <style>
 @font-face { font-family: "Literata"; src: url("../assets/fonts/Literata-var.woff2") format("woff2"); font-weight: 200 900; font-display: block; }
 @font-face { font-family: "Martian Mono"; src: url("../assets/fonts/MartianMono-var.woff2") format("woff2"); font-weight: 100 800; font-display: swap; }
@@ -30,6 +31,11 @@ h1 { margin: 34px 0 6px; font: 400 clamp(26px, 4vw, 40px)/1.1 "Literata", Georgi
 .plate small { display: block; margin-top: 6px; font: 400 12px/1.4 "Martian Mono", monospace; opacity: .8; }
 .engraved { color: #1a1105; text-shadow: 0 1px 0 rgba(255,240,205,.45), 0 -1px 0 rgba(0,0,0,.25); }
 .plate:not(.is-brass) .engraved { color: #0d0f11; text-shadow: 0 1px 0 rgba(255,255,255,.35), 0 -1px 0 rgba(0,0,0,.3); }
+.spec.wide { grid-column: 1 / -1; }
+.stamps-sheet { padding: 28px 30px; }
+.stamp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 26px 30px; align-items: start; }
+.stamp-grid figure { margin: 0; } .stamp-grid .stamp { width: 100%; max-width: 260px; }
+.stamp-grid figcaption { margin-top: 10px; font-size: 13px; }
 </style>
 </head>
 <body>
@@ -85,9 +91,24 @@ h1 { margin: 34px 0 6px; font: 400 clamp(26px, 4vw, 40px)/1.1 "Literata", Georgi
         <p class="typed">The same stock, a lighter burn, held with yellowed tape. Its grain, tilt and burn differ from Specimen 01 because each sheet is drawn from its own seed.</p>
       </article>
     </section>
+    <section class="spec wide">
+      <h2>Specimen 05 · the four stamps, for sign-off</h2>
+      <article class="sheet stamps-sheet" data-seed="spec-05-stamps" data-burnt=".3" data-tilt=".6">
+        <i class="tone" aria-hidden="true"></i>
+        <div class="stamp-grid">
+          <figure><div class="stamp documented landed"></div><figcaption class="typed">Documented: a double frame. A primary record states it, page-cited, OCR-agreed.</figcaption></figure>
+          <figure><div class="stamp proposed landed"></div><figcaption class="typed">Proposed: a dashed, rounded frame. Planned or funded; intent is not execution.</figcaption></figure>
+          <figure><div class="stamp disputed landed"></div><figcaption class="typed">Disputed: the frame splits at a fault; the word stays whole. Primary papers conflict.</figcaption></figure>
+          <figure><div class="stamp none landed"></div><figcaption class="typed">No evidence: an oval, with “searched · nothing found”. A search result, never “false”.</figcaption></figure>
+          <figure><span class="gap-tag landed">Not stamped · parked in the Gap Register</span><figcaption class="typed">Gap: no stamp at all. Parked until paper shows up.</figcaption></figure>
+        </div>
+      </article>
+    </section>
   </div>
 </main>
 <script src="paper.js"></script>
+<script src="stamps.js"></script>
+<script>document.querySelectorAll(".stamp-grid .stamp").forEach((s) => { s.innerHTML = window.LacunaStamp([...s.classList].find((c) => ["documented","proposed","disputed","none"].includes(c))); });</script>
 <script src="vault.js" defer></script>
 </body>
 </html>

@@ -117,20 +117,23 @@
   }
 
   function layout(kind) {
-    const W = Math.max(wrap.clientWidth, 960), pad = 26, head = 64, gap = 22, spec = groupsFor(kind), pos = new Map(), heads = [];
+    const W = wrap.clientWidth < 700 ? wrap.clientWidth : Math.max(wrap.clientWidth, 960), pad = 26, head = 64, gap = 22, spec = groupsFor(kind), pos = new Map(), heads = [];
     const ord = (a, b) => (a.group > b.group ? 1 : a.group < b.group ? -1 : 0) || ({ folder: 0, slip: 1, record: 2, void: 3 }[a.type] - { folder: 0, slip: 1, record: 2, void: 3 }[b.type]) || (a.n || 0) - (b.n || 0);
     let H = 0;
     if (spec.dir === "col") {
       // regions weighted by what they hold (an empty sector keeps a narrow plate); inside, each claim is a cluster:
-      // folder and slips across the top, the records under them, the voids along the bottom edge, so strings cross
+      // folder and slips across the top, the records under them, the voids along the bottom edge.
+      // On a phone the regions stack as full-width bands, so nothing runs off the right edge.
       const members = spec.groups.map((g) => items.filter((it) => spec.of(it) === g.key));
+      const narrow = W < 700;
       const minW = 230, raw = members.map((m) => (m.length ? Math.max(1, Math.pow(m.length, 0.6)) : 0)), rt = raw.reduce((a, b) => a + b, 0) || 1;
       const empties = raw.filter((v) => !v).length, room = (W - pad * 2) - empties * minW;
       const wts = raw.map((v) => (v ? Math.max(minW, room * v / rt) : minW)), tw = wts.reduce((a, b) => a + b, 0);
-      let x0 = pad;
+      let x0 = pad, yBand = 16;
       spec.groups.forEach((g, i) => {
-        const cw = (W - pad * 2) * wts[i] / tw; heads.push({ x: x0 + 6, y: 16, w: cw - 12, title: g.title, empty: !members[i].length });
-        let y = head + 14;
+        const cw = narrow ? W - pad * 2 : (W - pad * 2) * wts[i] / tw, top = narrow ? yBand : 16;
+        heads.push({ x: (narrow ? pad : x0) + 6, y: top, w: cw - 12, title: g.title, empty: !members[i].length });
+        let y = top + head - 2;
         const clusters = [...new Set(members[i].map((it) => it.group))];
         for (const cl of clusters) {
           const mine = members[i].filter((it) => it.group === cl).sort(ord);
@@ -142,15 +145,16 @@
             if (row.length) rows.push(row);
             for (const r of rows) {
               const total = r.reduce((a, it) => a + Math.min(it.w, cw - 16) + gap, -gap);
-              let x = x0 + 8 + (bi === 1 ? Math.max(0, (cw - 16 - total) / 2) : bi === 2 ? Math.max(0, cw - 16 - total) : 0), rh = 0;
-              for (const it of r) { const s = Math.min(1, (cw - 16) / it.w); pos.set(it.id, { x: x + ((hash(it.id + kind) % 13) - 6), y: y + ((hash(it.id) % 15) - 7), s }); x += it.w * s + gap; rh = Math.max(rh, it.h * s); }
+              let x = (narrow ? pad : x0) + 8 + (bi === 1 ? Math.max(0, (cw - 16 - total) / 2) : bi === 2 ? Math.max(0, cw - 16 - total) : 0), rh = 0;
+              for (const it of r) { const s = Math.min(1, (cw - 16) / it.w); pos.set(it.id, { x: x + (narrow ? 0 : ((hash(it.id + kind) % 13) - 6)), y: y + ((hash(it.id) % 15) - 7), s }); x += it.w * s + gap; rh = Math.max(rh, it.h * s); }
               y += rh + gap + (bi === 0 ? 34 : 18);
             }
             y += bi === 0 ? 40 : 10;
           });
           y += 30;
         }
-        H = Math.max(H, y); x0 += cw;
+        if (!members[i].length) y = top + 70;
+        H = Math.max(H, y); x0 += cw; yBand = y + 10;
       });
       if (kind === "category") heads.push({ x: pad, y: H + 4, w: W - pad * 2, title: LATER, empty: true, later: true }), H += 64;
     } else {
