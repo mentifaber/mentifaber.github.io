@@ -91,7 +91,6 @@ Decisions are Anders's; design and the "why" are Idris's.
   - Two Northwoods parts stay Gaps until a GPU vision-model reading settles them: a near-black scan, and an OCR
     disagreement on "provocation".
   - The gold set has 5 items. The target is about 200; Idris grows it and Anders reviews.
-  - Stamps for Disputed and No evidence await Idris's sign-off (lab Specimen 05).
 
 - [x] **Decisions Anders has made (31 Dec).**
   - The vault stays an unlisted page.
@@ -104,3 +103,13 @@ Decisions are Anders's; design and the "why" are Idris's.
 
   Still open: a source for recorded foley (a Freesound API key, or a CC0 pack Anders downloads), and the
   quiet-door opening, which waits for his go.
+
+## Design sign-off
+
+Idris signed off the phone and design scope on 31 Dec 2026, after re-reviewing the live site at phone width. He
+checked:
+- Specimen 05: all four stamps and the gap tag. Disputed's crack bites only the frame. No evidence carries
+  "searched · nothing found". The set reads without relying on colour.
+- The board, lever, placeholder, proof sheet, footer and first paint.
+
+FOIA, the crawl and uploads were outside his review. The quiet-door opening still waits for Anders's go.
