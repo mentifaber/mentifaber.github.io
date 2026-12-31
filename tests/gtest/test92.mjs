@@ -45,13 +45,18 @@ assert.equal(db.lists.filter(x=>x==="lacuna:t:").length,0,"duplicate check does 
 console.log("  ✓ dedupe uses the SHA-256 claim index without scanning ticket records");
 
 // A stable browser cookie is capped at four accepted claims per UTC day.
-const cookie=accepted.headers.get("set-cookie").split(";")[0];
-for (let i=0;i<3;i++) {
-  const r=await call("/api/lacuna/ask","POST",{claim:"A separate public archive question number "+i+"."},false,{cookie});
-  assert.equal(r.status,202);
-}
-const limited=await call("/api/lacuna/ask","POST",{claim:"A fifth distinct public archive question."},false,{cookie});
-assert.equal(limited.status,429);
+const rateDb=new MemoryStore(), rateStore=()=>rateDb;
+const rateCall=async (claim,cookie)=>{
+  const headers={"content-type":"application/json"}; if(cookie) headers.cookie=cookie;
+  const req=new Request("https://mentifaber.org/api/lacuna/ask",{method:"POST",headers,body:JSON.stringify({claim})});
+  const res=await lacuna(req,env,(o,s=200)=>Response.json(o,{status:s}),rateStore);
+  return {status:res.status,headers:res.headers};
+};
+const firstRate=await rateCall("A separate public archive rate test initial claim.");
+assert.equal(firstRate.status,202);
+const cookie=firstRate.headers.get("set-cookie").split(";")[0];
+for (let i=0;i<3;i++) assert.equal((await rateCall("A separate public archive question number "+i+".",cookie)).status,202);
+assert.equal((await rateCall("A fifth distinct public archive question.",cookie)).status,429);
 console.log("  ✓ per-asker daily cap returns 429 on the fifth distinct claim");
 
 // Sitewide cap is independent of asker cookies.
