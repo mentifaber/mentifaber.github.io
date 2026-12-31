@@ -15,7 +15,7 @@ const db = new MemoryStore(), env = { LACUNA_ENGINE_TOKEN: token }, store = () =
 const call = async (path, method="GET", body, auth=true, headers={}) => {
   const h = new Headers(headers);
   if (body !== undefined) h.set("content-type","application/json");
-  if (auth) h.set("authorization","Bearer "+token);
+  if (auth && !h.has("authorization")) h.set("authorization","Bearer "+token);
   const req = new Request("https://mentifaber.org"+path,{method,headers:h,body:body===undefined?undefined:typeof body==="string"?body:JSON.stringify(body)});
   const res = await lacuna(req,env, (o,s=200)=>Response.json(o,{status:s}),store);
   let data=null; try { data=await res.json(); } catch {}
