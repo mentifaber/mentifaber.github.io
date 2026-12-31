@@ -17,10 +17,22 @@ function validClaim(s) {
 }
 async function readBody(req, max) {
   const len = Number(req.headers.get("content-length") || 0);
-  if (len > max) return null;
-  const raw = await req.text();
-  if (new TextEncoder().encode(raw).byteLength > max) return null;
-  try { return JSON.parse(raw); } catch { return undefined; }
+  if (Number.isFinite(len) && len > max) return null;
+  if (!req.body) return undefined;
+  const reader = req.body.getReader(), chunks = [];
+  let size = 0;
+  for (;;) {
+    const part = await reader.read();
+    if (part.done) break;
+    size += part.value.byteLength;
+    if (size > max) { await reader.cancel(); return null; }
+    chunks.push(part.value);
+  }
+  const bytes = new Uint8Array(size);
+  let offset = 0;
+  for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+  try { return JSON.parse(new TextDecoder().decode(bytes)); } catch { return undefined; }
+}
 }
 async function cas(st, key, make) {
   for (let i = 0; i < 8; i++) {
