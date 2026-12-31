@@ -164,7 +164,7 @@ export async function lacuna(req, env, json, store) {
   }
   m = p.match(/^\/api\/lacuna\/queue\/([a-f0-9]{32})$/);
   if (m && req.method === "POST") {
-    if (!env.LACUNA_ENGINE_TOKEN) return reply({ note: "Engine access is not configured." }, 503);
+    if (!engineConfigured(env)) return reply({ note: "Engine access is not configured." }, 503);
     if (!(await engineOK(req, env))) return reply({ note: "Unauthorized." }, 401);
     const b = await readBody(req, MAX_RESULT + 16384);
     if (!b || typeof b !== "object" || Array.isArray(b)) return reply({ note: "Send a valid JSON result." }, 400);
