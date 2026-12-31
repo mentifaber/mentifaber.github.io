@@ -33,7 +33,6 @@ async function readBody(req, max) {
   for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
   try { return JSON.parse(new TextDecoder().decode(bytes)); } catch { return undefined; }
 }
-}
 async function cas(st, key, make) {
   for (let i = 0; i < 8; i++) {
     const cur = await st.kvGet(key), version = cur && Number.isInteger(cur.v) ? cur.v : 0;
