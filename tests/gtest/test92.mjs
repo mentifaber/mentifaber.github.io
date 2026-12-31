@@ -79,7 +79,7 @@ assert.equal((await call("/api/lacuna/queue/"+ticket,"POST",{state:"done",result
 console.log("  ✓ engine auth, malformed payload and oversized result checks");
 
 // SHA-256 fingerprint auth accepts only the matching bearer and reports unconfigured only if both settings are absent.
-const fingerprint="1799052d34a0fad8327b1dcaebef9e5c6d65431f98f07924d7d6d0f206265c6a";
+const fingerprint=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(token))),b=>b.toString(16).padStart(2,"0")).join("");
 env.LACUNA_ENGINE_TOKEN_SHA256=fingerprint;
 delete env.LACUNA_ENGINE_TOKEN;
 assert.equal((await call("/api/lacuna/queue","GET",undefined,false,{authorization:"Bearer "+token})).status,200);
