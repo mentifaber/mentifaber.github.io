@@ -22,7 +22,6 @@ const TARGETS = {
   vigil: { out: "vigil-app.html", src: ".private/vigil-app.html" },
   flutterbloom: { out: "flutterbloom.html", src: ".private/flutterbloom-game.html" },
   muse: { out: "muse-live.html", src: ".private/muse-live.html" },
-  weaver: { out: "weaver-live.html", src: ".private/weaver-live.html" },
   graveyard: { out: "graveyard-app.html", src: ".private/graveyard-game.html" },
   tether: { out: "tether-app.html", src: ".private/tether-game.html" },
   angels: { out: "angels.html", src: ".private/angels-src.html" },

@@ -11,3 +11,9 @@
   Cache-Control: public, max-age=0, must-revalidate, no-transform
 /cryptovault
   Cache-Control: public, max-age=0, must-revalidate, no-transform
+
+# The window onto Weaver: nothing added on the way.
+/weaver-live
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+/weaver-live.html
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
