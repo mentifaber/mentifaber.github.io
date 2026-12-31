@@ -201,6 +201,70 @@ class Challenges(unittest.TestCase):
         r = db.one("SELECT * FROM challenges WHERE id=1"); self.assertEqual((r["outcome"], r["ruling"]), ("rejected", "page 3 is a draft"))
         self.assertEqual(store.verify(), (True, None))
 
+class _Q(http.server.BaseHTTPRequestHandler):
+    """A stand-in for the site's queue (GPT's Worker): GET /queue, POST /queue/<ticket>; plus one record to fetch."""
+    queue, posted, seen_auth = [], {}, []
+    def log_message(self, *a): pass
+    def _send(self, code, body, ctype="application/json"):
+        b = body if isinstance(body, bytes) else json.dumps(body).encode(); self.send_response(code); self.send_header("Content-Type", ctype); self.end_headers(); self.wfile.write(b)
+    def do_GET(self):
+        _Q.seen_auth.append((self.path, self.headers.get("Authorization")))
+        if self.path.startswith("/api/lacuna/queue"): return self._send(200, _Q.queue)
+        if self.path == "/robots.txt": return self._send(404, b"", "text/plain")
+        if self.path == "/memo.txt": return self._send(200, b"MEMORANDUM. The committee approved the harbour dredging budget on 3 May 1960. Signed.", "text/plain")
+        self._send(404, {})
+    def do_POST(self):
+        n = int(self.headers.get("Content-Length") or 0); _Q.posted[self.path.rsplit("/", 1)[-1]] = json.loads(self.rfile.read(n) or b"null"); self._send(200, {"ok": True})
+
+class Intake(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), _Q); threading.Thread(target=cls.srv.serve_forever, daemon=True).start()
+        cls.host = f"127.0.0.1:{cls.srv.server_address[1]}"
+    @classmethod
+    def tearDownClass(cls): cls.srv.shutdown()
+    def setUp(self):
+        self.d = fresh(); _Q.queue, _Q.posted, _Q.seen_auth = [], {}, []
+        from lacuna_engine import intake
+        intake.INTAKE_URL = f"http://{self.host}/api/lacuna"; os.environ["LACUNA_INTAKE_TOKEN"] = "test-token"
+    def tearDown(self): shutil.rmtree(self.d, ignore_errors=True)
+    def test_checks_refuse_targets_and_people(self):
+        from lacuna_engine import intake
+        for bad in ("see https://example.com/leak", "email jo@example.com about it", "call +1 555 123 4567 now ok", "my neighbour is a spy for them", "short"):
+            self.assertFalse(intake.check(bad)[0], bad)
+        self.assertTrue(intake.check("The committee approved the harbour dredging budget in 1960.")[0])
+    def test_rules_split_without_models(self):
+        from lacuna_engine import intake
+        parts, how = intake.split("The committee approved the harbour dredging budget in 1960.")
+        self.assertEqual(how, "rules"); self.assertTrue(parts and all(p["match"] for p in parts))
+        self.assertIn(["committee"], parts[0]["match"])
+    def test_question_to_stamped_result_round_trip(self):
+        from lacuna_engine import intake, acquire, discover, db, store, audit
+        _Q.queue = [{"ticket": "T1abc", "claim": "The committee approved the harbour dredging budget in 1960."},
+                    {"ticket": "T2bad", "claim": "look at https://example.com and tell me"}]
+        def fake_discover(fetcher, only=None, say=print):   # the archive's search answers with one record on the test server
+            for sid in only: db.x("INSERT OR IGNORE INTO frontier(url, source, found_at) VALUES(?,?,?)", f"http://{self.host}/memo.txt", sid, store.now())
+        orig = discover.run; discover.run = fake_discover
+        def fetcher_for(src_list):
+            return acquire.Fetcher(sources={"sources": src_list}, delay=0, sleep=lambda s: None, archives=False)
+        f = fetcher_for([]); f.allowed.add(self.host)
+        orig_gold = audit.gold; audit.gold = lambda: []
+        try: n = intake.run(lambda *a: None, fetcher=f)
+        finally: discover.run = orig; audit.gold = orig_gold
+        self.assertEqual(n, 2)
+        self.assertEqual(_Q.posted["T2bad"]["state"], "refused"); self.assertIn("address", _Q.posted["T2bad"]["note"])
+        done = _Q.posted["T1abc"]; self.assertEqual(done["state"], "done", done)
+        c = done["result"]["claims"][0]; self.assertEqual(c["heard"], "The committee approved the harbour dredging budget in 1960.")
+        self.assertEqual(c["auto"], "rules"); self.assertTrue(c["subclaims"])
+        for path, auth in _Q.seen_auth:   # the token goes to the site's queue only, never to an archive
+            self.assertEqual(auth, "Bearer test-token" if path.startswith("/api/lacuna/") else None, path)
+        self.assertEqual(store.verify(), (True, None))
+    def test_daily_cap(self):
+        from lacuna_engine import intake, store
+        for i in range(intake.MAX_PER_DAY): store.log("asked", ticket=str(i))
+        _Q.queue = [{"ticket": "T9", "claim": "The committee approved the harbour dredging budget in 1960."}]
+        self.assertEqual(intake.run(lambda *a: None), 0); self.assertEqual(_Q.posted, {})
+
 class Gate(unittest.TestCase):
     def setUp(self): self.d = fresh()
     def tearDown(self): shutil.rmtree(self.d, ignore_errors=True)

@@ -37,7 +37,8 @@ def candidates(source, fetcher):
             meta, *_ = fetcher.get(f"https://archive.org/metadata/{quote(d['identifier'])}", "application/json")
             for f in json.loads(meta).get("files", []):
                 n = f.get("name", "")
-                if n.lower().endswith(".pdf") and not n.lower().endswith("_text.pdf"):
+                # lending-library copies are DRM-locked ("_encrypted.pdf"): meant for borrowed access, so never taken
+                if n.lower().endswith(".pdf") and not n.lower().endswith(("_text.pdf", "_encrypted.pdf")):
                     yield f"https://archive.org/download/{quote(d['identifier'])}/{quote(n)}"
     elif kind == "index_page":
         if source.get("bulk") or source.get("api"): raise Refused(f"{source['id']} offers bulk/API access; its pages are not live-crawled")

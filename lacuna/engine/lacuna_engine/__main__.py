@@ -11,19 +11,28 @@
   python -m lacuna_engine verify                     check the chain of custody and every original's fingerprint
   python -m lacuna_engine adjudicate                 list open adjudications (spans blocked on disagreement)
   python -m lacuna_engine sample [K] / verdict ID right|wrong     blind audit samples
+  python -m lacuna_engine intake [--every MIN]       pull claims people asked on the site, search, label, report back (loop with --every)
   python -m lacuna_engine challenges FILE            take in challenges saved from the analyst bench (lacuna-challenges.json)
   python -m lacuna_engine rule ID upheld|rejected "why"     rule on a challenge; it stays in the record either way
 """
 import argparse, json, sys
-from . import acquire, audit, config, coordinator, db, mapper, read, reason, store, extract, discover
+from . import acquire, audit, config, coordinator, db, mapper, read, reason, store, extract, discover, intake
 
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="lacuna", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd"); ap.add_argument("args", nargs="*"); ap.add_argument("--only", nargs="*"); ap.add_argument("--roles")
+    ap.add_argument("cmd"); ap.add_argument("args", nargs="*"); ap.add_argument("--only", nargs="*"); ap.add_argument("--roles"); ap.add_argument("--every", type=float)
     a = ap.parse_args(argv)
     c = a.cmd
     if c == "run": coordinator.run_all(only=a.only)
     elif c in coordinator.ROLES: coordinator.enqueue(c, {"only": a.only} if a.only else None); coordinator.work([c], once=True)
+    elif c == "intake":
+        import time
+        from . import intake
+        while True:
+            if acquire.stopped(): print("intake: kill switch set; stopping"); break
+            intake.run()
+            if not a.every: break
+            time.sleep(a.every * 60)
     elif c == "worker": coordinator.work((a.roles or ",".join(coordinator.ROLES)).split(","))
     elif c == "status":
         print(json.dumps(dict(

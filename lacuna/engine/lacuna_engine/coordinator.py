@@ -8,9 +8,10 @@ One-computer starter: `lacuna run` does every role in order on one machine. Scal
 Jobs live in the vault database, so a worker on another machine picks up where one stopped.
 """
 import json, socket, time
-from . import acquire, audit, db, discover, extract, mapper, read, reason, store
+from . import acquire, audit, db, discover, extract, intake, mapper, read, reason, store
 
 ROLES = ("discover", "acquire", "read", "extract", "reason", "audit", "map")
+EXTRA = ("intake",)  # questions from the site: pulled on its own loop (`lacuna intake --every 10`)
 
 def enqueue(role, payload=None):
     db.x("INSERT INTO jobs(role, payload, at) VALUES(?,?,?)", role, json.dumps(payload or {}), store.now())
@@ -23,6 +24,7 @@ def _do(role, payload, fetcher, say):
     if role == "reason": return reason.run(say)
     if role == "audit": return audit.measure(say)
     if role == "map": return mapper.export(say)
+    if role == "intake": return intake.run(say, fetcher)
     raise ValueError(role)
 
 def work(roles, say=print, once=False, fetcher=None):

@@ -104,6 +104,7 @@
     if (my !== run) return;
     if (!c) {
       xray.hidden = true; slip.hidden = false; $("[data-claim]", slip).textContent = q;
+      ask.offer(q);
       if (window.LacunaPaper) window.LacunaPaper.sheet(slip);
       showSamples(); return;
     }
@@ -147,11 +148,63 @@
     if (mode === "prove") narrate.start();
   }
 
+  // ── asking the crawler: a claim nobody has searched goes to the queue; the engine (on its owner's machine) pulls it,
+  //    searches only its fixed list of public archives, and the stamped answer comes back here. Tickets live in this
+  //    browser only. Nothing is pretended while it waits. ──
+  const ask = (() => {
+    const API = "/api/lacuna", KEY = "lacuna-asked";
+    const list = () => { try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (e) { return []; } };
+    const save = (l) => { try { localStorage.setItem(KEY, JSON.stringify(l.slice(-20))); } catch (e) {} };
+    const box = () => $(".ask-box", slip);
+    function say(html) { box().innerHTML = html; }
+    function offer(q) {
+      const mine = list().find((t) => t.claim.trim().toLowerCase() === q.trim().toLowerCase());
+      if (mine) return status(mine);
+      say(`<button class="paper-btn" data-ask>Send it to the crawler</button><p class="typed small">It searches public archives only, never people, and never an address you give it. An answer can take hours; this page checks back on its own.</p>`);
+      $("[data-ask]", slip).onclick = () => send(q);
+    }
+    async function send(q) {
+      say(`<p class="typed small">Handing the claim to the queue…</p>`);
+      let r; try { r = await fetch(`${API}/ask`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ claim: q }) }); } catch (e) { r = null; }
+      if (!r || r.status === 404 || r.status === 501) return say(`<p class="typed small"><b>The crawler’s intake isn’t connected yet.</b> Nothing was sent; the claim stays unsearched.</p>`);
+      const j = await r.json().catch(() => ({}));
+      if (r.status === 429) return say(`<p class="typed small"><b>Today’s questions are full.</b> The crawler keeps a small, slow footprint; try again tomorrow.</p>`);
+      if (!r.ok) return say(`<p class="typed small"><b>Not sent.</b> ${esc(j.note || j.error || "The queue refused it.")}</p>`);
+      const t = { ticket: j.ticket, claim: q, at: Date.now(), state: j.state || "queued" }; save([...list().filter((x) => x.ticket !== t.ticket), t]); status(t); watch();
+    }
+    function status(t) {
+      const S = { queued: "Queued for the crawler.", searching: "The crawler is searching the record now.", held: "Searched, but held: the audit gate is paused, so nothing is published yet.", refused: "The crawler would not take it.", failed: "The search failed; it will not be stamped." };
+      if (t.state === "done") return say(`<p class="typed small"><b>Searched.</b> <button class="paper-btn" data-open="${esc(t.ticket)}">Open the answer</button></p>`), ($("[data-open]", slip).onclick = () => openAnswer(t.ticket));
+      say(`<p class="typed small"><b>${S[t.state] || S.queued}</b>${t.note ? " " + esc(t.note) : ""}</p><p class="typed small">Ticket <code>${esc(String(t.ticket).slice(0, 10))}</code> · kept in this browser only.</p>`);
+    }
+    async function poll() {
+      const l = list(); let changed = false;
+      for (const t of l.filter((x) => !["done", "refused", "failed"].includes(x.state))) {
+        try { const r = await fetch(`${API}/ask/${encodeURIComponent(t.ticket)}`); if (!r.ok) continue; const j = await r.json(); if (j.state && j.state !== t.state) { Object.assign(t, j); changed = true; } } catch (e) {}
+      }
+      if (changed) { save(l); const shown = list().find((x) => x.claim === $("[data-claim]", slip).textContent); if (shown && !slip.hidden) status(shown); }
+      return l.some((x) => !["done", "refused", "failed"].includes(x.state));
+    }
+    let timer = 0; function watch() { clearInterval(timer); timer = setInterval(async () => { if (!(await poll())) clearInterval(timer); }, 60000); }
+    async function openAnswer(ticket) {
+      const t = list().find((x) => x.ticket === ticket); if (!t) return;
+      let res = t.result;
+      if (!res) { try { const r = await fetch(`${API}/ask/${encodeURIComponent(ticket)}`); const j = await r.json(); res = j.result; } catch (e) {} }
+      if (!res || !res.claims || !res.claims.length) return say(`<p class="typed small">The answer could not be fetched just now.</p>`);
+      const d = await load();
+      for (const c of res.claims) if (!d.claims.some((x) => x.id === c.id)) d.claims.push(c);
+      Object.assign(d.documents, res.documents || {}); d.gaps = [...(d.gaps || []), ...(res.gaps || []).filter((g) => !(d.gaps || []).some((x) => x.id === g.id))];
+      const my = ++run; current = res.claims[0]; slip.hidden = true; render(current, t.claim); await reveal(my);
+    }
+    if (list().some((x) => !["done", "refused", "failed"].includes(x.state))) { poll(); watch(); }
+    return { offer, list, openAnswer };
+  })();
+
   // ── Show me the paper ──
   function openPaper(subId, k) {
     const s = current.subclaims.find((x) => x.id === subId), e = s.evidence[k], doc = data.documents[e.sha256] || {};
     const img = $(".scan img", dlg), file = doc.pages && doc.pages[String(e.page)];
-    img.src = file ? "data/pages/" + file : ""; img.alt = `Page ${e.page} of the record held by ${e.custodians[0]}${file ? "" : " (no image exported)"}`;
+    img.src = file ? (file.startsWith("data:") ? file : "data/pages/" + file) : ""; img.alt = `Page ${e.page} of the record held by ${e.custodians[0]}${file ? "" : " (no image exported)"}`;
     $(".hl", dlg).innerHTML = (e.highlight || []).map(([x, y, w, h]) => `<i style="left:${x * 100}%;top:${y * 100}%;width:${w * 100}%;height:${h * 100}%"></i>`).join("");
     const pages = doc.read ? doc.read.length : null;
     $("figcaption", dlg).textContent = `Page ${e.page}${pages ? ` of ${pages}` : ""} · ${e.tier ? `read by two engines (tier ${e.tier}${e.ocr_agreed ? ", agreed" : ", not agreed"})` : "the file's own text"}`;
