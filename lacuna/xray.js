@@ -31,7 +31,8 @@
     d.claims.forEach((c, i) => {
       let s = 0, hits = 0; qw.forEach((w) => { if (docs[i].has(w)) { s += 1 / df[w]; hits++; } });
       const score = s / Math.sqrt(qw.size);
-      if (hits >= 2 && score > 0.45 && (!best || score > best.score)) best = { c, score };
+      // most of what was said must be about this claim: one shared rare word ("phone") is not a match
+      if (hits >= 2 && hits / qw.size >= 0.5 && score > 0.45 && (!best || score > best.score)) best = { c, score };
     });
     return best && best.c;
   }

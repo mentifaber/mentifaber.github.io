@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="paper.css">
 <link rel="stylesheet" href="xray.css">
 <link rel="stylesheet" href="board.css">
+<link rel="stylesheet" href="cabinet.css">
 <meta name="description" content="Lacuna, the free evidence engine. A private build.">
 <style>
 @font-face { font-family: "Literata"; src: url("../assets/fonts/Literata-var.woff2") format("woff2"); font-weight: 200 900; font-display: block; }
@@ -143,6 +144,18 @@ main { position: relative; z-index: 1; min-height: 100vh; display: grid; grid-te
     <div class="slate-wrap"><div class="slate"><canvas class="slate-tex" aria-hidden="true"></canvas><div class="plates"></div><div class="pins"></div><svg class="strings" aria-hidden="false" role="group" aria-label="Strings"></svg><div class="proof" role="dialog" aria-label="Why this string exists" hidden></div></div></div>
     <p class="board-note">Tap a paper to light its strings. Tap a string to see the paper that proves it. No string without a proof status.</p>
   </section>
+  <section id="cabinet" aria-label="Drawers" hidden>
+    <div class="cabinet">
+      <button class="drawer-front" aria-expanded="false" aria-controls="dw-gaps" data-drawer="gaps"><span class="frame"><span>Gap Register</span></span><i class="pull-bar" aria-hidden="true"></i><small class="count"></small></button>
+      <button class="drawer-front" aria-expanded="false" aria-controls="dw-finds" data-drawer="finds"><span class="frame"><span>New Finds</span></span><i class="pull-bar" aria-hidden="true"></i><small class="count"></small></button>
+      <button class="drawer-front" aria-expanded="false" aria-controls="dw-trust" data-drawer="trust"><span class="frame"><span>Trust test</span></span><i class="pull-bar" aria-hidden="true"></i><small class="count"></small></button>
+      <button class="drawer-front deep" aria-expanded="false" aria-controls="dw-bench" data-drawer="bench"><span class="frame"><span>Analyst bench</span></span><i class="pull-bar" aria-hidden="true"></i><small class="count">deeper</small></button>
+    </div>
+    <div class="drawer-body" id="dw-gaps" data-drawer="gaps" hidden></div>
+    <div class="drawer-body" id="dw-finds" data-drawer="finds" hidden></div>
+    <div class="drawer-body" id="dw-trust" data-drawer="trust" hidden></div>
+    <div class="drawer-body" id="dw-bench" data-drawer="bench" hidden></div>
+  </section>
   <dialog id="paper" aria-labelledby="paper-title">
     <div class="paper-wrap">
       <figure class="scan"><div class="scan-page"><img alt=""><div class="hl"></div></div><figcaption></figcaption></figure>
@@ -162,5 +175,7 @@ main { position: relative; z-index: 1; min-height: 100vh; display: grid; grid-te
 <script src="vault.js" defer></script>
 <script src="xray.js" defer></script>
 <script src="board.js" defer></script>
+<script src="cabinet.js" defer></script>
+<script src="bench.js" defer></script>
 </body>
 </html>

@@ -33,6 +33,7 @@ CREATE TABLE IF NOT EXISTS audits(id INTEGER PRIMARY KEY, at TEXT, run INTEGER, 
 CREATE TABLE IF NOT EXISTS samples(id INTEGER PRIMARY KEY, label_id INTEGER, stratum TEXT, verdict TEXT, at TEXT);
 CREATE TABLE IF NOT EXISTS jobs(id INTEGER PRIMARY KEY, role TEXT, payload TEXT, state TEXT DEFAULT 'queued', worker TEXT, at TEXT, done_at TEXT, note TEXT);
 CREATE TABLE IF NOT EXISTS runs(id INTEGER PRIMARY KEY, at TEXT, note TEXT);
+CREATE TABLE IF NOT EXISTS challenges(id INTEGER PRIMARY KEY, subclaim TEXT, paper TEXT, argument TEXT, filed_at TEXT, outcome TEXT DEFAULT 'open', ruling TEXT, ruled_at TEXT, UNIQUE(subclaim, paper, argument));
 """
 
 _conn = None

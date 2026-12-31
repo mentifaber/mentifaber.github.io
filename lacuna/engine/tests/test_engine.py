@@ -180,6 +180,21 @@ class Gaps(unittest.TestCase):
         self.assertIsNotNone(g); self.assertIn("Instances to Provoke Military Actions in Cuba", g["record"]); self.assertEqual(g["custodian"], "General Craig's office")
         self.assertEqual(db.one("SELECT kind FROM edges WHERE dst=?", "gap:" + g["id"])["kind"], "cites")
 
+class Challenges(unittest.TestCase):
+    def setUp(self): self.d = fresh()
+    def tearDown(self): shutil.rmtree(self.d, ignore_errors=True)
+    def test_challenge_needs_paper_and_stays_in_the_record(self):
+        from lacuna_engine.__main__ import main
+        from lacuna_engine import db, store
+        f = os.path.join(self.d, "c.json")
+        json.dump({"challenges": [{"subclaim": "x.1", "paper": "ab" * 32, "argument": "p.3 says otherwise", "at": "t"},
+                                  {"subclaim": "x.1", "paper": "", "argument": "no paper"}]}, open(f, "w"))
+        main(["challenges", f]); main(["challenges", f])   # taking the same file twice adds nothing
+        self.assertEqual(db.one("SELECT COUNT(*) c FROM challenges")["c"], 1)
+        main(["rule", "1", "rejected", "page 3 is a draft"])
+        r = db.one("SELECT * FROM challenges WHERE id=1"); self.assertEqual((r["outcome"], r["ruling"]), ("rejected", "page 3 is a draft"))
+        self.assertEqual(store.verify(), (True, None))
+
 class Gate(unittest.TestCase):
     def setUp(self): self.d = fresh()
     def tearDown(self): shutil.rmtree(self.d, ignore_errors=True)

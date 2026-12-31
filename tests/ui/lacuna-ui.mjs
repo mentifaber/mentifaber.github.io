@@ -23,6 +23,10 @@ assert.match(await p.textContent("#slip"), /Not searched yet[\s\S]*has not check
 assert.equal(await p.evaluate(() => document.querySelectorAll(".stamp").length), 0, "no stamp without paper");
 assert.equal(await p.isHidden("#xray"), true);
 ok("a claim the engine has not searched gets an honest slip, never a stamp");
+await p.evaluate(() => window.LacunaXray.load());
+for (const [q, want] of [["Phone updates slow down old phones on purpose.", null], ["aliens built the pyramids", null], ["the military planned fake attacks to justify invading Cuba", "northwoods"], ["my phone is listening to me for ads", "phone-listening"]])
+  assert.equal(await p.evaluate((q) => (window.LacunaXray.match(q) || {}).id || null, q), want, `matching "${q}"`);
+ok("a claim only opens a checked folder when most of what was said is about it (one shared word is not a match)");
 
 // a checked claim, fed by hand (reduced motion: the same end state, no animation to wait out)
 const vault = await (await p.request.get("http://localhost:8099/lacuna/data/vault.json")).json();

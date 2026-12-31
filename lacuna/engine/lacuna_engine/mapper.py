@@ -104,7 +104,9 @@ def build(include_images=True):
             elif include_images: e["highlight"] = []
             d = docs_used.setdefault(e["sha256"], dict(sha256=e["sha256"], title=e.get("title"), custodians=e["custodians"], url=e["url"], kind=e["kind"], pages={}))
             if include_images and e["page"] not in d["pages"]: d["pages"][e["page"]] = _page_image(e["sha256"], e["page"], out_dir)
-        claims[l["claim"]]["subclaims"].append(dict(id=sid, text=l["text"], label=l["label"], rule=l["rule"], why=l["why"], evidence=ev,
+        chal = [dict(id=r["id"], paper=r["paper"], argument=r["argument"], filed_at=r["filed_at"], outcome=r["outcome"], ruling=r["ruling"])
+                for r in db.q("SELECT * FROM challenges WHERE subclaim=? ORDER BY id", sid)]
+        claims[l["claim"]]["subclaims"].append(dict(id=sid, text=l["text"], label=l["label"], rule=l["rule"], why=l["why"], evidence=ev, challenges=chal,
                                                   confidence=json.loads(l["confidence"] or "null"), searched=json.loads(l["searched"] or "{}")))
     for g in db.q("SELECT * FROM gaps WHERE kind != 'referenced-held' ORDER BY at"):
         gaps_used.append({k: g[k] for k in g.keys()} | dict(cited_in=json.loads(g["cited_in"]) if g["cited_in"] else None,

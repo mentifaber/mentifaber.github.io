@@ -1,15 +1,15 @@
 {
  "engine": "lacuna-engine",
  "version": "0.1.0",
- "built": "2026-12-31T15:09:23Z",
- "run": 7,
+ "built": "2026-12-31T15:16:47Z",
+ "run": 8,
  "custody": {
   "ok": true,
   "problem": null,
-  "entries": 29
+  "entries": 33
  },
  "audit": {
-  "run": 7,
+  "run": 8,
   "scored": 5,
   "documented_precision": 1.0,
   "floor": 0.95,
@@ -204,6 +204,7 @@
        ]
       }
      ],
+     "challenges": [],
      "confidence": {
       "percent": 90,
       "factors": {
@@ -280,6 +281,7 @@
        ]
       }
      ],
+     "challenges": [],
      "confidence": {
       "percent": 90,
       "factors": {
@@ -356,6 +358,7 @@
        ]
       }
      ],
+     "challenges": [],
      "confidence": {
       "percent": 90,
       "factors": {
@@ -389,6 +392,7 @@
      "rule": "gap:not-fully-searched",
      "why": "Nothing legible says this, but 2 of 15 page(s) could not be read reliably yet, so the search is not complete.",
      "evidence": [],
+     "challenges": [],
      "confidence": null,
      "searched": {
       "documents": 1,
@@ -609,6 +613,7 @@
        ]
       }
      ],
+     "challenges": [],
      "confidence": null,
      "searched": {
       "documents": 1,
@@ -640,6 +645,7 @@
      "rule": "gap:not-searched",
      "why": "Not searched yet: nothing listed for this has been read.",
      "evidence": [],
+     "challenges": [],
      "confidence": null,
      "searched": {
       "documents": 0,
@@ -654,6 +660,7 @@
      "rule": "gap:not-searched",
      "why": "Not searched yet: nothing listed for this has been read.",
      "evidence": [],
+     "challenges": [],
      "confidence": null,
      "searched": {
       "documents": 0,
@@ -677,6 +684,7 @@
      "rule": "gap:not-searched",
      "why": "Not searched yet: nothing listed for this has been read.",
      "evidence": [],
+     "challenges": [],
      "confidence": null,
      "searched": {
       "documents": 0,
@@ -691,6 +699,163 @@
      "rule": "gap:not-searched",
      "why": "Not searched yet: nothing listed for this has been read.",
      "evidence": [],
+     "challenges": [],
+     "confidence": null,
+     "searched": {
+      "documents": 0,
+      "pages": 0,
+      "layers": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "sea-spray",
+   "text": "The US Army released particles or bacteria over a US city in a test; residents were not told.",
+   "category": "medicine-injections",
+   "heard": "The government sprayed chemicals over American cities to test them on people.",
+   "drawer": "trust-test",
+   "subclaims": [
+    {
+     "id": "sea-spray.1",
+     "text": "The US Army released bacteria or particles over a US city in a test.",
+     "label": null,
+     "rule": "gap:not-searched",
+     "why": "Not searched yet: nothing listed for this has been read.",
+     "evidence": [],
+     "challenges": [],
+     "confidence": null,
+     "searched": {
+      "documents": 0,
+      "pages": 0,
+      "layers": []
+     }
+    },
+    {
+     "id": "sea-spray.2",
+     "text": "Residents were not told about the test.",
+     "label": null,
+     "rule": "gap:not-searched",
+     "why": "Not searched yet: nothing listed for this has been read.",
+     "evidence": [],
+     "challenges": [],
+     "confidence": null,
+     "searched": {
+      "documents": 0,
+      "pages": 0,
+      "layers": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "havana",
+   "text": "US officials reported unexplained health incidents; a foreign adversary caused them with directed energy.",
+   "category": "sound-frequency",
+   "heard": "A foreign weapon is beaming energy at US diplomats and causing Havana syndrome.",
+   "drawer": "trust-test",
+   "subclaims": [
+    {
+     "id": "havana.1",
+     "text": "US officials reported unexplained health incidents.",
+     "label": null,
+     "rule": "gap:not-searched",
+     "why": "Not searched yet: nothing listed for this has been read.",
+     "evidence": [],
+     "challenges": [],
+     "confidence": null,
+     "searched": {
+      "documents": 0,
+      "pages": 0,
+      "layers": []
+     }
+    },
+    {
+     "id": "havana.2",
+     "text": "A foreign adversary caused them with directed energy.",
+     "label": null,
+     "rule": "gap:not-searched",
+     "why": "Not searched yet: nothing listed for this has been read.",
+     "evidence": [],
+     "challenges": [],
+     "confidence": null,
+     "searched": {
+      "documents": 0,
+      "pages": 0,
+      "layers": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "haarp",
+   "text": "HAARP is a government-funded ionospheric research facility; it can steer weather.",
+   "category": "sound-frequency",
+   "heard": "HAARP controls the weather.",
+   "drawer": "trust-test",
+   "subclaims": [
+    {
+     "id": "haarp.1",
+     "text": "HAARP is a government-funded ionospheric research facility.",
+     "label": null,
+     "rule": "gap:not-searched",
+     "why": "Not searched yet: nothing listed for this has been read.",
+     "evidence": [],
+     "challenges": [],
+     "confidence": null,
+     "searched": {
+      "documents": 0,
+      "pages": 0,
+      "layers": []
+     }
+    },
+    {
+     "id": "haarp.2",
+     "text": "HAARP can steer or create weather.",
+     "label": null,
+     "rule": "gap:not-searched",
+     "why": "Not searched yet: nothing listed for this has been read.",
+     "evidence": [],
+     "challenges": [],
+     "confidence": null,
+     "searched": {
+      "documents": 0,
+      "pages": 0,
+      "layers": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "phone-listening",
+   "text": "Phone apps can access the microphone; companies record conversations to target ads.",
+   "category": "sound-frequency",
+   "heard": "Your phone is listening to your conversations to target ads.",
+   "drawer": "trust-test",
+   "subclaims": [
+    {
+     "id": "phone-listening.1",
+     "text": "Phone apps can be granted access to the microphone.",
+     "label": null,
+     "rule": "gap:not-searched",
+     "why": "Not searched yet: nothing listed for this has been read.",
+     "evidence": [],
+     "challenges": [],
+     "confidence": null,
+     "searched": {
+      "documents": 0,
+      "pages": 0,
+      "layers": []
+     }
+    },
+    {
+     "id": "phone-listening.2",
+     "text": "Companies record conversations through phones to target ads.",
+     "label": null,
+     "rule": "gap:not-searched",
+     "why": "Not searched yet: nothing listed for this has been read.",
+     "evidence": [],
+     "challenges": [],
      "confidence": null,
      "searched": {
       "documents": 0,
@@ -843,7 +1008,7 @@
     "page": 2
    },
    "claim": null,
-   "at": "2026-12-31T14:32:05Z"
+   "at": "2026-12-31T15:10:41Z"
   },
   {
    "id": "cite:instances-to-provoke-military-actions-in-cuba-ts-:8March1962",
@@ -859,7 +1024,7 @@
     "page": 5
    },
    "claim": null,
-   "at": "2026-12-31T14:32:05Z"
+   "at": "2026-12-31T15:10:41Z"
   },
   {
    "id": "cite:operation-mongoose:5March1962",
@@ -875,7 +1040,7 @@
     "page": 5
    },
    "claim": null,
-   "at": "2026-12-31T14:32:05Z"
+   "at": "2026-12-31T15:10:41Z"
   },
   {
    "id": "claim:northwoods.5",
@@ -896,7 +1061,7 @@
    "would_close": "A decision memorandum or meeting record answering the 13 March 1962 memorandum.",
    "cited_in": null,
    "claim": "northwoods.5",
-   "at": "2026-12-31T14:32:05Z"
+   "at": "2026-12-31T15:10:41Z"
   }
  ],
  "strings": [
@@ -956,6 +1121,54 @@
   },
   {
    "subclaim": "stargate.2",
+   "doc": null,
+   "page": null,
+   "tension": "void"
+  },
+  {
+   "subclaim": "sea-spray.1",
+   "doc": null,
+   "page": null,
+   "tension": "void"
+  },
+  {
+   "subclaim": "sea-spray.2",
+   "doc": null,
+   "page": null,
+   "tension": "void"
+  },
+  {
+   "subclaim": "havana.1",
+   "doc": null,
+   "page": null,
+   "tension": "void"
+  },
+  {
+   "subclaim": "havana.2",
+   "doc": null,
+   "page": null,
+   "tension": "void"
+  },
+  {
+   "subclaim": "haarp.1",
+   "doc": null,
+   "page": null,
+   "tension": "void"
+  },
+  {
+   "subclaim": "haarp.2",
+   "doc": null,
+   "page": null,
+   "tension": "void"
+  },
+  {
+   "subclaim": "phone-listening.1",
+   "doc": null,
+   "page": null,
+   "tension": "void"
+  },
+  {
+   "subclaim": "phone-listening.2",
    "doc": null,
    "page": null,
    "tension": "void"

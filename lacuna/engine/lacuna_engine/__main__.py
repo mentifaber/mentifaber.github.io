@@ -11,6 +11,8 @@
   python -m lacuna_engine verify                     check the chain of custody and every original's fingerprint
   python -m lacuna_engine adjudicate                 list open adjudications (spans blocked on disagreement)
   python -m lacuna_engine sample [K] / verdict ID right|wrong     blind audit samples
+  python -m lacuna_engine challenges FILE            take in challenges saved from the analyst bench (lacuna-challenges.json)
+  python -m lacuna_engine rule ID upheld|rejected "why"     rule on a challenge; it stays in the record either way
 """
 import argparse, json, sys
 from . import acquire, audit, config, coordinator, db, mapper, read, reason, store, extract, discover
@@ -48,6 +50,17 @@ def main(argv=None):
         for r in db.q("SELECT id, sha256, n, span, reason FROM adjudications WHERE state='open'"): print(f"#{r['id']} {r['sha256'][:12]} p{r['n']}: {r['reason']}  {r['span'] or ''}")
     elif c == "sample": print(json.dumps(audit.sample(int(a.args[0]) if a.args else 20), indent=1))
     elif c == "verdict": audit.verdict(int(a.args[0]), a.args[1] == "right"); print("noted")
+    elif c == "challenges":
+        n = 0
+        for ch in json.load(open(a.args[0], encoding="utf-8"))["challenges"]:
+            if not (ch.get("subclaim") and ch.get("paper") and ch.get("argument")): continue   # no paper, no challenge
+            cur = db.x("INSERT OR IGNORE INTO challenges(subclaim, paper, argument, filed_at) VALUES(?,?,?,?)", ch["subclaim"], ch["paper"], ch["argument"], ch.get("at") or store.now())
+            if cur.rowcount: n += 1; store.log("challenged", subclaim=ch["subclaim"], paper=ch["paper"])
+        print(f"{n} challenge(s) taken in")
+    elif c == "rule":
+        cid, outcome, why = int(a.args[0]), a.args[1], " ".join(a.args[2:])
+        if outcome not in ("upheld", "rejected"): ap.error("outcome is upheld or rejected")
+        db.x("UPDATE challenges SET outcome=?, ruling=?, ruled_at=? WHERE id=?", outcome, why, store.now(), cid); store.log("ruled", challenge=cid, outcome=outcome); print(f"challenge {cid}: {outcome}")
     else: ap.error(f"unknown command {c}")
 
 if __name__ == "__main__": main()
