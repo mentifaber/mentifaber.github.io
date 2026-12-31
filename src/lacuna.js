@@ -41,10 +41,11 @@ async function expire(st) {
   const lock = await st.kvCas(key, cur?.v || 0, { v: (cur?.v || 0) + 1, hour });
   if (!lock.ok) return;
   const cutoff = now - RETENTION;
-  // Read only day indexes, never ticket records or result payloads. At most 32 tiny index keys per hourly sweep.
-  for (let d = Math.floor(cutoff / DAY) * DAY - DAY, end = Math.floor(now / DAY) * DAY; d <= end; d += DAY) {
-    const bucketKey = "lacuna:d:" + day(d), bucket = await st.kvGet(bucketKey);
-    if (!bucket || !Array.isArray(bucket.ids)) continue;
+  // Read compact day indexes only; never enumerate ticket records or result payloads.
+  const buckets = await st.kvList("lacuna:d:");
+  for (const [bucketKey, bucket] of buckets) {
+    const bucketDay = bucketKey.slice("lacuna:d:".length);
+    if (bucketDay > day(cutoff) || !bucket || !Array.isArray(bucket.ids)) continue;
     const keep = [];
     for (const ticket of bucket.ids) {
       const tk = "lacuna:t:" + ticket, rec = await st.kvGet(tk);
