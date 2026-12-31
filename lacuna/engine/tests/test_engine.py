@@ -165,6 +165,15 @@ class Labels(unittest.TestCase):
         add_doc(["We could sink a boatload of Cubans enroute to Florida."], tiers=[1], second=["We could sink a boatioad of Cubans enroute to Florlda."])
         j = self.judge({"text": "The plan suggested sinking a boatload.", "asserts": "exists", "match": [["sink"], ["boatload"]]})
         self.assertEqual(j["label"], "documented"); self.assertIn(["boatload", "boatioad"], j["evidence"][0]["variants"])
+    def test_header_junk_glued_to_a_sentence_does_not_break_agreement(self):
+        # one OCR engine glues a garbled running header onto the sentence (no full stop between them); the claim's own
+        # sentence reads the same in both readings, so it must still count as agreed, and the quote leaves the junk out
+        add_doc(["SrEGIAL TANUtIRS HUTURN The terror campaign could be pointed at refugees. We could sink a boatload of Cubans enroute to Florlda (real or simulated). We could foster attempts."],
+                tiers=[1], second=["jaan i Ht refugees seeking nuvi ULUNCE The terror campaign could be pointed at refugees. We could sink a boatload of Cubans enroute to Florida (real or simulated). We could foster attempts."])
+        j = self.judge({"text": "The plan suggested sinking a boatload.", "asserts": "exists", "match": [["sink"], ["boatload"], ["cubans"]]})
+        self.assertEqual(j["label"], "documented", j["why"])
+        self.assertTrue(j["evidence"][0]["quote"].startswith("We could sink a boatload"), j["evidence"][0]["quote"])
+        self.assertNotIn("HUTURN", j["evidence"][0]["quote"])
     def test_confidence_is_coarse_and_factored(self):
         add_doc(["The committee approved the budget."])
         c = self.judge({"text": "x", "asserts": "exists", "match": [["committee"], ["approved"]]})["confidence"]
