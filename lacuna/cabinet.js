@@ -41,11 +41,11 @@
   function trust(d) {
     const cs = d.claims.filter((c) => c.drawer === "trust-test");
     return `<h3 class="drawer-title">Trust test</h3>
-      <p class="drawer-note">Hard public examples, split into parts, no thumb on the scale. Each shows its documented, proposed, disputed and missing parts separately. A folder the engine has not searched says so.</p>
+      <p class="drawer-note">Hard examples, split into parts. No thumb on the scale. A documented part does not carry the rest, and a missing part does not erase the paper that exists. A folder Lacuna has not searched says so.</p>
       <ul class="folders">${cs.map((c) => { const n = (k) => c.subclaims.filter((s) => (s.label || "gap") === k).length;
         const tally = [["documented", "Documented"], ["proposed", "Proposed"], ["disputed", "Disputed"], ["none", "No evidence"], ["gap", "Gaps"]].filter(([k]) => n(k)).map(([k, w]) => `<span class="t ${k}">${w} ${n(k)}</span>`).join("");
         const searched = c.subclaims.some((s) => s.rule !== "gap:not-searched");
-        return `<li><button class="tt" data-claim="${esc(c.id)}"><span class="folder-mini"><span class="tab">${esc(c.id.replace(/-/g, " "))}</span></span><span class="tt-heard">“${esc(c.heard || c.text)}”</span><span class="tt-tally">${searched ? tally : '<span class="t gap">Not searched yet</span>'}</span></button></li>`; }).join("")}</ul>`;
+        return `<li><button class="tt" data-claim="${esc(c.id)}"><span class="folder-mini"><span class="tab">${esc(c.id.replace(/-/g, " "))}</span></span><span class="tt-heard">“${esc(c.heard || c.text)}”</span>${c.split ? `<span class="tt-split">${esc(c.split)}</span>` : ""}<span class="tt-tally">${searched ? tally : '<span class="t gap">Not searched yet. No stamp.</span>'}</span></button></li>`; }).join("")}</ul>`;
   }
   const FILL = { gaps, finds, trust };
 

@@ -153,7 +153,7 @@ def judge(sub, source_ids, custody_ok=True):
     pages = sum(db.one("SELECT COUNT(*) c FROM pages WHERE sha256=?", s)["c"] for s in shas)
     searched = dict(documents=len(shas), pages=pages, layers=searched_layers(source_ids))
     if not shas:
-        return dict(label=None, rule="gap:not-searched", why="Not searched yet: nothing listed for this has been read.", searched=searched, evidence=[])
+        return dict(label=None, rule="gap:not-searched", why="This folder has not been searched yet. That is a gap in our work, not evidence for or against the claim.", searched=searched, evidence=[])
     sup, con = find(groups, shas, sub.get("against"))
     for e in sup + con:
         e["span_agreed"] = ocr_agreed_span(e["quote"], e["readings"], e["tier"], groups); e["blocked"] = blocked(e["sha256"], e["page"], e["quote"])

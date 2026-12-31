@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MentifaberRecords crawler · Mentifaber</title>
+<meta name="description" content="What the MentifaberRecords crawler fetches, how it behaves, and how to ask it to stop.">
+<link rel="icon" href="/assets/brand/mentifaber-mark-96.png">
+<style>
+:root { color-scheme: dark; --bg: #0b0906; --panel: #141008; --line: #3a2e1a; --ink: #f3e6c8; --ink-2: #cbb98f; --dim: #a8987a; --gold-hi: #f6dc94; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; padding: 28px 16px 56px; }
+main { max-width: 720px; margin: 0 auto; }
+h1 { margin: 0 0 6px; font-size: 26px; color: var(--gold-hi); } h2 { margin: 28px 0 8px; font-size: 17px; }
+p, li { color: var(--ink-2); } a { color: var(--gold-hi); }
+code, pre { font: 14px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--ink); }
+pre { padding: 12px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); overflow-x: auto; }
+ul { padding-left: 20px; }
+</style></head>
+<body><main>
+<h1>The MentifaberRecords crawler</h1>
+<p>If you found <code>MentifaberRecords</code> in your server logs, this page explains it. It is a small, slow research crawler that reads public records (declassified documents, court filings, published reports) from a fixed list of archives. It runs on one private machine, not a hosting service, and is operated by Mentifaber.</p>
+
+<h2>What it fetches</h2>
+<ul>
+  <li>Only public records, from archives on a fixed list. It does not follow links across the web.</li>
+  <li>It prefers bulk downloads, official APIs and existing web archives. It fetches live pages only when none of those exist.</li>
+  <li>It never fetches the same address twice: once a file is held, it reads its own copy.</li>
+</ul>
+
+<h2>How it behaves</h2>
+<ul>
+  <li>It obeys <code>robots.txt</code>. If yours can't be read, it stays out.</li>
+  <li>It makes at most one request every 2–5 seconds per site, one at a time, and honours a longer <code>Crawl-delay</code>.</li>
+  <li>When a site answers 429 or 503, it slows down. If the site keeps answering that way, it stops for the rest of the run.</li>
+  <li>It never logs in, sends cookies, submits forms, runs scripts or gets around any access control.</li>
+</ul>
+
+<h2>To stop it</h2>
+<p>Add this to your <code>robots.txt</code> and it will not fetch from your site again:</p>
+<pre>User-agent: MentifaberRecords
+Disallow: /</pre>
+<p>Or write to <a href="mailto:anders@mentifaber.org">anders@mentifaber.org</a>. A request from a site owner halts that source straight away, until it has been reviewed.</p>
+<p><a href="/">Mentifaber</a></p>
+</main></body></html>

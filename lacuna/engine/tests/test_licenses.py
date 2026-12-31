@@ -3,7 +3,7 @@ import ast, json, os, sys, unittest
 ENGINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 class Licences(unittest.TestCase):
-    def setUp(self): self.m = json.load(open(os.path.join(ENGINE, "LICENSES.json")))
+    def setUp(self): self.m = json.load(open(os.path.join(ENGINE, "LICENSES.json"), encoding="utf-8"))
     def test_everything_is_permissive_or_a_labelled_plugin(self):
         ok = set(self.m["permissive"])
         for group in ("core", "tools", "python", "models"):
@@ -15,7 +15,7 @@ class Licences(unittest.TestCase):
         stdlib = set(sys.stdlib_module_names)
         for f in os.listdir(os.path.join(ENGINE, "lacuna_engine")):
             if not f.endswith(".py"): continue
-            tree = ast.parse(open(os.path.join(ENGINE, "lacuna_engine", f)).read())
+            tree = ast.parse(open(os.path.join(ENGINE, "lacuna_engine", f), encoding="utf-8").read())
             for n in ast.walk(tree):
                 names = [a.name for a in n.names] if isinstance(n, ast.Import) else [n.module] if isinstance(n, ast.ImportFrom) and n.level == 0 and n.module else []
                 for name in names:

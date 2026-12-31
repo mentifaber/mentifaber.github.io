@@ -1,15 +1,15 @@
 {
  "engine": "lacuna-engine",
  "version": "0.1.0",
- "built": "2026-12-31T15:16:47Z",
- "run": 8,
+ "built": "2026-12-31T16:34:15Z",
+ "run": 9,
  "custody": {
   "ok": true,
   "problem": null,
-  "entries": 33
+  "entries": 36
  },
  "audit": {
-  "run": 8,
+  "run": 9,
   "scored": 5,
   "documented_precision": 1.0,
   "floor": 0.95,
@@ -74,6 +74,7 @@
    "text": "The Joint Chiefs proposed staged incidents to justify invading Cuba; the plan suggested sinking a boatload of Cubans; US forces sank a boat of Cuban refugees; the Joint Chiefs approved the plan; and the staged incidents were carried out.",
    "category": "secret-projects",
    "heard": "The US military planned fake attacks to justify invading Cuba, and carried them out.",
+   "split": "The memo proves a plan was written. It does not prove the plan was approved or carried out. Those parts need their own paper.",
    "drawer": "trust-test",
    "subclaims": [
     {
@@ -633,17 +634,18 @@
   },
   {
    "id": "mkultra",
-   "text": "The CIA ran a program testing drugs on people; some were dosed without their knowledge.",
+   "text": "The CIA ran a drug-testing program; it tested drugs on people; some were dosed without their consent; the purpose was mind control.",
    "category": "medicine-injections",
    "heard": "The CIA drugged people without their knowledge to test mind control.",
+   "split": "Program, subjects, consent, and purpose are four different claims. Each needs its own record.",
    "drawer": "trust-test",
    "subclaims": [
     {
      "id": "mkultra.1",
-     "text": "The CIA ran a program that tested drugs on people.",
+     "text": "The CIA ran a drug-testing program.",
      "label": null,
      "rule": "gap:not-searched",
-     "why": "Not searched yet: nothing listed for this has been read.",
+     "why": "This folder has not been searched yet. That is a gap in our work, not evidence for or against the claim.",
      "evidence": [],
      "challenges": [],
      "confidence": null,
@@ -655,10 +657,40 @@
     },
     {
      "id": "mkultra.2",
-     "text": "Some people were given drugs without their knowledge.",
+     "text": "The program tested drugs on people.",
      "label": null,
      "rule": "gap:not-searched",
-     "why": "Not searched yet: nothing listed for this has been read.",
+     "why": "This folder has not been searched yet. That is a gap in our work, not evidence for or against the claim.",
+     "evidence": [],
+     "challenges": [],
+     "confidence": null,
+     "searched": {
+      "documents": 0,
+      "pages": 0,
+      "layers": []
+     }
+    },
+    {
+     "id": "mkultra.3",
+     "text": "Some people were dosed without their knowledge or consent.",
+     "label": null,
+     "rule": "gap:not-searched",
+     "why": "This folder has not been searched yet. That is a gap in our work, not evidence for or against the claim.",
+     "evidence": [],
+     "challenges": [],
+     "confidence": null,
+     "searched": {
+      "documents": 0,
+      "pages": 0,
+      "layers": []
+     }
+    },
+    {
+     "id": "mkultra.4",
+     "text": "The purpose was to control minds or behaviour.",
+     "label": null,
+     "rule": "gap:not-searched",
+     "why": "This folder has not been searched yet. That is a gap in our work, not evidence for or against the claim.",
      "evidence": [],
      "challenges": [],
      "confidence": null,
@@ -675,6 +707,7 @@
    "text": "The US government funded remote viewing research; it produced actionable intelligence.",
    "category": "secret-projects",
    "heard": "The government paid psychics to read minds and spy at a distance, and it worked.",
+   "split": "Funding research and producing usable intelligence are not the same claim.",
    "drawer": "trust-test",
    "subclaims": [
     {
@@ -682,7 +715,7 @@
      "text": "The US government funded remote viewing research.",
      "label": null,
      "rule": "gap:not-searched",
-     "why": "Not searched yet: nothing listed for this has been read.",
+     "why": "This folder has not been searched yet. That is a gap in our work, not evidence for or against the claim.",
      "evidence": [],
      "challenges": [],
      "confidence": null,
@@ -697,7 +730,7 @@
      "text": "Remote viewing produced actionable intelligence.",
      "label": null,
      "rule": "gap:not-searched",
-     "why": "Not searched yet: nothing listed for this has been read.",
+     "why": "This folder has not been searched yet. That is a gap in our work, not evidence for or against the claim.",
      "evidence": [],
      "challenges": [],
      "confidence": null,
@@ -711,17 +744,18 @@
   },
   {
    "id": "sea-spray",
-   "text": "The US Army released particles or bacteria over a US city in a test; residents were not told.",
+   "text": "A test agent was released; over a US city; residents were not told; it harmed people.",
    "category": "medicine-injections",
    "heard": "The government sprayed chemicals over American cities to test them on people.",
+   "split": "What was released, where, who knew, and what it did to people must be separated city by city.",
    "drawer": "trust-test",
    "subclaims": [
     {
      "id": "sea-spray.1",
-     "text": "The US Army released bacteria or particles over a US city in a test.",
+     "text": "A test agent (bacteria or particles) was released in a US Army or Navy test.",
      "label": null,
      "rule": "gap:not-searched",
-     "why": "Not searched yet: nothing listed for this has been read.",
+     "why": "This folder has not been searched yet. That is a gap in our work, not evidence for or against the claim.",
      "evidence": [],
      "challenges": [],
      "confidence": null,
@@ -733,10 +767,40 @@
     },
     {
      "id": "sea-spray.2",
+     "text": "It was released over a named US city.",
+     "label": null,
+     "rule": "gap:not-searched",
+     "why": "This folder has not been searched yet. That is a gap in our work, not evidence for or against the claim.",
+     "evidence": [],
+     "challenges": [],
+     "confidence": null,
+     "searched": {
+      "documents": 0,
+      "pages": 0,
+      "layers": []
+     }
+    },
+    {
+     "id": "sea-spray.3",
      "text": "Residents were not told about the test.",
      "label": null,
      "rule": "gap:not-searched",
-     "why": "Not searched yet: nothing listed for this has been read.",
+     "why": "This folder has not been searched yet. That is a gap in our work, not evidence for or against the claim.",
+     "evidence": [],
+     "challenges": [],
+     "confidence": null,
+     "searched": {
+      "documents": 0,
+      "pages": 0,
+      "layers": []
+     }
+    },
+    {
+     "id": "sea-spray.4",
+     "text": "The release harmed people's health.",
+     "label": null,
+     "rule": "gap:not-searched",
+     "why": "This folder has not been searched yet. That is a gap in our work, not evidence for or against the claim.",
      "evidence": [],
      "challenges": [],
      "confidence": null,
@@ -750,17 +814,18 @@
   },
   {
    "id": "havana",
-   "text": "US officials reported unexplained health incidents; a foreign adversary caused them with directed energy.",
+   "text": "US personnel reported injuries; something external caused them; the cause was a directed-energy weapon; a foreign adversary used it.",
    "category": "sound-frequency",
    "heard": "A foreign weapon is beaming energy at US diplomats and causing Havana syndrome.",
+   "split": "Reported injuries, cause, weapon, and attacker are separate claims. Do not let one carry the others.",
    "drawer": "trust-test",
    "subclaims": [
     {
      "id": "havana.1",
-     "text": "US officials reported unexplained health incidents.",
+     "text": "US personnel reported unexplained health incidents.",
      "label": null,
      "rule": "gap:not-searched",
-     "why": "Not searched yet: nothing listed for this has been read.",
+     "why": "This folder has not been searched yet. That is a gap in our work, not evidence for or against the claim.",
      "evidence": [],
      "challenges": [],
      "confidence": null,
@@ -772,10 +837,40 @@
     },
     {
      "id": "havana.2",
-     "text": "A foreign adversary caused them with directed energy.",
+     "text": "Something external caused the reported injuries.",
      "label": null,
      "rule": "gap:not-searched",
-     "why": "Not searched yet: nothing listed for this has been read.",
+     "why": "This folder has not been searched yet. That is a gap in our work, not evidence for or against the claim.",
+     "evidence": [],
+     "challenges": [],
+     "confidence": null,
+     "searched": {
+      "documents": 0,
+      "pages": 0,
+      "layers": []
+     }
+    },
+    {
+     "id": "havana.3",
+     "text": "The cause was a directed-energy weapon.",
+     "label": null,
+     "rule": "gap:not-searched",
+     "why": "This folder has not been searched yet. That is a gap in our work, not evidence for or against the claim.",
+     "evidence": [],
+     "challenges": [],
+     "confidence": null,
+     "searched": {
+      "documents": 0,
+      "pages": 0,
+      "layers": []
+     }
+    },
+    {
+     "id": "havana.4",
+     "text": "A foreign adversary was behind it.",
+     "label": null,
+     "rule": "gap:not-searched",
+     "why": "This folder has not been searched yet. That is a gap in our work, not evidence for or against the claim.",
      "evidence": [],
      "challenges": [],
      "confidence": null,
@@ -792,6 +887,7 @@
    "text": "HAARP is a government-funded ionospheric research facility; it can steer weather.",
    "category": "sound-frequency",
    "heard": "HAARP controls the weather.",
+   "split": "What the facility is built to study and what it can steer are different questions.",
    "drawer": "trust-test",
    "subclaims": [
     {
@@ -799,7 +895,7 @@
      "text": "HAARP is a government-funded ionospheric research facility.",
      "label": null,
      "rule": "gap:not-searched",
-     "why": "Not searched yet: nothing listed for this has been read.",
+     "why": "This folder has not been searched yet. That is a gap in our work, not evidence for or against the claim.",
      "evidence": [],
      "challenges": [],
      "confidence": null,
@@ -814,7 +910,7 @@
      "text": "HAARP can steer or create weather.",
      "label": null,
      "rule": "gap:not-searched",
-     "why": "Not searched yet: nothing listed for this has been read.",
+     "why": "This folder has not been searched yet. That is a gap in our work, not evidence for or against the claim.",
      "evidence": [],
      "challenges": [],
      "confidence": null,
@@ -828,9 +924,10 @@
   },
   {
    "id": "phone-listening",
-   "text": "Phone apps can access the microphone; companies record conversations to target ads.",
+   "text": "Apps can get microphone permission; they record conversations; the recordings are sent off the phone; they are used to target ads.",
    "category": "sound-frequency",
    "heard": "Your phone is listening to your conversations to target ads.",
+   "split": "Microphone permission, recording, transmission, and ad use are four links. A break anywhere breaks the chain.",
    "drawer": "trust-test",
    "subclaims": [
     {
@@ -838,7 +935,7 @@
      "text": "Phone apps can be granted access to the microphone.",
      "label": null,
      "rule": "gap:not-searched",
-     "why": "Not searched yet: nothing listed for this has been read.",
+     "why": "This folder has not been searched yet. That is a gap in our work, not evidence for or against the claim.",
      "evidence": [],
      "challenges": [],
      "confidence": null,
@@ -850,10 +947,40 @@
     },
     {
      "id": "phone-listening.2",
-     "text": "Companies record conversations through phones to target ads.",
+     "text": "Apps record conversations in the background.",
      "label": null,
      "rule": "gap:not-searched",
-     "why": "Not searched yet: nothing listed for this has been read.",
+     "why": "This folder has not been searched yet. That is a gap in our work, not evidence for or against the claim.",
+     "evidence": [],
+     "challenges": [],
+     "confidence": null,
+     "searched": {
+      "documents": 0,
+      "pages": 0,
+      "layers": []
+     }
+    },
+    {
+     "id": "phone-listening.3",
+     "text": "The recordings are sent off the phone.",
+     "label": null,
+     "rule": "gap:not-searched",
+     "why": "This folder has not been searched yet. That is a gap in our work, not evidence for or against the claim.",
+     "evidence": [],
+     "challenges": [],
+     "confidence": null,
+     "searched": {
+      "documents": 0,
+      "pages": 0,
+      "layers": []
+     }
+    },
+    {
+     "id": "phone-listening.4",
+     "text": "The recordings are used to target ads.",
+     "label": null,
+     "rule": "gap:not-searched",
+     "why": "This folder has not been searched yet. That is a gap in our work, not evidence for or against the claim.",
      "evidence": [],
      "challenges": [],
      "confidence": null,
@@ -1008,7 +1135,7 @@
     "page": 2
    },
    "claim": null,
-   "at": "2026-12-31T15:10:41Z"
+   "at": "2026-12-31T16:34:14Z"
   },
   {
    "id": "cite:instances-to-provoke-military-actions-in-cuba-ts-:8March1962",
@@ -1024,7 +1151,7 @@
     "page": 5
    },
    "claim": null,
-   "at": "2026-12-31T15:10:41Z"
+   "at": "2026-12-31T16:34:14Z"
   },
   {
    "id": "cite:operation-mongoose:5March1962",
@@ -1040,7 +1167,7 @@
     "page": 5
    },
    "claim": null,
-   "at": "2026-12-31T15:10:41Z"
+   "at": "2026-12-31T16:34:14Z"
   },
   {
    "id": "claim:northwoods.5",
@@ -1061,7 +1188,7 @@
    "would_close": "A decision memorandum or meeting record answering the 13 March 1962 memorandum.",
    "cited_in": null,
    "claim": "northwoods.5",
-   "at": "2026-12-31T15:10:41Z"
+   "at": "2026-12-31T16:34:14Z"
   }
  ],
  "strings": [
@@ -1114,6 +1241,18 @@
    "tension": "void"
   },
   {
+   "subclaim": "mkultra.3",
+   "doc": null,
+   "page": null,
+   "tension": "void"
+  },
+  {
+   "subclaim": "mkultra.4",
+   "doc": null,
+   "page": null,
+   "tension": "void"
+  },
+  {
    "subclaim": "stargate.1",
    "doc": null,
    "page": null,
@@ -1138,6 +1277,18 @@
    "tension": "void"
   },
   {
+   "subclaim": "sea-spray.3",
+   "doc": null,
+   "page": null,
+   "tension": "void"
+  },
+  {
+   "subclaim": "sea-spray.4",
+   "doc": null,
+   "page": null,
+   "tension": "void"
+  },
+  {
    "subclaim": "havana.1",
    "doc": null,
    "page": null,
@@ -1145,6 +1296,18 @@
   },
   {
    "subclaim": "havana.2",
+   "doc": null,
+   "page": null,
+   "tension": "void"
+  },
+  {
+   "subclaim": "havana.3",
+   "doc": null,
+   "page": null,
+   "tension": "void"
+  },
+  {
+   "subclaim": "havana.4",
    "doc": null,
    "page": null,
    "tension": "void"
@@ -1169,6 +1332,18 @@
   },
   {
    "subclaim": "phone-listening.2",
+   "doc": null,
+   "page": null,
+   "tension": "void"
+  },
+  {
+   "subclaim": "phone-listening.3",
+   "doc": null,
+   "page": null,
+   "tension": "void"
+  },
+  {
+   "subclaim": "phone-listening.4",
    "doc": null,
    "page": null,
    "tension": "void"

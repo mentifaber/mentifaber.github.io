@@ -124,8 +124,8 @@
     for (let y = 24 * DPR; y < h; y += lh) { let xx = 16 * DPR + rnd() * 8 * DPR; const end = w - (16 + rnd() * 160) * DPR; const lineInk = 0.6 + rnd() * 0.35;
       if (rnd() < 0.08) continue; // a blank line between paragraphs
       while (xx < end) { const word = 1 + Math.floor(rnd() * 9); for (let k = 0; k < word && xx < end; k++) {
-          const ch = abc[Math.floor(Math.pow(rnd(), 1.8) * abc.length)]; x.globalAlpha = lineInk * (0.55 + rnd() * 0.45);
-          x.fillStyle = rnd() < 0.04 ? "rgba(120,24,18,1)" : "rgba(26,20,14,1)"; x.fillText(rnd() < 0.05 ? ch.toUpperCase() : ch, xx, y + (rnd() - 0.5) * 0.9 * DPR); xx += cw; }
+          const ch = abc[Math.floor(Math.pow(rnd(), 1.8) * abc.length)]; x.globalAlpha = lineInk * (0.55 + rnd() * 0.45) * 0.17;   // a deliberate faint watermark of typing, never a muddy fragment (Idris, 31 Dec)
+          x.fillStyle = "rgba(26,20,14,1)"; x.fillText(rnd() < 0.05 ? ch.toUpperCase() : ch, xx, y + (rnd() - 0.5) * 0.9 * DPR); xx += cw; }
         xx += cw * (rnd() < 0.1 ? 2 : 1); } }
     x.globalAlpha = 1; return c;
   }

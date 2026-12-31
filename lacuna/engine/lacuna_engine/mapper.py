@@ -86,7 +86,7 @@ def _page_size(sha, n):
     if data[:5] != b"%PDF-": return None
     with tempfile.TemporaryDirectory() as d:
         f = os.path.join(d, "d.pdf"); open(f, "wb").write(data)
-        out = subprocess.run(["pdfinfo", "-f", str(n), "-l", str(n), f], capture_output=True, text=True, timeout=60).stdout
+        out = subprocess.run(["pdfinfo", "-f", str(n), "-l", str(n), f], capture_output=True, encoding="utf-8", errors="replace", timeout=60).stdout
     m = re.search(r"Page\s+%d size:\s+([\d.]+) x ([\d.]+)" % n, out) or re.search(r"Page size:\s+([\d.]+) x ([\d.]+)", out)
     return (float(m.group(1)) * config.OCR_DPI / 72, float(m.group(2)) * config.OCR_DPI / 72) if m else None
 
@@ -95,7 +95,7 @@ def build(include_images=True):
     out_dir = config.export_path().parent / "pages"
     claims, docs_used, gaps_used = {}, {}, []
     for c in __import__("lacuna_engine.reason", fromlist=["load_claims"]).load_claims():
-        claims[c["id"]] = dict(id=c["id"], text=c["text"], category=c.get("category"), heard=c.get("heard"), drawer=c.get("drawer"), subclaims=[])
+        claims[c["id"]] = dict(id=c["id"], text=c["text"], category=c.get("category"), heard=c.get("heard"), split=c.get("split"), drawer=c.get("drawer"), subclaims=[])
     for sid, l in sorted(labels.items()):
         if l["quarantined"] or l["claim"] not in claims: continue
         ev = json.loads(l["evidence"] or "[]")

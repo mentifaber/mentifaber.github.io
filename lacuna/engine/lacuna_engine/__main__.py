@@ -35,7 +35,7 @@ def main(argv=None):
             gaps=db.one("SELECT COUNT(*) c FROM gaps")["c"], paused=audit.paused(), stopped=acquire.stopped(),
             custody=store.verify()), indent=1))
     elif c == "search": [print(f"{r['sha256'][:12]} p{r['page']}: {r['snippet']}") for r in mapper.search(" ".join(a.args))]
-    elif c == "stop": config.var("STOP").write_text(store.now()); store.log("stop"); print("stopped")
+    elif c == "stop": config.var("STOP").write_text(store.now(), "utf-8"); store.log("stop"); print("stopped")
     elif c == "resume":
         p = config.var("STOP")
         if p.exists(): p.unlink()

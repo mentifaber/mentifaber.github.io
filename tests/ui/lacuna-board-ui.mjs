@@ -29,6 +29,9 @@ for (const sub of vault.claims.flatMap((c) => c.subclaims)) {
   else if (sub.label === "proposed") assert.ok(mine.some((s) => s.tension === "sagging"), `${sub.id}: proposed sags`);
 }
 assert.equal(await p.evaluate(() => document.querySelectorAll("select, .chip, .card").length), 0, "no dropdowns, chips or cards");
+assert.ok(await p.evaluate(() => { const s = document.querySelector(".strings"), pn = document.querySelector(".pins"); return !!(s.compareDocumentPosition(pn) & Node.DOCUMENT_POSITION_FOLLOWING); }), "strings run beneath the papers, never across their words");
+if (M) assert.equal(await p.evaluate(() => { const w = document.querySelector(".slate-wrap").getBoundingClientRect(); return [...document.querySelectorAll(".pin")].filter((x) => x.getBoundingClientRect().right > w.right + 1).length; }), 0, "nothing runs off a phone's right edge");
+for (const d of await p.$$(".detent")) { const lines = await d.evaluate((b) => Math.round(b.getBoundingClientRect().height)); assert.ok(lines <= 56, "lever labels never wrap"); }
 ok("the board: every exported paper and string; tension is the proof status and is named in words");
 
 // tap a string (keyboard path: focus + Enter) and the proof opens on it
