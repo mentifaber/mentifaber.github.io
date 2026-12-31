@@ -62,18 +62,45 @@ def clip(q, n=420):
     q = re.sub(r"\s+", " ", q).strip(); return q if len(q) <= n else q[: n - 1].rsplit(" ", 1)[0] + "…"
 
 def tighten(groups, psg):
-    """The shortest run of sentences inside the passage that still holds every group."""
+    """The quote: the shortest run of words holding every group, widened to its own sentence (at most a few words
+    each way). Running headers, stamps and page furniture that OCR glues onto a sentence are left out, so they can't
+    decide whether two readings agree, and they never appear in the quote."""
     ss = sentences(psg); best = psg
     for i in range(len(ss)):
         for j in range(i + 1, len(ss) + 1):
             c = " ".join(ss[i:j])
             if len(c) < len(best) and full(groups, c): best = c
-    return best
+    w = best.split()
+    span = None
+    for i in range(len(w)):
+        if not any(any(has(a, toks(w[i])) for a in g) for g in groups): continue   # a window starts on a matched word
+        for j in range(i + 1, min(len(w), i + 80) + 1):
+            if full(groups, " ".join(w[i:j])):
+                if span is None or j - i < span[1] - span[0]: span = (i, j)
+                break
+    if not span: return best
+    i, j = span
+    for _ in range(14):                                   # back to the sentence's start (a capital after a full stop)
+        if i == 0 or re.search(r"[.!?:;]$", w[i - 1]) or (w[i - 1].isupper() and len(w[i - 1]) > 3): break
+        i -= 1
+    for _ in range(24):                                   # on to its full stop
+        if j >= len(w) or re.search(r"[.!?]$", w[j - 1]): break
+        j += 1
+    return " ".join(w[i:j])
 
 def _two(readings):
     fams = {}
     for r in readings: fams.setdefault(r["family"], r["text"])
     return list(fams.values())[:2]
+
+QUESTION = re.compile(r"\?\s*['\")\]]?\s*$|^\s*(?:does|did|is|was|were|are|can|could|will|would|has|have|who|what|why|how|when|where)\b[^.!]*\?", re.I)
+DENIES = re.compile(r"\b(?:does|did|do|is|was|were|are|has|have|had)\s+not\b|\b(?:doesn't|didn't|isn't|wasn't|weren't|hasn't|haven't|cannot|can't|never|neither|nor)\b|\bno\s+(?:evidence|proof|basis|indication|sign|record|connection|link)\b|\bnot\s+(?:established|proven|supported|found|true|confirmed)\b|\b(?:debunked|unfounded|false claim|myth|hoax)\b", re.I)
+
+def states_it(quote):
+    """A passage supports a part only if it asserts it: not a question about it, not a sentence denying it."""
+    words = re.sub(r"https?://\S+|www\.\S+", " ", quote)
+    if len(re.findall(r"[A-Za-z]{3,}", words)) < 5: return False   # a bare address or a fragment asserts nothing
+    return not QUESTION.search(quote.strip()) and not DENIES.search(quote)
 
 def ocr_agreed_span(span, readings, tier, groups=()):
     """Tier 0 is its own text. Otherwise two independent readings must hold every load-bearing token of the span
@@ -123,6 +150,7 @@ def find(groups, shas, against=None):
                     if not full(groups, psg): continue
                     if against and any(has(a, toks(psg)) for a in against): deny = deny or psg; continue
                     c = tighten(groups, psg)
+                    if not states_it(c): continue   # a question, or a sentence denying its own words, never supports
                     if best is None or len(c) < len(best): best, src = c, rd["family"]
                 if best: break
             base = dict(sha256=sha, page=pg["n"], tier=pg["tier"], agreed=bool(pg["agreed"]), kind=doc["kind"], title=doc["title"],
