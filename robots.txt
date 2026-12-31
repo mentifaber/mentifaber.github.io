@@ -2,6 +2,7 @@ User-agent: *
 Disallow: /garden-notes
 Disallow: /listit
 Disallow: /pilotfish
+Disallow: /lacuna
 Allow: /
 Disallow: /tools/
 

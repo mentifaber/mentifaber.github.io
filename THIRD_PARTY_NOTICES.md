@@ -72,4 +72,8 @@ licences or terms, which still apply. The public credits are at mentifaber.org/c
   Hugging Face, ElevenLabs, Tavily, Brave, Serper, Exa and others) are used under each provider's own terms and
   usage policies.
 
+## Textures and sound
+
+- Lacuna's stone: "Rock Face 03" from [Poly Haven](https://polyhaven.com/a/rock_face_03), photography by Dario Barresi, processing by Rico Cilliers. CC0 (public domain); credited by choice.
+
 If you believe something here is missing or wrongly credited, write to anders@mentifaber.org.
