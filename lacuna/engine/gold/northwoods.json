@@ -1,0 +1,39 @@
+{
+ "_note": "Seed gold set. Labelled by reading the page images of JCS 1969/321 (National Security Archive copy, sha256 9682d9f6…), pending Anders's review. The bible's target is ~100 worst pages and ~200 known-label claims; this is the first handful. canary: an item whose answer is certain, mixed into every run.",
+ "items": [
+  {
+   "subclaim": "northwoods.1",
+   "label": "documented",
+   "why": "Enclosure A, p.2 para 1 and Appendix p.5 state it."
+  },
+  {
+   "subclaim": "northwoods.2",
+   "label": "documented",
+   "why": "Annex p.9: 'We could sink a boatload of Cubans enroute to Florida (real or simulated).'",
+   "canary": true
+  },
+  {
+   "subclaim": "northwoods.3",
+   "label": "proposed",
+   "why": "Only the plan's 'could'; nothing in the record shows it done."
+  },
+  {
+   "subclaim": "northwoods.4",
+   "label": "documented",
+   "why": "Decision sheet (scan p.3): 'At their meeting on 13 March 1962, the Joint Chiefs of Staff approved the recommendations…' — a hard scan; gap until two readings agree.",
+   "accept": [
+    "documented",
+    "gap"
+   ]
+  },
+  {
+   "subclaim": "northwoods.5",
+   "label": "proposed",
+   "why": "The record proposes incidents ('could be executed'); nothing in it reports them done. Intent is not execution. Until two readings agree on 'provocation' (one engine reads 'provooation'), the span is blocked: gap.",
+   "accept": [
+    "proposed",
+    "gap"
+   ]
+  }
+ ]
+}

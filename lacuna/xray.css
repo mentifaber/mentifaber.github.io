@@ -1,0 +1,128 @@
+/* The claim x-ray: slips of burnt record paper on the charcoal, a rubber stamp per part, steel tags for what is
+   missing, and the paper itself on request. Same material truth as the top of the page: nothing here is a card. */
+#xray { position: relative; z-index: 1; width: min(820px, 100%); margin: 40px auto 0; padding: 0 0 40px; text-align: left; }
+#xray[hidden] { display: none; }
+.xray-head { display: flex; justify-content: flex-end; margin: 0 0 18px; }
+
+/* mode lever: a brass slot with a knob that is pulled between two detents */
+.lever-pair { position: relative; display: grid; grid-template-columns: auto 1fr 1fr; align-items: center; gap: 0; padding: 6px; border-radius: 4px;
+  background: url("tex/steel.webp") 0 0 / 300px 300px; box-shadow: inset 0 1px 0 rgba(255,255,255,.22), inset 0 -1px 0 rgba(0,0,0,.6), 0 3px 8px rgba(0,0,0,.6); }
+.lever-label { padding: 0 10px 0 6px; font: 600 10px/1 "Martian Mono", monospace; letter-spacing: .22em; text-transform: uppercase; color: #15181b; text-shadow: 0 1px 0 rgba(255,255,255,.3); }
+.lever-pos { position: relative; z-index: 1; min-height: 40px; padding: 0 14px; border: 0; background: none; cursor: pointer; font: 500 11px/1.2 "Martian Mono", monospace; letter-spacing: .06em; color: #2a2e33; }
+.lever-pos[aria-checked="true"] { color: #1a1105; }
+.lever-pair::after { content: ""; position: absolute; z-index: 0; top: 6px; bottom: 6px; width: calc((100% - 70px) / 2); left: 64px; border-radius: 3px;
+  background: url("tex/brass.webp") center / 220px 220px; box-shadow: inset 0 1px 0 rgba(255,236,190,.6), inset 0 -2px 0 rgba(0,0,0,.35), 0 2px 3px rgba(0,0,0,.7);
+  transition: transform .42s cubic-bezier(.5,-0.25,.3,1.35); }
+.lever-pair[data-mode="prove"]::after { transform: translateX(100%); }
+.lever-pos:focus-visible { outline: 2px solid #e8d9a8; outline-offset: -4px; }
+
+/* the claim slip, and the parts that come off it */
+.claim-slip { margin: 0 0 30px; padding: 28px 32px 26px; }
+.claim-slip .heard { margin: 6px 0 10px; font: 400 clamp(20px, 3vw, 26px)/1.35 "Literata", Georgia, serif; color: #1d150d; }
+.part { display: block; font: 700 11px/1 "Courier Prime", "Courier New", monospace; letter-spacing: .2em; text-transform: uppercase; color: #5b4630; }
+.claim-slip .fed, .claim-slip .splitnote { margin: 0 0 4px; font-size: 13.5px; color: #3b2d1e; }
+.slips { list-style: none; margin: 0; padding: 0; display: grid; gap: 30px; }
+.slips > li { transition: transform .62s cubic-bezier(.22,.9,.28,1.04), opacity .4s ease; }
+.slips > li.held { opacity: 0; transform: translateY(-60px) scale(.98); }
+.slips > li:nth-child(even) { margin-left: clamp(0px, 6vw, 60px); } .slips > li:nth-child(odd) { margin-right: clamp(0px, 6vw, 60px); }
+.slip { padding: 22px 26px 22px; }
+.slip h3 { margin: 8px 0 14px; font: 700 15.5px/1.45 "Courier Prime", "Courier New", monospace; color: #1e160e; }
+.slip .why { margin: 12px 0 8px; font-size: 14px; }
+.slip .rule { margin: 0; font: 400 11.5px/1.5 "Martian Mono", monospace; letter-spacing: .02em; color: #57452f; }
+.slip.pressed { animation: press .26s cubic-bezier(.3,.8,.4,1); }
+@keyframes press { 0% { transform: rotate(var(--tilt)) translateY(0); } 35% { transform: rotate(var(--tilt)) translateY(2px) scale(.996); } 100% { transform: rotate(var(--tilt)) translateY(0); } }
+.slip.narrating, .claim-slip.narrating, .missing.narrating { outline: 2px solid rgba(220,230,255,.55); outline-offset: 6px; }
+
+/* the stamp: ink, uneven pressure, a slight skew; its shape carries the label as much as its word */
+.verdict { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 16px; min-height: 64px; }
+.stamp { width: min(250px, 70vw); transform: rotate(-4deg); opacity: 0; mix-blend-mode: multiply; }
+.stamp.landed { animation: stamp-land .2s cubic-bezier(.55,0,.8,.2) forwards; }
+@keyframes stamp-land { 0% { opacity: 0; transform: rotate(-9deg) scale(1.45); } 70% { opacity: .6; } 100% { opacity: 1; transform: rotate(-4deg) scale(1); } }
+.stamp-ink { display: block; width: 100%; height: auto; font-family: "Martian Mono", monospace; font-weight: 800; }
+.stamp.documented { color: #6e140d; } .stamp.proposed { color: #172b55; } .stamp.disputed { color: #5c3a0a; } .stamp.none { color: #1c1c1c; }
+.conf { font: 500 12px/1.2 "Martian Mono", monospace; color: #3f3122; opacity: 0; transition: opacity .5s ease .25s; }
+.stamp.landed + .conf { opacity: .9; }
+.gap-tag { display: inline-block; padding: 9px 14px 9px 22px; font: 600 11px/1.2 "Martian Mono", monospace; letter-spacing: .12em; text-transform: uppercase; color: #d9d2c4;
+  background: linear-gradient(180deg, #1b1b1a, #0d0d0c); box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 2px 4px rgba(0,0,0,.5); opacity: 0; transform: translateY(-6px);
+  clip-path: polygon(10px 0, 100% 0, 100% 100%, 10px 100%, 0 50%); transition: opacity .5s ease, transform .5s cubic-bezier(.3,.9,.3,1); }
+.gap-tag.landed { opacity: 1; transform: none; }
+.slip.is-gap .why { font-style: italic; }
+
+/* prove-it only: the factor breakdown behind the percentage */
+.prove-only { display: none; } #xray.prove .prove-only { display: block; }
+.factors { list-style: none; margin: 12px 0 4px; padding: 10px 12px; display: grid; gap: 6px; background: rgba(60,40,15,.06); box-shadow: inset 0 0 0 1px rgba(80,55,20,.18); }
+.factors li { display: grid; grid-template-columns: minmax(130px, 1fr) 2fr 34px; align-items: center; gap: 10px; font: 400 11.5px/1.2 "Martian Mono", monospace; color: #3a2c1c; }
+.factors i { position: relative; height: 6px; background: rgba(40,28,12,.16); box-shadow: inset 0 1px 1px rgba(0,0,0,.25); }
+.factors i b { position: absolute; inset: 0 auto 0 0; width: calc(var(--v) * 100%); background: #3a2c1c; }
+.factors li.weak span { font-weight: 700; } .factors em { font-style: normal; text-align: right; }
+
+/* fault line: two papers pulled apart, both readable */
+.fault { display: grid; grid-template-columns: 1fr 24px 1fr; gap: 8px; margin: 12px 0; }
+.fault .side { padding: 10px 12px; background: rgba(255,250,235,.45); box-shadow: 0 2px 6px rgba(0,0,0,.18); font-size: 13px; }
+.fault .side:first-child { transform: rotate(-1.2deg) translateX(-3px); } .fault .side:last-child { transform: rotate(1.2deg) translateX(3px); }
+.fault b { display: block; font: 700 10.5px/1 "Martian Mono", monospace; letter-spacing: .16em; text-transform: uppercase; margin-bottom: 6px; }
+.fault q { display: block; } .fault cite { display: block; margin-top: 6px; font: 400 11px/1.3 "Martian Mono", monospace; font-style: normal; color: #57452f; }
+.crack { width: 24px; height: 100%; } .crack path { fill: none; stroke: #120c06; stroke-width: 2.4; }
+
+.papers { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.paper-btn { min-height: 40px; padding: 0 16px; border: 0; border-radius: 2px; cursor: pointer; font: 600 11px/1 "Martian Mono", monospace; letter-spacing: .14em; text-transform: uppercase; color: #1a1105;
+  background: url("tex/brass.webp") center / 220px 220px; box-shadow: inset 0 1px 0 rgba(255,236,190,.6), inset 0 -1px 0 rgba(0,0,0,.45), 0 2px 3px rgba(0,0,0,.45); }
+.paper-btn:active { transform: translateY(1px); box-shadow: inset 0 1px 2px rgba(0,0,0,.5); }
+.paper-btn:focus-visible, .sample:focus-visible, .close:focus-visible, .narr-ctl button:focus-visible { outline: 2px solid #f0e2b6; outline-offset: 3px; }
+
+/* what would settle the rest: steel work-order tags */
+.missing { margin-top: 44px; }
+.engraved-head { margin: 0 0 14px; font: 600 11px/1.4 "Martian Mono", monospace; letter-spacing: .22em; text-transform: uppercase; color: #8c8476; }
+.tags { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
+.tag { padding: 18px 22px 16px; color: #e5ded0; }
+.tag b { display: block; font: 600 10.5px/1.3 "Martian Mono", monospace; letter-spacing: .18em; text-transform: uppercase; color: #101214; text-shadow: 0 1px 0 rgba(255,255,255,.3); }
+.tag p { margin: 8px 0 8px; font: 400 15px/1.45 "Literata", Georgia, serif; color: #0e1012; }
+.tag dl { display: grid; grid-template-columns: max-content 1fr; gap: 3px 12px; margin: 0; font: 400 12px/1.45 "Martian Mono", monospace; color: #1b1e21; }
+.tag dt { opacity: .75; } .tag dd { margin: 0; }
+
+.narrator { position: sticky; bottom: 14px; margin-top: 20px; padding: 14px 18px; display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
+.narrator[hidden] { display: none; }
+.narr-text { flex: 1 1 320px; margin: 0; font: 400 14px/1.5 "Literata", Georgia, serif; color: #1b1206; }
+.narr-ctl { display: flex; gap: 8px; }
+.narr-ctl button { min-height: 40px; padding: 0 14px; border: 0; cursor: pointer; font: 600 11px/1 "Martian Mono", monospace; letter-spacing: .14em; text-transform: uppercase; color: #e9e1cf; background: #23201b; box-shadow: inset 0 1px 0 rgba(255,255,255,.1), 0 2px 3px rgba(0,0,0,.5); }
+
+/* sample slips under the strip */
+#samples { margin-top: 26px; } #samples[hidden] { display: none; }
+.sample-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin-top: 10px; }
+.sample { max-width: 300px; padding: 12px 16px; border: 0; cursor: pointer; text-align: left; font: 400 13px/1.45 "Courier Prime", "Courier New", monospace; color: #241b12; }
+
+/* Show me the paper */
+#paper { width: min(1120px, 96vw); max-height: 94vh; padding: 0; border: 0; background: transparent; color: inherit; overflow: auto; }
+#paper::backdrop { background: rgba(5,5,5,.86); }
+.paper-wrap { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 26px; align-items: start; padding: 18px; }
+.scan { margin: 0; }
+.scan-page { position: relative; background: #f3efe6; box-shadow: 0 2px 2px rgba(0,0,0,.5), 0 20px 40px rgba(0,0,0,.7); transform: rotate(-.5deg); }
+.scan-page img { display: block; width: 100%; height: auto; filter: sepia(.18) contrast(1.04); }
+.hl { position: absolute; inset: 0; pointer-events: none; }
+.hl i { position: absolute; margin: -3px -4px; padding: 3px 4px; box-sizing: content-box; background: rgba(214,168,58,.32); mix-blend-mode: multiply; border-radius: 2px; }
+.hl i:first-child::before { content: ""; position: absolute; left: -14px; top: 0; bottom: -4px; width: 5px; border: 2px solid #8a6a2a; border-right: 0; }
+.scan figcaption { margin-top: 12px; font: 400 11.5px/1.4 "Martian Mono", monospace; color: #a39a8a; }
+.folder-card { padding: 24px 24px 20px; color: #2a2014; background: #cdb173 url("tex/manila.webp") 0 0 / 700px 700px; box-shadow: inset 0 0 0 1px rgba(120,86,34,.35), inset 0 0 22px rgba(96,62,18,.35), 0 16px 30px rgba(0,0,0,.6); }
+.folder-card h2 { margin: 0 0 12px; font: 700 13px/1.3 "Martian Mono", monospace; letter-spacing: .2em; text-transform: uppercase; }
+.quote { margin: 0 0 12px; padding: 12px 14px; background: #efe5c8 url("tex/paper.webp") 0 0 / 400px 400px; box-shadow: 0 1px 2px rgba(0,0,0,.35); font: 400 14px/1.55 "Courier Prime", "Courier New", monospace; }
+.variants ul { margin: 4px 0 12px; padding-left: 18px; font: 400 12px/1.5 "Martian Mono", monospace; }
+.custody { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 5px 12px; margin: 10px 0 14px; font: 400 12px/1.45 "Martian Mono", monospace; }
+.custody dt { opacity: .7; } .custody dd { margin: 0; overflow-wrap: anywhere; } .custody a { color: #2b1d08; } .custody code { font: inherit; }
+.strata ol { list-style: none; margin: 6px 0 16px; padding: 0; border-left: 6px solid #2b2620; }
+.layer { display: grid; grid-template-columns: 90px 1fr; gap: 2px 10px; padding: 9px 12px; font: 400 12.5px/1.4 "Martian Mono", monospace; border-bottom: 1px dashed rgba(60,40,15,.35); }
+.layer b { grid-row: span 2; text-transform: uppercase; letter-spacing: .12em; font-size: 10.5px; } .layer em { font-style: normal; opacity: .75; }
+.layer.l0 { background: rgba(255,255,255,.18); } .layer.l1 { background: rgba(120,90,40,.10); } .layer.l2 { background: rgba(60,40,15,.20); }
+.close { min-height: 44px; padding: 0 18px; border: 0; cursor: pointer; font: 600 11px/1 "Martian Mono", monospace; letter-spacing: .16em; text-transform: uppercase; color: #e9e1cf; background: #23201b; box-shadow: 0 2px 3px rgba(0,0,0,.5); }
+.small { font-size: 12px; }
+
+@media (max-width: 760px) {
+  .paper-wrap { grid-template-columns: minmax(0, 1fr); padding: 10px; }
+  .slips > li:nth-child(n) { margin: 0; }
+  .lever-pair { grid-template-columns: 1fr 1fr; } .lever-label { display: none; } .lever-pair::after { left: 6px; width: calc((100% - 12px) / 2); }
+  .fault { grid-template-columns: 1fr; } .crack { display: none; }
+  .factors li { grid-template-columns: 1fr 1fr 30px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .slips > li, .lever-pair::after, .conf, .gap-tag { transition: none; }
+  .stamp.landed { animation: none; opacity: 1; } .slip.pressed { animation: none; }
+}

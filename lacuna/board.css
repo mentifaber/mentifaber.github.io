@@ -1,0 +1,105 @@
+/* The investigation board: charcoal slate, papers pinned, twine strings whose tension is their proof status,
+   engraved sector plates, and a brass selector with four detents. No corkboard, no chips, no dropdowns. */
+.deeper { position: relative; z-index: 1; display: flex; justify-content: center; margin: 46px 0 0; }
+.pull { display: inline-flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 22px 0 14px; border: 0; border-radius: 3px; cursor: pointer;
+  font: 600 11.5px/1 "Martian Mono", monospace; letter-spacing: .18em; text-transform: uppercase; color: #121416;
+  background: url("tex/steel.webp") 0 0 / 300px 300px; box-shadow: inset 0 1px 0 rgba(255,255,255,.28), inset 0 -2px 0 rgba(0,0,0,.55), 0 4px 10px rgba(0,0,0,.65); }
+.pull-grip { width: 34px; height: 12px; border-radius: 6px; background: url("tex/brass.webp") center / 200px 200px; box-shadow: inset 0 1px 0 rgba(255,236,190,.6), 0 1px 2px rgba(0,0,0,.6); }
+.pull:active { transform: translateY(1px); } .pull:focus-visible { outline: 2px solid #efe2b5; outline-offset: 3px; }
+
+#board { position: relative; z-index: 1; margin: 30px auto 0; width: min(1400px, 100%); min-width: 0; }
+#board[hidden] { display: none; }
+.board-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; margin: 0 0 14px; }
+.board-q { margin: 0; font: italic 400 17px/1.4 "Literata", Georgia, serif; color: #d9d1c1; }
+.board-note { margin: 12px 0 0; font: 400 12px/1.5 "Martian Mono", monospace; color: #958d80; }
+
+/* the selector: a steel slot with four engraved detents and a heavy brass handle that is pulled between them */
+.selector { display: flex; align-items: center; gap: 12px; }
+.sel-label { font: 600 10.5px/1.2 "Martian Mono", monospace; letter-spacing: .2em; text-transform: uppercase; color: #a49c8e; }
+.sel-slot { --at: 0; position: relative; display: grid; grid-template-columns: repeat(4, minmax(84px, 1fr)); padding: 6px; border-radius: 4px; touch-action: none;
+  background: url("tex/steel.webp") 0 0 / 300px 300px; box-shadow: inset 0 2px 4px rgba(0,0,0,.55), inset 0 -1px 0 rgba(255,255,255,.2), 0 3px 8px rgba(0,0,0,.6); }
+.sel-slot::before { content: ""; position: absolute; left: 14px; right: 14px; top: 50%; height: 4px; margin-top: -2px; border-radius: 2px; background: #0c0d0e; box-shadow: inset 0 1px 2px #000, 0 1px 0 rgba(255,255,255,.18); }
+.detent { position: relative; z-index: 1; min-height: 46px; padding: 22px 6px 4px; border: 0; background: none; cursor: pointer; font: 600 10.5px/1.1 "Martian Mono", monospace; letter-spacing: .08em; text-transform: uppercase; color: #20242a; text-shadow: 0 1px 0 rgba(255,255,255,.35); }
+.detent::before { content: ""; position: absolute; left: 50%; top: 9px; width: 2px; height: 8px; margin-left: -1px; background: #111; box-shadow: 1px 0 0 rgba(255,255,255,.25); }
+.detent[aria-checked="true"] { color: #000; }
+.detent:focus-visible { outline: 2px solid #efe2b5; outline-offset: -2px; }
+.handle { position: absolute; z-index: 2; top: 4px; left: 6px; width: calc((100% - 12px) / 4); height: 22px; display: flex; justify-content: center; pointer-events: none;
+  transform: translateX(calc(var(--drag, var(--at)) * 100%)); transition: transform .5s cubic-bezier(.45,-0.3,.25,1.35); }
+.handle::before { content: ""; width: 46px; height: 22px; border-radius: 5px; pointer-events: auto; cursor: grab;
+  background: url("tex/brass.webp") center / 200px 200px; box-shadow: inset 0 2px 0 rgba(255,236,190,.65), inset 0 -3px 0 rgba(60,40,10,.55), 0 3px 4px rgba(0,0,0,.75), 0 0 0 1px rgba(40,28,8,.6); }
+.sel-slot.dragging .handle { transition: none; } .sel-slot.dragging .handle::before { cursor: grabbing; }
+
+/* the slate */
+.slate-wrap { position: relative; overflow-x: auto; overflow-y: hidden; border-radius: 4px; box-shadow: 0 0 0 1px rgba(255,255,255,.04), 0 0 0 9px #0d0e0f, 0 0 0 10px rgba(255,255,255,.05), 0 24px 60px rgba(0,0,0,.8); -webkit-overflow-scrolling: touch; }
+.slate { position: relative; min-width: 960px; }
+.slate-tex { position: absolute; inset: 0; width: 100%; height: 100%; }
+.plates, .pins { position: absolute; inset: 0; }
+.strings { position: absolute; inset: 0; overflow: visible; pointer-events: none; }
+.sector { position: absolute; padding: 9px 22px; text-align: center; }
+.sector b { font: 600 10.5px/1.3 "Martian Mono", monospace; letter-spacing: .18em; text-transform: uppercase; color: #0f1113; text-shadow: 0 1px 0 rgba(255,255,255,.3); }
+.sector small { display: block; margin-top: 3px; font: 400 10px/1.2 "Martian Mono", monospace; color: #2a2e33; }
+.sector.empty { filter: brightness(.62) saturate(.6); } .sector.later { filter: brightness(.45); } .sector.side { text-align: left; padding-left: 18px; }
+
+/* papers on pins */
+.pin { position: absolute; left: 0; top: 0; padding: 0; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; transform-origin: 50% 0; will-change: transform; }
+.pin::after { content: ""; position: absolute; left: 50%; top: -3px; width: 11px; height: 11px; margin-left: -5.5px; border-radius: 50%; z-index: 6;
+  background: radial-gradient(circle at 35% 30%, #f1ede4, #9da2a8 45%, #33373b 100%); box-shadow: 0 2px 2px rgba(0,0,0,.7); }
+.pin.void::after { display: none; }
+.pin:focus-visible { outline: 2px solid #efe2b5; outline-offset: 4px; }
+.pin.lifting { z-index: 2; }
+/* while papers travel, their relief overlays rest (they are re-lit when the paper settles) */
+.slate.moving .pin .sheet::before, .slate.moving .pin .sheet::after, .slate.moving .pin .face::before, .slate.moving .pin .face::after { opacity: 0 !important; }
+.pin[aria-pressed="true"] > * { outline: 2px solid rgba(220,232,255,.5); outline-offset: 5px; }
+.pin.folder { width: 210px; } .pin.folder .folder { width: 210px; }
+.pin-cap { margin: 8px 0 0; padding: 6px 8px; font: 400 11.5px/1.35 "Literata", Georgia, serif; color: #2a2014; background: #e6dcc0 url("tex/paper.webp") 0 0 / 300px 300px; box-shadow: 0 2px 4px rgba(0,0,0,.5); }
+.pin.slip { width: 190px; }
+.sheet.mini { padding: 12px 14px 12px; font-size: 12px; }
+.sheet.mini .part { font-size: 9.5px; letter-spacing: .14em; }
+.sheet.mini p { margin: 6px 0 8px; font: 700 12px/1.4 "Courier Prime", "Courier New", monospace; }
+.ink { display: inline-block; padding: 3px 8px; border: 2px solid currentColor; font: 800 10.5px/1 "Martian Mono", monospace; letter-spacing: .14em; text-transform: uppercase; transform: rotate(-3deg); mix-blend-mode: multiply; }
+.ink.documented { color: #6e140d; } .ink.proposed { color: #172b55; border-style: dashed; border-radius: 6px; } .ink.disputed { color: #5c3a0a; border-style: double; border-width: 4px; } .ink.none { color: #1c1c1c; border-radius: 50%; padding: 4px 12px; }
+.ink.gap { color: #d9d2c4; background: #121212; border-color: #121212; mix-blend-mode: normal; transform: none; }
+.pin.record { width: 170px; }
+.sheet.record { padding: 10px 10px 10px; }
+.sheet.record img { display: block; width: 100%; height: 150px; object-fit: cover; object-position: top; filter: sepia(.2) contrast(1.05); box-shadow: 0 1px 2px rgba(0,0,0,.35); }
+.sheet.record p { margin: 6px 0 0; font: 400 11px/1.35 "Courier Prime", "Courier New", monospace; } .sheet.record code { display: block; margin-top: 4px; font: 400 9.5px/1 "Martian Mono", monospace; color: #6a5638; }
+.pin.void { width: 190px; padding-left: 30px; }
+.void-tag { padding: 9px 12px 10px; } .void-tag b { display: block; font: 600 9.5px/1.3 "Martian Mono", monospace; letter-spacing: .14em; text-transform: uppercase; color: #0e1012; }
+.void-tag span { display: block; margin-top: 4px; font: 400 11px/1.35 "Literata", Georgia, serif; color: #101214; }
+
+/* strings: twine, with a twist; tension is the proof status, and a tag names it in words */
+.string { pointer-events: none; cursor: pointer; outline: none; } .string .hit { pointer-events: stroke; }
+.string .hit { stroke: transparent; stroke-width: 18; fill: none; }
+.string .cord { fill: none; stroke: #b9a47c; stroke-width: 2.2; stroke-linecap: round; }
+.string .shadow { fill: none; stroke: rgba(0,0,0,.5); stroke-width: 3; transform: translate(1px, 4px); }
+.string .twist { fill: none; stroke: #5f4e33; stroke-width: 2.2; stroke-dasharray: 1.6 3.2; stroke-linecap: butt; opacity: .7; }
+.string.frayed .twist { stroke-dasharray: 1.2 4; } .string.frayed .cord { stroke-width: 1.5; } .string .fibres { stroke: #b9a47c; stroke-width: .8; fill: none; opacity: .85; }
+.string.void .cord { stroke: #8f8064; } .string.sagging .cord { stroke: #a99673; }
+.string .tag rect { fill: #e2d6b6; stroke: rgba(60,40,15,.5); stroke-width: .6; } .string .tag text { font: 700 8.5px "Martian Mono", monospace; letter-spacing: .12em; fill: #2a1f12; }
+.string.void .tag rect { fill: #141414; } .string.void .tag text { fill: #d6cfc0; }
+.strings.focus .string:not(.lit) { opacity: .28; }
+.string.lit .cord { stroke: #efe3c4; stroke-width: 2.8; } .string:focus-visible .cord { stroke: #fff2c8; stroke-width: 3.2; }
+.pit { filter: drop-shadow(0 0 6px rgba(0,0,0,.9)); }
+
+/* proof on the string */
+.proof { position: absolute; z-index: 20; padding: 16px 18px 14px; color: #241b12; background: #e8dcbb url("tex/paper.webp") 0 0 / 500px 500px;
+  box-shadow: 0 2px 3px rgba(0,0,0,.6), 0 24px 40px rgba(0,0,0,.75); transform: rotate(-.8deg); opacity: .2; transition: opacity 1.4s ease, filter 1.4s ease; filter: brightness(.55); }
+.proof.settled { opacity: 1; filter: none; }
+.proof[hidden] { display: none; }
+.proof .pf-close { position: absolute; right: 6px; top: 4px; width: 32px; height: 32px; border: 0; background: none; font-size: 20px; cursor: pointer; color: #3a2c1c; }
+.proof .pf-kind { display: inline-block; margin-bottom: 8px; } .proof b.pf-kind:not(.ink) { font: 700 10.5px/1.2 "Martian Mono", monospace; letter-spacing: .14em; text-transform: uppercase; }
+.proof p { margin: 0 0 8px; font: 400 13px/1.45 "Literata", Georgia, serif; } .proof .pf-sub { font-weight: 600; }
+.proof blockquote { margin: 0 0 8px; padding: 8px 10px; background: rgba(255,250,235,.6); font: 400 12.5px/1.5 "Courier Prime", "Courier New", monospace; }
+.proof dl { display: grid; grid-template-columns: max-content 1fr; gap: 3px 10px; margin: 0 0 10px; font: 400 11px/1.4 "Martian Mono", monospace; } .proof dt { opacity: .7; } .proof dd { margin: 0; }
+.crop { position: relative; overflow: hidden; margin: 0 0 8px; box-shadow: inset 0 0 0 1px rgba(60,40,15,.25); background: #f3efe6; }
+.crop img { position: absolute; max-width: none; filter: sepia(.15) contrast(1.05); }
+.pf-ctl { display: flex; flex-wrap: wrap; gap: 8px; }
+.pf-ctl button { min-height: 40px; padding: 0 12px; border: 0; cursor: pointer; font: 600 10.5px/1 "Martian Mono", monospace; letter-spacing: .12em; text-transform: uppercase; color: #1a1105;
+  background: url("tex/brass.webp") center / 200px 200px; box-shadow: inset 0 1px 0 rgba(255,236,190,.6), 0 2px 3px rgba(0,0,0,.45); }
+.pf-ctl button:focus-visible, .pf-close:focus-visible { outline: 2px solid #3a2c1c; outline-offset: 2px; }
+
+@media (max-width: 760px) {
+  .proof { position: fixed; left: 8px !important; right: 8px; top: auto !important; bottom: 8px; width: auto !important; max-height: 70vh; overflow: auto; transform: none; z-index: 60; }
+  .board-head { flex-direction: column; align-items: stretch; } .selector { flex-direction: column; align-items: stretch; } .sel-slot { grid-template-columns: repeat(4, 1fr); } .detent { font-size: 9.5px; } }
+@media (prefers-reduced-motion: reduce) { .handle, .proof { transition: none; } .proof { opacity: 1; filter: none; } }
+.frames { margin: 0; padding: 8px 14px; font: 600 11px/1.3 "Martian Mono", monospace; letter-spacing: .06em; color: #101214; }

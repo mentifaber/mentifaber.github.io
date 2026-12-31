@@ -1,0 +1,121 @@
+{
+  "_note": "Source pack: public records only. kind = what the source serves (primary: the record itself; secondary: commentary, news, uploads of unknown provenance). layer: bulk | api | archive | live. Hosts are the only hosts the engine may contact for that source.",
+  "archive_hosts": [
+    "archive.org",
+    "web.archive.org"
+  ],
+  "sources": [
+    {
+      "id": "nsarchive-ebb-northwoods",
+      "custodian": "National Security Archive (George Washington University)",
+      "layer": "live",
+      "kind": "primary",
+      "discover": "urls",
+      "hosts": [
+        "nsarchive2.gwu.edu"
+      ],
+      "urls": [
+        "https://nsarchive2.gwu.edu/news/20010430/northwoods.pdf"
+      ],
+      "cannot_see": "Only the records the Archive chose to post with this briefing book; not the JCS files themselves."
+    },
+    {
+      "id": "ia-texts-northwoods",
+      "custodian": "Internet Archive (user uploads)",
+      "layer": "api",
+      "kind": "secondary",
+      "discover": "archive_org",
+      "rows": 4,
+      "query": "title:(northwoods) AND title:(joint chiefs) AND mediatype:texts",
+      "hosts": [
+        "archive.org",
+        ".archive.org"
+      ],
+      "cannot_see": "Items not titled with these words; uploads are of unknown provenance until their bytes match a custodian's copy."
+    },
+    {
+      "id": "ia-texts-mkultra",
+      "custodian": "Internet Archive (user uploads)",
+      "layer": "api",
+      "kind": "secondary",
+      "discover": "archive_org",
+      "rows": 3,
+      "query": "title:(mkultra) AND title:(senate OR hearing) AND mediatype:texts",
+      "hosts": [
+        "archive.org",
+        ".archive.org"
+      ],
+      "cannot_see": "Records the CIA destroyed in 1973 are outside every layer by definition."
+    },
+    {
+      "id": "ia-texts-stargate",
+      "custodian": "Internet Archive (user uploads)",
+      "layer": "api",
+      "kind": "secondary",
+      "discover": "archive_org",
+      "rows": 3,
+      "query": "title:(stargate OR \"remote viewing\") AND mediatype:texts",
+      "hosts": [
+        "archive.org",
+        ".archive.org"
+      ],
+      "cannot_see": "The CIA reading room's own copies until that source is added."
+    },
+    {
+      "id": "ia-texts-sea-spray",
+      "custodian": "Internet Archive (user uploads)",
+      "layer": "api",
+      "kind": "secondary",
+      "discover": "archive_org",
+      "rows": 3,
+      "query": "title:(\"operation sea-spray\" OR \"biological warfare\" AND (army OR test)) AND mediatype:texts",
+      "hosts": [
+        "archive.org",
+        ".archive.org"
+      ],
+      "cannot_see": "Army test reports not yet released or digitised."
+    },
+    {
+      "id": "ia-texts-havana",
+      "custodian": "Internet Archive (user uploads)",
+      "layer": "api",
+      "kind": "secondary",
+      "discover": "archive_org",
+      "rows": 3,
+      "query": "title:(\"anomalous health incidents\" OR \"havana syndrome\") AND mediatype:texts",
+      "hosts": [
+        "archive.org",
+        ".archive.org"
+      ],
+      "cannot_see": "Classified intelligence assessments; the public summaries only."
+    },
+    {
+      "id": "ia-texts-haarp",
+      "custodian": "Internet Archive (user uploads)",
+      "layer": "api",
+      "kind": "secondary",
+      "discover": "archive_org",
+      "rows": 3,
+      "query": "title:(haarp) AND mediatype:texts",
+      "hosts": [
+        "archive.org",
+        ".archive.org"
+      ],
+      "cannot_see": "Facility records not posted to the Archive."
+    },
+    {
+      "id": "ia-texts-phone-listening",
+      "custodian": "Internet Archive (user uploads)",
+      "layer": "api",
+      "kind": "secondary",
+      "discover": "archive_org",
+      "rows": 3,
+      "query": "title:((microphone OR \"active listening\") AND (advertising OR privacy)) AND mediatype:texts",
+      "hosts": [
+        "archive.org",
+        ".archive.org"
+      ],
+      "cannot_see": "Company internals; only filings, studies and rulings that were published."
+    }
+  ]
+}

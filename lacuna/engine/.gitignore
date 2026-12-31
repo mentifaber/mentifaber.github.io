@@ -1,0 +1,4 @@
+# the engine's working state: fetched bytes, read text, custody log, private research. Never committed.
+var/
+__pycache__/
+*.pyc

@@ -1,0 +1,102 @@
+{
+ "_note": "Every dependency the engine uses or plugs into, with its licence. tests/test_licenses.py fails if anything here is not permissive, or if the code imports a third-party package that is not listed. Re-verify versions and licences at build time; anything with a revenue cap or copyleft surprise is an optional labelled plug-in, never core.",
+ "permissive": [
+  "Apache-2.0",
+  "MIT",
+  "BSD-2-Clause",
+  "BSD-3-Clause",
+  "PSF-2.0",
+  "HPND",
+  "MIT-CMU",
+  "CC0-1.0",
+  "public-domain",
+  "Unicode-3.0"
+ ],
+ "core": [
+  {
+   "name": "Python standard library (sqlite3, urllib, difflib, html.parser)",
+   "license": "PSF-2.0"
+  },
+  {
+   "name": "SQLite",
+   "license": "public-domain"
+  }
+ ],
+ "tools": [
+  {
+   "name": "Tesseract OCR 5",
+   "license": "Apache-2.0",
+   "role": "tier 1/2 reading",
+   "binary": "tesseract"
+  },
+  {
+   "name": "Poppler utils (pdftotext, pdftoppm, pdfinfo)",
+   "license": "GPL-2.0-or-later",
+   "role": "PDF text and rendering, run as a separate program, never linked",
+   "binary": "pdftotext",
+   "separate_process": true
+  }
+ ],
+ "python": [
+  {
+   "import": "rapidocr_onnxruntime",
+   "name": "RapidOCR (PP-OCR models)",
+   "license": "Apache-2.0",
+   "role": "tier 1/2 second independent reading",
+   "optional": true
+  },
+  {
+   "import": "onnxruntime",
+   "name": "ONNX Runtime",
+   "license": "MIT",
+   "optional": true
+  },
+  {
+   "import": "PIL",
+   "name": "Pillow",
+   "license": "HPND",
+   "role": "scan cleaning, page images",
+   "optional": true
+  }
+ ],
+ "models": [
+  {
+   "name": "Qwen3 8B (llama.cpp)",
+   "license": "Apache-2.0",
+   "role": "extraction family 1",
+   "optional": true
+  },
+  {
+   "name": "Mistral Small 3.1 24B",
+   "license": "Apache-2.0",
+   "role": "extraction family 2 (a different family from Qwen, so disagreement means something)",
+   "optional": true
+  },
+  {
+   "name": "Mistral Small 3.1 24B",
+   "license": "Apache-2.0",
+   "role": "extraction family 2",
+   "optional": true
+  },
+  {
+   "name": "PaddleOCR-VL",
+   "license": "Apache-2.0",
+   "role": "tier 2 hard scans on the GPU",
+   "optional": true
+  },
+  {
+   "name": "Qwen2.5-VL 7B",
+   "license": "Apache-2.0",
+   "role": "tier 3 second VLM reading",
+   "optional": true
+  },
+  {
+   "name": "Gemma 3",
+   "license": "Gemma Terms of Use",
+   "role": "alternative extraction family",
+   "optional": true,
+   "plugin": true,
+   "note": "not OSI-permissive: an optional labelled plug-in only"
+  }
+ ]
+}
