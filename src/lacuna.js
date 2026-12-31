@@ -53,7 +53,7 @@ async function expire(st) {
         await st.kvDel(tk); await st.kvDel("lacuna:r:" + ticket);
         if (rec.dedupe) {
           const ck = "lacuna:c:" + rec.dedupe, prior = await st.kvGet(ck);
-          if (prior === ticket) await st.kvDel(ck);
+          if (prior && prior.ticket === ticket) await st.kvDel(ck);
         }
       } else keep.push(ticket);
     }
@@ -112,7 +112,7 @@ export async function lacuna(req, env, json, store) {
     if (!cap.ok) return reply({ note: "The Lacuna intake limit has been reached. Please try again tomorrow." }, 429);
     const ticket = random(16), created = Date.now(), rec = { ticket, claim, created, state: "queued", note: null, claim_id: null, dedupe, v: 1 };
     await st.kvPut("lacuna:t:" + ticket, rec);
-    await st.kvPut(ck, ticket);
+    await st.kvPut(ck, { ticket, v: 1 });
     await appendIndex(st, "lacuna:d:" + day(created), ticket);
     return reply({ ticket, state: "queued" }, 202, cap.cookie ? { "set-cookie": cap.cookie } : {});
   }
