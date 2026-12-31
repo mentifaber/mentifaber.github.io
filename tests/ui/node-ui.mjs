@@ -39,4 +39,10 @@ try {
 
   assert.deepEqual(errs, []); for (const x of [A, B]) assert.equal(await x.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
   console.log("all passed " + DEV);
-} finally { await b.close(); box.kill("SIGTERM"); fs.rmSync(tmp, { recursive: true, force: true }); }
+} finally {
+  await b.close();
+  // wait for the box to exit before removing its folder: it may still be writing box.json as it shuts down
+  const gone = box.exitCode !== null ? Promise.resolve() : new Promise((r) => box.once("exit", r));
+  box.kill("SIGTERM"); await Promise.race([gone, new Promise((r) => setTimeout(r, 5000))]);
+  fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+}
