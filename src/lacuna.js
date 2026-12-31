@@ -102,7 +102,7 @@ export async function lacuna(req, env, json, store) {
     if (!b || typeof b !== "object" || Array.isArray(b)) return reply({ note: "Send a valid JSON claim." }, 400);
     const claim = clean(b.claim, 401), problem = validClaim(claim);
     if (problem) return reply({ note: problem }, 400);
-    const dedupe = await digest(claim), ck = "lacuna:c:" + dedupe, priorId = await st.kvGet(ck);
+    const dedupe = await digest(claim), ck = "lacuna:c:" + dedupe, priorEntry = await st.kvGet(ck), priorId = priorEntry && priorEntry.ticket;
     if (priorId) {
       const prior = await st.kvGet("lacuna:t:" + priorId);
       if (prior && Date.now() - prior.created <= RETENTION) return reply({ ticket: priorId, state: prior.state }, 202);
