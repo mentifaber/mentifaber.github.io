@@ -97,14 +97,14 @@ class Politeness(unittest.TestCase):
     def test_kill_switch(self):
         from lacuna_engine.acquire import Refused
         from lacuna_engine import config
-        config.var("STOP").write_text("now")
+        config.var("STOP").write_text("now", "utf-8")
         with self.assertRaises(Refused) as e: self.fetcher().fetch(self.url("/rec.pdf"), self.src)
         self.assertIn("kill switch", str(e.exception))
     def test_the_stop_line_on_the_crawler_page_works(self):
         from lacuna_engine.acquire import Refused
         _H.routes["/robots.txt"] = (200, "text/plain", b"User-agent: MentifaberRecords\nDisallow: /\n", {})
         with self.assertRaises(Refused): self.fetcher().fetch(self.url("/rec.pdf"), self.src)
-        page = open(os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(HERE))), "crawler", "index.html")).read()
+        page = open(os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(HERE))), "crawler", "index.html"), encoding="utf-8").read()
         self.assertIn("User-agent: MentifaberRecords", page)
     def test_robots_redirect_to_homepage_means_no_rules(self):
         _H.routes["/robots.txt"] = (302, "text/html", b"moved", {"Location": "/index.php"})
@@ -194,7 +194,7 @@ class Challenges(unittest.TestCase):
         from lacuna_engine import db, store
         f = os.path.join(self.d, "c.json")
         json.dump({"challenges": [{"subclaim": "x.1", "paper": "ab" * 32, "argument": "p.3 says otherwise", "at": "t"},
-                                  {"subclaim": "x.1", "paper": "", "argument": "no paper"}]}, open(f, "w"))
+                                  {"subclaim": "x.1", "paper": "", "argument": "no paper"}]}, open(f, "w", encoding="utf-8"))
         main(["challenges", f]); main(["challenges", f])   # taking the same file twice adds nothing
         self.assertEqual(db.one("SELECT COUNT(*) c FROM challenges")["c"], 1)
         main(["rule", "1", "rejected", "page 3 is a draft"])

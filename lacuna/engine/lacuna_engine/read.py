@@ -21,7 +21,7 @@ def _running(names):
     names = [n.lower() for n in names]
     try:
         if sys.platform.startswith("win"):
-            out = subprocess.run(["tasklist", "/fo", "csv", "/nh"], capture_output=True, text=True, timeout=20).stdout.lower()
+            out = subprocess.run(["tasklist", "/fo", "csv", "/nh"], capture_output=True, encoding="utf-8", errors="replace", timeout=20).stdout.lower()
             return any(f'"{n}' in out for n in names)
         for pid in os.listdir("/proc"):
             if pid.isdigit():
@@ -49,7 +49,7 @@ def plausible(text):
 def tesseract(png):
     with tempfile.TemporaryDirectory() as d:
         p = os.path.join(d, "p.png"); open(p, "wb").write(png)
-        tsv = subprocess.run(["tesseract", p, "stdout", "--psm", "4", "tsv"], capture_output=True, text=True, timeout=300).stdout
+        tsv = subprocess.run(["tesseract", p, "stdout", "--psm", "4", "tsv"], capture_output=True, encoding="utf-8", errors="replace", timeout=300).stdout
     lines, boxes, tot, wsum = {}, [], 0.0, 0
     for row in tsv.splitlines()[1:]:
         c = row.split("\t")
@@ -168,10 +168,10 @@ def read_page(png, say=print):
 def _pdf_pages(data):
     with tempfile.TemporaryDirectory() as d:
         f = os.path.join(d, "doc.pdf"); open(f, "wb").write(data)
-        info = subprocess.run(["pdfinfo", f], capture_output=True, text=True, timeout=60).stdout
+        info = subprocess.run(["pdfinfo", f], capture_output=True, encoding="utf-8", errors="replace", timeout=60).stdout
         n = int(re.search(r"Pages:\s+(\d+)", info).group(1)) if "Pages:" in info else 0
         for i in range(1, n + 1):
-            native = subprocess.run(["pdftotext", "-layout", "-f", str(i), "-l", str(i), f, "-"], capture_output=True, text=True, timeout=120).stdout
+            native = subprocess.run(["pdftotext", "-enc", "UTF-8", "-layout", "-f", str(i), "-l", str(i), f, "-"], capture_output=True, encoding="utf-8", errors="replace", timeout=120).stdout
             subprocess.run(["pdftoppm", "-r", str(config.OCR_DPI), "-f", str(i), "-l", str(i), "-png", "-gray", f, os.path.join(d, "pg")], check=True, timeout=300)
             png_name = sorted(x for x in os.listdir(d) if x.startswith("pg"))[-1]
             png = open(os.path.join(d, png_name), "rb").read(); os.remove(os.path.join(d, png_name))
