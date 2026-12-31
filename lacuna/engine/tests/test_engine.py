@@ -174,6 +174,11 @@ class Labels(unittest.TestCase):
         self.assertEqual(j["label"], "documented", j["why"])
         self.assertTrue(j["evidence"][0]["quote"].startswith("We could sink a boatload"), j["evidence"][0]["quote"])
         self.assertNotIn("HUTURN", j["evidence"][0]["quote"])
+    def test_a_question_or_a_denial_never_supports(self):
+        add_doc(["Does this report prove a directed energy weapon was used? Readers keep asking."], kind="secondary", custodian="Blog", source_id="b")
+        add_doc(["The panel found no evidence that a directed energy weapon was used."], kind="secondary", custodian="Paper", source_id="b")
+        j = self.judge({"text": "A directed-energy weapon was used.", "asserts": "exists", "match": [["directed energy"], ["weapon"]]}, ("b",))
+        self.assertEqual(j["label"], "none", j)
     def test_confidence_is_coarse_and_factored(self):
         add_doc(["The committee approved the budget."])
         c = self.judge({"text": "x", "asserts": "exists", "match": [["committee"], ["approved"]]})["confidence"]

@@ -93,6 +93,13 @@ def _two(readings):
     for r in readings: fams.setdefault(r["family"], r["text"])
     return list(fams.values())[:2]
 
+QUESTION = re.compile(r"\?\s*['\")\]]?\s*$|^\s*(?:does|did|is|was|were|are|can|could|will|would|has|have|who|what|why|how|when|where)\b[^.!]*\?", re.I)
+DENIES = re.compile(r"\b(?:does|did|do|is|was|were|are|has|have|had)\s+not\b|\b(?:doesn't|didn't|isn't|wasn't|weren't|hasn't|haven't|cannot|can't|never|neither|nor)\b|\bno\s+(?:evidence|proof|basis|indication|sign|record|connection|link)\b|\bnot\s+(?:established|proven|supported|found|true|confirmed)\b|\b(?:debunked|unfounded|false claim|myth|hoax)\b", re.I)
+
+def states_it(quote):
+    """A passage supports a part only if it asserts it: not a question about it, not a sentence denying it."""
+    return not QUESTION.search(quote.strip()) and not DENIES.search(quote)
+
 def ocr_agreed_span(span, readings, tier, groups=()):
     """Tier 0 is its own text. Otherwise two independent readings must hold every load-bearing token of the span
     exactly (names, dates, numbers, negations, program codes), and every word the subclaim matched on, up to the
@@ -141,6 +148,7 @@ def find(groups, shas, against=None):
                     if not full(groups, psg): continue
                     if against and any(has(a, toks(psg)) for a in against): deny = deny or psg; continue
                     c = tighten(groups, psg)
+                    if not states_it(c): continue   # a question, or a sentence denying its own words, never supports
                     if best is None or len(c) < len(best): best, src = c, rd["family"]
                 if best: break
             base = dict(sha256=sha, page=pg["n"], tier=pg["tier"], agreed=bool(pg["agreed"]), kind=doc["kind"], title=doc["title"],
