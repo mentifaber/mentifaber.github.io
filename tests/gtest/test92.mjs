@@ -12,12 +12,12 @@ class MemoryStore {
   async kvCas(k, expect, value) { this.casCalls++; const cur=this.data.get(k)||null; if ((cur ? cur.v : 0) !== expect) return {ok:false,cur}; this.data.set(k,structuredClone(value)); return {ok:true}; }
 }
 const db = new MemoryStore(), env = { LACUNA_ENGINE_TOKEN: token }, store = () => db;
-const call = async (path, method="GET", body, auth=true, headers={}) => {
+const call = async (path, method="GET", body, auth=true, headers={}, callStore=store) => {
   const h = new Headers(headers);
   if (body !== undefined) h.set("content-type","application/json");
   if (auth && !h.has("authorization")) h.set("authorization","Bearer "+token);
   const req = new Request("https://mentifaber.org"+path,{method,headers:h,body:body===undefined?undefined:typeof body==="string"?body:JSON.stringify(body)});
-  const res = await lacuna(req,env, (o,s=200)=>Response.json(o,{status:s}),store);
+  const res = await lacuna(req,env, (o,s=200)=>Response.json(o,{status:s}),callStore);
   let data=null; try { data=await res.json(); } catch {}
   return {status:res.status,data,headers:res.headers};
 };
@@ -79,22 +79,23 @@ assert.equal((await call("/api/lacuna/queue/"+ticket,"POST",{state:"done",result
 console.log("  ✓ engine auth, malformed payload and oversized result checks");
 
 // SHA-256 fingerprint auth accepts only the matching bearer and reports unconfigured only if both settings are absent.
+const fingerprintDb=new MemoryStore(), fingerprintStore=()=>fingerprintDb;
 const fingerprint=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(token))),b=>b.toString(16).padStart(2,"0")).join("");
 env.LACUNA_ENGINE_TOKEN_SHA256=fingerprint;
 delete env.LACUNA_ENGINE_TOKEN;
-assert.equal((await call("/api/lacuna/queue","GET",undefined,false,{authorization:"Bearer "+token})).status,200);
+assert.equal((await call("/api/lacuna/queue","GET",undefined,false,{authorization:"Bearer "+token},fingerprintStore)).status,200);
 assert.equal((await call("/api/lacuna/queue","GET",undefined,false,{authorization:"Bearer definitely-wrong"})).status,401);
-const completed=await call("/api/lacuna/ask","POST",{claim:"A separate fingerprint auth completion check for the public archive."},false);
+const completed=await call("/api/lacuna/ask","POST",{claim:"A separate fingerprint auth completion check for the public archive."},false,{},fingerprintStore);
 assert.equal(completed.status,202);
 const finishedResult={claims:[{id:"fingerprint-c1"}],documents:[],gaps:[],custody:[],audit:[],built:"test"};
-assert.equal((await call("/api/lacuna/queue/"+completed.data.ticket,"POST",{state:"done",claim_id:"fingerprint-c1",result:finishedResult})).status,200);
-const visible=await call("/api/lacuna/ask/"+completed.data.ticket,"GET",undefined,false);
+assert.equal((await call("/api/lacuna/queue/"+completed.data.ticket,"POST",{state:"done",claim_id:"fingerprint-c1",result:finishedResult},true,{},fingerprintStore)).status,200);
+const visible=await call("/api/lacuna/ask/"+completed.data.ticket,"GET",undefined,false,{},fingerprintStore);
 assert.equal(visible.status,200);
 assert.equal(visible.data.state,"done");
 assert.deepEqual(visible.data.result,finishedResult);
 delete env.LACUNA_ENGINE_TOKEN_SHA256;
-assert.equal((await call("/api/lacuna/queue","GET",undefined,false)).status,503);
-assert.equal((await call("/api/lacuna/queue/"+ticket,"POST",{state:"done"},false)).status,503);
+assert.equal((await call("/api/lacuna/queue","GET",undefined,false,{},fingerprintStore)).status,503);
+assert.equal((await call("/api/lacuna/queue/"+ticket,"POST",{state:"done"},false,{},fingerprintStore)).status,503);
 env.LACUNA_ENGINE_TOKEN=token;
 console.log("  ✓ fingerprint auth, wrong-token rejection and unconfigured 503 checks");
 
