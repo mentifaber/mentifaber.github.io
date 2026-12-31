@@ -103,16 +103,15 @@ export async function lacuna(req, env, json, store) {
     if (!b || typeof b !== "object" || Array.isArray(b)) return reply({ note: "Send a valid JSON claim." }, 400);
     const claim = clean(b.claim, 401), problem = validClaim(claim);
     if (problem) return reply({ note: problem }, 400);
-    const dedupe = await digest(claim), ck = "lacuna:c:" + dedupe, priorEntry = await st.kvGet(ck), priorId = priorEntry && priorEntry.ticket;
+    const dedupe = await digest(claim), ck = "lacuna:c:" + dedupe, priorEntry = await st.kvGet(ck), priorId = priorEntry && priorEntry.ticket, expectedDedupeVersion = priorEntry?.v || 0;
     if (priorId) {
       const prior = await st.kvGet("lacuna:t:" + priorId);
       if (prior && Date.now() - prior.created <= RETENTION) return reply({ ticket: priorId, state: prior.state }, 202);
-      await st.kvDel(ck);
     }
     const cap = await rate(st, req);
     if (!cap.ok) return reply({ note: "The Lacuna intake limit has been reached. Please try again tomorrow." }, 429);
     const ticket = random(16), created = Date.now(), rec = { ticket, claim, created, state: "queued", note: null, claim_id: null, dedupe, v: 1 };
-    const reserved = await st.kvCas(ck, 0, { ticket, v: 1 });
+    const reserved = await st.kvCas(ck, expectedDedupeVersion, { ticket, v: expectedDedupeVersion + 1 });
     if (!reserved.ok) {
       const winner = await st.kvGet(ck), existing = winner && await st.kvGet("lacuna:t:" + winner.ticket);
       if (existing) return reply({ ticket: existing.ticket, state: existing.state }, 202);
