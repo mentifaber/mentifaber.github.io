@@ -17,3 +17,11 @@
   Cache-Control: public, max-age=0, must-revalidate, no-transform
 /weaver-live.html
   Cache-Control: public, max-age=0, must-revalidate, no-transform
+
+# A locked page: kept out of search engines, never cached, and nothing added on the way.
+/playtest
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store, no-transform
+/playtest.html
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store, no-transform
