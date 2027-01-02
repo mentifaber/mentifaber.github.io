@@ -25,6 +25,7 @@ for (let back = 5; back >= 0; back--) {
   for (const d of [2, 9, 10, 16, 23, 24]) c(d, "SQ *BLUE BOTTLE COFFEE", 5.75); // some weeks twice: not a weekly subscription c([4, 17, 9, 27, 14, 5][back], "SHELL OIL 57444", [41.2, 55.9, 38.05, 61.4, 47.75, 52.1][back]);
 }
 const csv = (rows) => "Date,Description,Amount\n" + rows.map(([t, d, a]) => fmt(t) + ',"' + d + '",' + (-a).toFixed(2)).join("\n") + "\n";
+const paid = all.filter((r) => r[1].startsWith("NETFLIX")).length; // 6, or 5 on the first days of a month, before this month's charge
 const cut = at(2, 10), A = csv(all.filter((r) => r[0] < cut + 5 * 864e5)), B = csv(all.filter((r) => r[0] >= cut));
 
 try {
@@ -34,9 +35,9 @@ try {
   const names = await p.$$eval("#subs .card .nm", (x) => x.map((e) => e.textContent)); assert.deepEqual([...names].sort(), ["Disney+", "Hulu", "Netflix", "Spotify"], "found: " + names);
   assert.equal(names[0], "Netflix", "the dearest first");
   const year = Math.round((17.99 + 11.99 + 7.99 + 13.99) * 12); assert.match(await p.textContent("#sum"), new RegExp("^4charges that come back\\$" + Math.round(year / 12) + "a month\\$" + year.toLocaleString("en-US") + "a year$"));
-  const nf = p.locator(".card", { hasText: "Netflix" }); assert.match(await nf.textContent(), /\$17\.99 monthly[\s\S]*\$216 a year · 6 charges since/); assert.match(await nf.textContent(), /Went up from \$15\.49 to \$17\.99 on .* \(16% more\)/);
+  const nf = p.locator(".card", { hasText: "Netflix" }); assert.match(await nf.textContent(), new RegExp("\\$17\\.99 monthly[\\s\\S]*\\$216 a year · " + paid + " charges since")); assert.match(await nf.textContent(), /Went up from \$15\.49 to \$17\.99 on .* \(16% more\)/);
   assert.match(await p.textContent("#overlaps"), /3 video streaming subscriptions: Netflix, Disney\+, Hulu, \$480 a year together/);
-  assert.equal(await p.$$eval("#due li", (x) => x.length) >= 3, true); assert.match(await nf.textContent(), /6 charges/, "a charge on both exports counts once");
+  assert.equal(await p.$$eval("#due li", (x) => x.length) >= 3, true); assert.match(await nf.textContent(), new RegExp("\\b" + paid + " charges"), "a charge on both exports counts once");
   ok("two monthly exports together: every charge that comes back with its year's cost, Netflix's rise quoted, three video services flagged, what's due next; groceries, coffee and fuel left out");
 
   await p.fill("#me", "Ann Lee"); await p.press("#me", "Tab"); await p.fill("#acct", "ann@example.com"); await p.press("#acct", "Tab");
